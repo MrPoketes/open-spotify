@@ -19,8 +19,10 @@ const fakeTokenLifetimeSeconds = 3600
 // Reversible like safeStorage, and like safeStorage it leaves no plain text
 // in the file.
 export const fakeEncryption: TokenEncryption = {
-  encryptString: (plainText) => Buffer.from(Buffer.from(plainText).map((byte) => byte ^ 0xff)),
-  decryptString: (encrypted) => Buffer.from(encrypted.map((byte) => byte ^ 0xff)).toString(),
+  encryptStringAsync: (plainText) =>
+    Promise.resolve(Buffer.from(Buffer.from(plainText).map((byte) => byte ^ 0xff))),
+  decryptStringAsync: (encrypted) =>
+    Promise.resolve({ result: Buffer.from(encrypted.map((byte) => byte ^ 0xff)).toString() }),
 }
 
 const jsonResponse = (
