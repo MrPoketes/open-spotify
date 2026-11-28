@@ -72,3 +72,6 @@ remaining screens, the menus and dialogs, and the slider.
   CLI adds needs its imports made relative.
 - The theme schema gains `artwork-wash`. Imported themes without it take the default.
 - Until the follow-ups land, the screens they cover keep their old styling inside the new shell.
+- The wash still reads no pixels, but the full-screen now-playing view (ARM-191) does: it needs a
+  solid color whose contrast with the text it can check. Spotify's image hosts allow cross-origin
+  reads, and docs/design.md (Full-screen now playing) describes it.

@@ -218,10 +218,16 @@
     calc(anchor-size(width) - var(--now-playing-bar-inset) * 2),
     calc(var(--theme-spacing) * 300)
   );
+}
+
+/*
+ * The status message follows the bar wherever the panes put it, and the
+ * full-screen view's controls when they stand in for the bar.
+ */
+@utility now-playing-bar-anchor {
   anchor-name: --now-playing-bar;
 }
 
-/* The status message follows the bar wherever the panes put it. */
 @utility above-now-playing-bar {
   position: fixed;
   position-anchor: --now-playing-bar;
@@ -277,5 +283,25 @@
 @keyframes sidebar-rail-fade-in {
   from {
     opacity: 0;
+  }
+}
+
+/*
+ * The full-screen view's controls fade out, and the pointer hides, while the
+ * pointer rests (docs/design.md, Full-screen now playing). They stay while
+ * keyboard focus or an open device picker is inside the view, and never fade
+ * with reduced motion on.
+ */
+@utility hide-controls-when-idle {
+  & [data-hides-when-idle] {
+    transition: opacity 200ms var(--ease-out);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    &[data-idle]:not(:has(:focus-visible, [aria-expanded="true"])) {
+      cursor: none;
+      & [data-hides-when-idle] {
+        opacity: 0;
+      }
+    }
   }
 }

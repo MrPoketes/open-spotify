@@ -44,8 +44,8 @@ The main process also keeps web content contained:
 - The window navigates only within the app. https links open in the system browser, and
   everything else is blocked (`src/main/navigation-decision.ts`).
 - Web permission requests (camera, microphone, location, notifications, and the rest) are
-  denied. Only clipboard writes are granted, for the copy buttons
-  (`src/main/web-permission-decision.ts`).
+  denied. Only clipboard writes, for the copy buttons, and full screen, for the full-screen
+  now-playing view, are granted (`src/main/web-permission-decision.ts`).
 - Only one instance runs. A second launch quits before it touches `mainRuntime` and focuses the
   running copy's window instead.
 

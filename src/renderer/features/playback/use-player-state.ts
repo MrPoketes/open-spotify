@@ -11,6 +11,9 @@ export const playerStates = Stream.unwrap(
   }),
 )
 
+export const playingItem = (playerState: PlayerStateOrLoading) =>
+  playerState.status === "active" ? playerState.playback.item : null
+
 export function usePlayerState(): PlayerStateOrLoading {
   return useStreamValue(playerStates, { status: "loading" } as const)
 }

@@ -4,9 +4,10 @@ type PermissionCheckHandler = NonNullable<Parameters<Session["setPermissionCheck
 
 type WebPermission = Parameters<PermissionCheckHandler>[1]
 
-// Electron grants most web permissions by default. The UI needs none of them
-// except clipboard writes for its copy buttons, so injected content cannot
-// reach the camera, microphone, location, or notifications.
+// Electron grants most web permissions by default. The UI needs only
+// clipboard writes for its copy buttons and full screen for the now-playing
+// view, so injected content cannot reach the camera, microphone, location, or
+// notifications.
 export function isWebPermissionGranted(permission: WebPermission): boolean {
-  return permission === "clipboard-sanitized-write"
+  return permission === "clipboard-sanitized-write" || permission === "fullscreen"
 }

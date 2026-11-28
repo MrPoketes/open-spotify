@@ -13,6 +13,7 @@ import type { ReactNode } from "react"
 import type { DesktopApi } from "../../../preload/desktop-api"
 import { fakeRendererRuntime } from "../../lib/fake-renderer-runtime"
 import { RendererRuntimeContext, type RendererServices } from "../../lib/renderer-runtime"
+import type { ArtworkColor } from "../full-screen/artwork-color"
 import type { SpotifyApi } from "../spotify/spotify-api"
 import { spotifyApiFakeWithEmptyLibrary } from "../spotify/spotify-api-fake"
 import { defaultPlayOnThisComputer } from "../this-computer/play-on-this-computer-context"
@@ -23,6 +24,7 @@ interface AppShellRuntimeOptions {
   readonly mainProcess?: DesktopApi
   readonly spotify?: (spotify: SpotifyApi["Service"]) => Partial<SpotifyApi["Service"]>
   readonly webPlaybackSdk?: Layer.Layer<WebPlaybackSdk>
+  readonly artworkColors?: Layer.Layer<ArtworkColor>
 }
 
 // The library is left empty because no test of the shell reads it, and

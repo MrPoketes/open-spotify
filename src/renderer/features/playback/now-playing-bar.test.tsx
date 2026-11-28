@@ -27,6 +27,8 @@ function NowPlayingBarWithPicker() {
       queueButtonRef={{ current: null }}
       isDevicePickerOpen={isDevicePickerOpen}
       onDevicePickerOpenChange={setDevicePickerOpen}
+      onFullScreen={() => undefined}
+      fullScreenButtonRef={{ current: null }}
     />
   )
 }

@@ -13,6 +13,8 @@ export const nowPlayingBarAlone = (
     queueButtonRef={{ current: null }}
     isDevicePickerOpen={false}
     onDevicePickerOpenChange={() => undefined}
+    onFullScreen={() => undefined}
+    fullScreenButtonRef={{ current: null }}
   />
 )
 
