@@ -94,17 +94,18 @@ lands, it keeps its earlier styling inside the new shell, and its section below 
   16 px gap) lets the last row scroll clear of it. Both lengths are steps of the `spacing` token
   (`--now-playing-bar-height` and `--main-view-content-bottom` in `app.css`).
 - The top bar is 56 px tall and floats over the top of the main view. Its left end holds Home,
-  Back, and Forward, then the search field (at most 448 px wide) with a `Compass` icon link to Browse right beside
-  it; a gear link to Settings sits at its right end. It is transparent while the view is scrolled to the top, so the artwork wash
-  shows behind it, and turns `surface` with a `border` hairline under it once the view has
-  scrolled 48 px. The main view's scroll position drives that change in CSS, with no script.
-  Content starts 16 px below the bar, and whatever scrolls into view (a focused control, a row
-  moved to with the arrow keys) stops below it instead of under it. Both lengths are steps of the
-  `spacing` token (`--top-bar-height` and `--main-view-content-top` in `app.css`).
+  Back, and Forward, then the search field (at most 448 px wide) with a `Compass` icon link to
+  Browse right beside it; a gear link to Settings sits at its right end. It is transparent while
+  the view is scrolled to the top, so the artwork wash shows behind it, and turns `surface` with a
+  `border` hairline under it once the view has scrolled 48 px. The main view's scroll position
+  drives that change in CSS, with no script. Content starts 16 px below the bar, and whatever
+  scrolls into view (a focused control, a row moved to with the arrow keys) stops below it instead
+  of under it. Both lengths are steps of the `spacing` token (`--top-bar-height` and
+  `--main-view-content-top` in `app.css`).
 - Card grids (albums, artists, folders, the Browse page's tiles) use
   `repeat(auto-fill, minmax(160px, 1fr))` with a 24 px gap, so the column count follows the pane
-  width. Tile grids (Home's Jump back in) use
-  `repeat(auto-fill, minmax(240px, 1fr))` with an 8 px gap.
+  width. Tile grids (Home's Jump back in) use `repeat(auto-fill, minmax(240px, 1fr))` with an 8 px
+  gap.
 - Track lists use fixed columns: index, title and artist, album, date added, duration. The
   column names are credits labels (see Type) in a 36 px header row ruled off from the rows by a
   `border` hairline. Columns
