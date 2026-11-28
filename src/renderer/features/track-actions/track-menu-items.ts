@@ -1,5 +1,5 @@
 import type { MenuItem } from "../../ui/menu-items"
-import { addToFolderMenuItem } from "../folders/add-to-folder-menu"
+import { addToFolderMenuItem } from "../folders/folder-menu"
 import type { SimplifiedArtist } from "../spotify/spotify-artist"
 import type { SimplifiedPlaylist } from "../spotify/spotify-playlist"
 import type { TrackListEntry } from "../track-list/track-row"

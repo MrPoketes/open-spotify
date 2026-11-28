@@ -1,16 +1,13 @@
-import { createElement } from "react"
 import type { GridCard } from "../../ui/card-grid"
 import type { MenuItem } from "../../ui/menu-items"
-import { AddToFolderMenuItem } from "./add-to-folder-menu-item"
-import { toSpotifyItem, type FolderItemSource } from "./use-add-folder-item"
+import { AddToFolderSubmenu } from "./add-to-folder-submenu"
+import { toSpotifyItem, type FolderItemSource } from "./to-spotify-item"
 
-// Defers reading the folder tree until the menu opens, so closed rows, cards,
-// and page headers do not re-render when folders change.
 export const addToFolderMenuItem = (source: FolderItemSource): MenuItem => {
   const spotifyItem = toSpotifyItem(source)
   return {
     id: "add-to-folder",
-    render: (onChoose) => createElement(AddToFolderMenuItem, { spotifyItem, onChoose }),
+    render: (onChoose) => <AddToFolderSubmenu spotifyItem={spotifyItem} onChoose={onChoose} />,
   }
 }
 

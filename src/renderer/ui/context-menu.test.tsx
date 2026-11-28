@@ -166,19 +166,24 @@ describe("ContextMenu", () => {
     expect(menuItem("Second")).toHaveFocus()
   })
 
-  // Track rows pass lazy menu items so closed rows do not subscribe to
+  // Track rows pass deferred menu items so closed rows do not subscribe to
   // playlists, folders, and navigation on every render.
-  it("defers building lazy menu items until the menu opens", async () => {
+  it("defers building deferred menu items until the menu opens", async () => {
     let builds = 0
     const selected: Array<string> = []
     render(
       <ContextMenu
         menu={{
           label: "Target actions",
-          renderItems: (onChoose) => {
-            builds += 1
-            return <MenuItems items={[action("First", selected)]} onChoose={onChoose} />
-          },
+          items: [
+            {
+              id: "deferred",
+              render: (onChoose) => {
+                builds += 1
+                return <MenuItems items={[action("First", selected)]} onChoose={onChoose} />
+              },
+            },
+          ],
         }}
       >
         <button type="button">Target</button>

@@ -107,11 +107,7 @@ function OpenedContextMenu({ menu, opened, onRequestClose, onClosed }: OpenedCon
         finalFocus={runChosenAction}
         onKeyDown={closeOnTab}
       >
-        {"renderItems" in menu ? (
-          menu.renderItems(choose)
-        ) : (
-          <MenuItems items={menu.items} onChoose={choose} />
-        )}
+        <MenuItems items={menu.items} onChoose={choose} />
       </DropdownMenuContent>
     </MenuPrimitive.Root>
   )

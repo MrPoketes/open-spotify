@@ -3,8 +3,8 @@ import type { FolderEntry } from "../../../shared/folders"
 import { ContextMenu } from "../../ui/context-menu"
 import { RovingList } from "../../ui/roving-list"
 import type { RovingRowProps } from "../../ui/use-roving-focus"
-import { addToFolderMenuItem } from "./add-to-folder-menu"
 import { describeFolderEntry } from "./folder-entry-description"
+import { addToFolderMenuItem } from "./folder-menu"
 
 // Dense rows without artwork, so a large folder can be scanned at a glance.
 export function FolderEntryList({ entries }: { readonly entries: ReadonlyArray<FolderEntry> }) {

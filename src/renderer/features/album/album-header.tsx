@@ -1,7 +1,7 @@
 import { formatCount } from "../../ui/format-count"
 import { PageHeader } from "../../ui/page-header"
 import { ArtistLinks } from "../artist/artist-links"
-import { addToFolderMenuItem } from "../folders/add-to-folder-menu"
+import { addToFolderMenuItem } from "../folders/folder-menu"
 import { ContextPlayButton } from "../playback/context-play-button"
 import type { Album } from "../spotify/spotify-album"
 import { spotifyItemKinds } from "../spotify/spotify-item-kinds"

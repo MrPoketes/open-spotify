@@ -292,9 +292,14 @@ export const TrackRow = memo(function TrackRow({
     entry !== undefined && hasTrackMenuItems(entry)
       ? {
           label: `Actions for ${entry.title}`,
-          renderItems: (onChoose: (action: () => void) => void) => (
-            <TrackContextMenuItems entry={entry} onChoose={onChoose} />
-          ),
+          items: [
+            {
+              id: "track-actions",
+              render: (onChoose: (action: () => void) => void) => (
+                <TrackContextMenuItems entry={entry} onChoose={onChoose} />
+              ),
+            },
+          ],
         }
       : null
 

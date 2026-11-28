@@ -1,7 +1,7 @@
 import { memo } from "react"
 import { CardGrid } from "../../ui/card-grid"
 import { artistCard } from "../artist/artist-card"
-import { withFolderMenu } from "../folders/add-to-folder-menu"
+import { withFolderMenu } from "../folders/folder-menu"
 import type { Artist } from "../spotify/spotify-artist"
 import { TopItemsSection } from "./top-items-section"
 import type { TopItems } from "./use-top-items"

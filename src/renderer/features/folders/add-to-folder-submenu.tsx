@@ -58,14 +58,12 @@ function useAddToFolder(spotifyItem: SpotifyItem) {
   return addToFolderItem(spotifyItem, folderTree.state, actions)
 }
 
-interface AddToFolderMenuItemProps {
+interface AddToFolderSubmenuProps {
   readonly spotifyItem: SpotifyItem
   readonly onChoose: (action: () => void) => void
 }
 
-// Mounted only while a menu is open, so closed rows, cards, and headers do not
-// subscribe to the folder tree.
-export function AddToFolderMenuItem({ spotifyItem, onChoose }: AddToFolderMenuItemProps) {
+export function AddToFolderSubmenu({ spotifyItem, onChoose }: AddToFolderSubmenuProps) {
   const folderItem = useAddToFolder(spotifyItem)
   return <MenuItems items={[folderItem]} onChoose={onChoose} />
 }

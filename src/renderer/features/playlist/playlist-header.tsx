@@ -1,6 +1,6 @@
 import { formatCount } from "../../ui/format-count"
 import { PageHeader } from "../../ui/page-header"
-import { addToFolderMenuItem } from "../folders/add-to-folder-menu"
+import { addToFolderMenuItem } from "../folders/folder-menu"
 import { ContextPlayButton } from "../playback/context-play-button"
 import { spotifyItemKinds } from "../spotify/spotify-item-kinds"
 import type { Playlist } from "../spotify/spotify-playlist"

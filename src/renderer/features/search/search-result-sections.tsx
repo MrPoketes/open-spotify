@@ -1,6 +1,6 @@
 import { CardGrid, type GridCard } from "../../ui/card-grid"
 import { artistCard } from "../artist/artist-card"
-import { withFolderMenu } from "../folders/add-to-folder-menu"
+import { withFolderMenu } from "../folders/folder-menu"
 import { formatArtistNames } from "../spotify/format-artist-names"
 import type { SearchAlbum } from "../spotify/spotify-album"
 import { spotifyItemKinds } from "../spotify/spotify-item-kinds"

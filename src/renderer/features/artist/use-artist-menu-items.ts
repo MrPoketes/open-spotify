@@ -1,7 +1,7 @@
 import { writeClipboardText } from "../../lib/write-clipboard-text"
 import type { MenuItem } from "../../ui/menu-items"
 import { useRunAnnounced } from "../../ui/use-run-announced"
-import { addToFolderMenuItem } from "../folders/add-to-folder-menu"
+import { addToFolderMenuItem } from "../folders/folder-menu"
 import type { Artist } from "../spotify/spotify-artist"
 import { spotifyWebLink } from "../spotify/spotify-web-link"
 import type { ArtistFollow } from "./use-artist-follow"

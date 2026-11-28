@@ -1,7 +1,7 @@
 import type { FolderEntry } from "../../../shared/folders"
 import { CardGrid, type GridCard } from "../../ui/card-grid"
-import { withFolderMenu } from "./add-to-folder-menu"
 import { describeFolderEntry } from "./folder-entry-description"
+import { withFolderMenu } from "./folder-menu"
 
 const folderEntryCard = (entry: FolderEntry): GridCard => {
   const { key, name, details, artwork, icon, isArtist, page } = describeFolderEntry(entry)
