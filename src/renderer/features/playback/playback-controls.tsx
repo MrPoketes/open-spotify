@@ -17,8 +17,10 @@ export function PlaybackControls({ playerState }: PlaybackControlsProps) {
   useMediaSession(playerState, playback)
   const { isPlaying, shuffle, repeat, failure } = playback
 
+  // Only the full-screen view's row is wider than any bar (@7xl), and there
+  // the seek bar stretches out.
   return (
-    <div className="flex w-32 flex-col items-center gap-1 justify-self-center @sm:w-56 @6xl:w-72">
+    <div className="flex w-32 flex-col items-center gap-1 justify-self-center @sm:w-56 @6xl:w-72 @7xl:w-144">
       <div className="flex items-center gap-3">
         {/* The narrowest bar keeps previous, play, and next; shuffle and
             repeat give way first. */}

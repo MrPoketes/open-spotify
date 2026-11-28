@@ -89,6 +89,12 @@ export const windowShortcuts = {
     group: "General",
     keys: { key: "b", primary: true },
   },
+  // F, as in video players.
+  toggleFullScreen: {
+    description: "Enter or leave full screen",
+    group: "General",
+    keys: { key: "f" },
+  },
   showShortcuts: { description: "Show keyboard shortcuts", group: "General", keys: { key: "?" } },
 } satisfies Record<string, KeyboardShortcut>
 

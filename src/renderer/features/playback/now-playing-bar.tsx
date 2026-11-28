@@ -1,38 +1,14 @@
-import { Navigate } from "@tanstack/react-router"
 import { ListMusic } from "lucide-react"
-import { use, type RefObject } from "react"
+import type { RefObject } from "react"
 import { ArtworkWash } from "../../ui/artwork-wash"
-import { Button } from "../../ui/button"
-import { loginDestinationFor } from "../login/login-destination"
-import type { SpotifyAccessDenied, SpotifyApiError } from "../spotify/spotify-api"
-import { SpotifyDashboardLink } from "../spotify/spotify-dashboard-link"
-import { spotifyErrorDetail } from "../spotify/spotify-error-detail"
-import { shownDeviceName } from "../this-computer/this-computer-device"
-import { ThisComputerDeviceIdContext } from "../this-computer/this-computer-device-id-context"
+import { FullScreenButton } from "../full-screen/full-screen-button"
 import { DevicePicker } from "./device-picker"
-import { NowPlayingItemSummary } from "./now-playing-item-summary"
+import { NowPlayingSummary } from "./now-playing-summary"
 import { playableItemArtwork } from "./playable-item-description"
 import { PlaybackControls } from "./playback-controls"
 import { PlayerControlButton } from "./player-control-button"
-import { usePlayerState, type PlayerStateOrLoading } from "./use-player-state"
+import { playingItem, usePlayerState } from "./use-player-state"
 import { VolumeControl } from "./volume-control"
-
-const deviceLabel = (playerState: PlayerStateOrLoading, thisComputerDeviceId: string | null) => {
-  if (playerState.status === "active") {
-    return `Playing on ${shownDeviceName(playerState.playback.device, thisComputerDeviceId)}`
-  }
-  if (playerState.status === "noActiveDevice") {
-    return "No active device"
-  }
-  return "Devices"
-}
-
-const playingArtwork = (playerState: PlayerStateOrLoading) => {
-  if (playerState.status !== "active" || playerState.playback.item === null) {
-    return []
-  }
-  return playableItemArtwork(playerState.playback.item)
-}
 
 interface NowPlayingBarProps {
   readonly isQueueOpen: boolean
@@ -42,6 +18,8 @@ interface NowPlayingBarProps {
   // page with no active device opens it too.
   readonly isDevicePickerOpen: boolean
   readonly onDevicePickerOpenChange: (isOpen: boolean) => void
+  readonly onFullScreen: () => void
+  readonly fullScreenButtonRef: RefObject<HTMLButtonElement | null>
 }
 
 export function NowPlayingBar({
@@ -50,9 +28,11 @@ export function NowPlayingBar({
   queueButtonRef,
   isDevicePickerOpen,
   onDevicePickerOpenChange,
+  onFullScreen,
+  fullScreenButtonRef,
 }: NowPlayingBarProps) {
   const playerState = usePlayerState()
-  const thisComputerDeviceId = use(ThisComputerDeviceIdContext)
+  const item = playingItem(playerState)
 
   return (
     // The pill is the container its layout responds to (docs/design.md,
@@ -61,9 +41,12 @@ export function NowPlayingBar({
     // plays. It is also the positioned box its alerts float above.
     <section
       aria-label="Now playing"
-      className="@container h-(--now-playing-bar-height) rounded-pill border border-border bg-surface shadow-overlay over-main-view-bottom"
+      className="@container h-(--now-playing-bar-height) rounded-pill border border-border bg-surface shadow-overlay over-main-view-bottom now-playing-bar-anchor"
     >
-      <ArtworkWash placement="nowPlaying" sources={playingArtwork(playerState)} />
+      <ArtworkWash
+        placement="nowPlaying"
+        sources={item === null ? [] : playableItemArtwork(item)}
+      />
       <div className="grid h-full grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-3 @sm:gap-4 @sm:px-4 @lg:grid-cols-[minmax(0,1fr)_auto_auto] @lg:pr-6 @6xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
         <div className="hidden min-w-0 @lg:block">
           <NowPlayingSummary
@@ -82,89 +65,21 @@ export function NowPlayingBar({
             onPress={onQueueToggle}
           />
           <DevicePicker
-            deviceLabel={deviceLabel(playerState, thisComputerDeviceId)}
+            playerState={playerState}
             isOpen={isDevicePickerOpen}
             onOpenChange={onDevicePickerOpenChange}
           />
           <VolumeControl playerState={playerState} />
+          {/* The narrowest bar leaves it to its shortcut. */}
+          <span className="hidden @sm:contents">
+            <FullScreenButton
+              ref={fullScreenButtonRef}
+              isFullScreen={false}
+              onPress={onFullScreen}
+            />
+          </span>
         </div>
       </div>
     </section>
   )
-}
-
-function UnreachableAccessDenied({ error }: { readonly error: SpotifyAccessDenied }) {
-  const detail = spotifyErrorDetail(error)
-  const heading =
-    error.denial === "userNotRegistered"
-      ? "Account not added under User Management."
-      : "Spotify Premium is required."
-  return (
-    <div role="alert" className="flex min-w-0 flex-col">
-      <p className="truncate text-sm">
-        {heading} <SpotifyDashboardLink />
-      </p>
-      <p className="truncate text-xs text-muted" title={detail}>
-        {detail}
-      </p>
-    </div>
-  )
-}
-
-function UnreachableSummary({ error }: { readonly error: SpotifyApiError }) {
-  const destination = loginDestinationFor(error)
-  if (destination !== null) {
-    return <Navigate {...destination} />
-  }
-  if (error._tag === "SpotifyAccessDenied") {
-    return <UnreachableAccessDenied error={error} />
-  }
-  const detail = spotifyErrorDetail(error)
-  return (
-    <div className="flex min-w-0 flex-col">
-      <p className="text-sm text-muted">Can&apos;t reach Spotify right now.</p>
-      <p className="truncate text-xs text-muted" title={detail}>
-        {detail}
-      </p>
-    </div>
-  )
-}
-
-interface NowPlayingSummaryProps {
-  readonly playerState: PlayerStateOrLoading
-  readonly onChooseDevice: () => void
-}
-
-function NowPlayingSummary({ playerState, onChooseDevice }: NowPlayingSummaryProps) {
-  if (playerState.status === "loading") {
-    return null
-  }
-
-  if (playerState.status === "unreachable") {
-    return <UnreachableSummary error={playerState.error} />
-  }
-
-  if (playerState.status === "noActiveDevice") {
-    return (
-      <div className="flex min-w-0 items-center gap-4">
-        {/* A narrow bar keeps only the button; the device picker says the same. */}
-        <div className="hidden min-w-0 flex-col @3xl:flex">
-          <p className="truncate text-sm font-semibold">No device is playing</p>
-          <p className="truncate text-xs text-muted">
-            Audio plays in the Spotify app or on another device.
-          </p>
-        </div>
-        <div className="shrink-0">
-          <Button onClick={onChooseDevice}>Choose a device</Button>
-        </div>
-      </div>
-    )
-  }
-
-  const { item } = playerState.playback
-  if (item === null) {
-    return <p className="text-sm text-muted">Nothing is playing</p>
-  }
-
-  return <NowPlayingItemSummary item={item} />
 }

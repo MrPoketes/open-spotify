@@ -188,7 +188,7 @@ these sizes:
 | `text-xs`   | 12 px | Metadata: durations, dates, counts; toggle options; sidebar section labels |
 | `text-sm`   | 14 px | List rows, sidebar items, buttons, inputs                                  |
 | `text-base` | 16 px | Body text                                                                  |
-| `text-xl`   | 20 px | Section headings                                                           |
+| `text-xl`   | 20 px | Section headings; the full-screen view's artists                           |
 | `text-3xl`  | 30 px | Titles of login, onboarding, and not-found pages                           |
 | `text-5xl`  | 48 px | Home's greeting; the titles of search and Settings; a page header's title  |
 
@@ -593,9 +593,9 @@ read a custom property.
 - Below 512 px, what plays (or the "Choose a device" button) leaves the bar, the playback controls
   center in the room it leaves, and the volume slider gives way to Mute; the volume keys still
   change the volume (see Keyboard shortcuts and media keys).
-- Below 384 px, shuffle and repeat give way, the seek bar drops its times (the slider's value
-  still reads them), and the gaps tighten, leaving previous, play or pause, next, the seek bar, the
-  queue button, the device picker, and Mute.
+- Below 384 px, shuffle, repeat, and Full screen give way (its `F` key still works), the seek bar
+  drops its times (the slider's value still reads them), and the gaps tighten, leaving previous,
+  play or pause, next, the seek bar, the queue button, the device picker, and Mute.
 
 From 512 px the bar has three columns: what is playing on the left, the playback controls in the
 middle, and the queue button and device picker on the right; below 512 px only the last two. The
@@ -662,6 +662,9 @@ above zero, or 50 % when Spotify has reported none since the app opened. Both ar
 whenever the playback controls are, and also when the device does not let Spotify change its
 volume; like the controls, they stay focusable and their tooltip says why.
 
+The bar ends with Full screen, a ghost icon button (`Maximize2`) whose tooltip shows its `F` key.
+It opens the full-screen view (see Full-screen now playing).
+
 The picker is a non-modal popover 12 px above its button: `surface-overlay`, `shadow-overlay`,
 `rounded-large`, 320 px wide with 8 px inside. It fades in and rises 8 px like a menu. Its heading,
 "Connect to a device", is a credits label (see Type). Each device is a menu row with a 36 px
@@ -682,6 +685,56 @@ Opening the picker moves focus into it. The active device is listed first. The d
 one tab stop, starting on the first device, and moves like any other list (see Keyboard).
 `Escape` or choosing a device closes the picker and returns focus to its button; clicking or
 tabbing outside closes it.
+
+### Full-screen now playing
+
+Full screen makes the window fill the screen and covers the app with what plays, like a sleeve
+held up to the light (`src/renderer/features/full-screen`). `F`, the bar's Full screen button, the
+view's own exit button, and `Escape` toggle it. Leaving returns to the page it covered, as it was,
+with focus back on the bar's Full screen button. If the operating system takes the window out of
+full screen, the view closes with it; if the window cannot fill the screen, the view still opens
+inside it.
+
+```
+┌───────────────────────────────────────────────────────────────┐
+│ Title, text-5xl 700 font-display, up to two lines        [⤡]  │
+│ Artists, text-xl muted                                        │
+│                     ╭───────────────────╮                     │
+│                     │                   │                     │
+│                     │      artwork      │                     │
+│                     │                   │                     │
+│                     ╰───────────────────╯                     │
+│            ⤨  ⏮  (▶)  ⏭  ⟲             device  🔈 ───          │
+│            0:42 ━━━━━━━━━━━━━━ 3:45                           │
+└───────────────────────────────────────────────────────────────┘
+```
+
+- **Layout.** 32 px inside the screen's edges and 32 px between rows. The title and artists sit
+  at the top left ("Show episode" for an episode), and the exit button (`Minimize2`, "Exit full
+  screen", with its `F` key in the tooltip) at the top right. Without a playing item, the bar's
+  own summary takes the title's place: "Nothing is playing", the "No device is playing" message
+  with Choose a device, or why Spotify cannot be reached. The artwork fills the height left
+  between them, square, with `rounded-medium` corners and `shadow-raised`; an episode shows its
+  show's artwork. The bottom row is the bar's widest layout without the bar's pill: the playback
+  controls and seek bar centered, and the device picker and volume at the right end. A row
+  1280 px wide or more, wider than any bar, widens the seek bar to 576 px. They are the
+  bar's own controls, so they behave, fail, and say why in the same way, and the status message
+  floats above them.
+- **Color from the artwork.** Unlike the artwork wash, the view reads the cover's pixels: the
+  smallest image Spotify lists is drawn into a 16 px canvas, and the average of its pixels, each
+  weighted by how colorful it is, is its color. That color moves toward the theme's `canvas` only
+  as far as `foreground` and `muted` need to reach 4.5:1 on it, so a dark theme darkens it and a
+  light theme lightens it. When the pixels cannot be read, or the item has no artwork, the view
+  is `surface`. The color is the one value outside the theme, worked out at run time; every other
+  color, font, radius, and length comes from the tokens. When the track changes, the old color
+  stays until the new one is read, then fades to it over 1 s.
+- **Resting.** After 3 s without pointer movement, a click, or a key press, the exit button and
+  the bottom row fade out over 200 ms and the pointer hides, leaving the title and the artwork.
+  Moving the pointer brings them back. They stay while keyboard focus is inside the view's
+  controls or the device picker is open, and never fade with reduced motion on.
+- **Focus.** Opening the view moves focus to it. The panes under it are `inert`, so `Tab` stays
+  in the view. `Escape` first closes an open device picker, and otherwise leaves full screen, even
+  while a tooltip shows.
 
 ### Page header
 
@@ -1113,6 +1166,7 @@ Alt, macOS uses Cmd and Option.
 | `Alt+←` / `Alt+→`               | `Cmd+[` / `Cmd+]`             | Go back / forward                       |
 | `Alt+Shift+Q`                   | `Option+Shift+Q`              | Show or hide the queue                  |
 | `Ctrl+B`                        | `Cmd+B`                       | Collapse or expand the sidebar          |
+| `F`                             | `F`                           | Enter or leave full screen              |
 | `?`                             | `?`                           | Show the shortcuts dialog               |
 | `P` on a row                    | `P` on a row                  | Pin or unpin a library entry            |
 | `F2` on a row                   | `F2` on a row                 | Rename a folder in the sidebar          |
@@ -1207,6 +1261,8 @@ Motion confirms an action; it never decorates.
 - Collapsing and expanding the sidebar: its width changes over 200 ms, with its labels fading
   out first or in after over 120 ms (see Sidebar rail).
 - Nothing animates on page load, and nothing loops except loading skeletons, which pulse.
+- The full-screen view's background fades to the next track's color over 1 s, slow enough to
+  follow the music rather than flash with it.
 - The top bar gains its background as the main view scrolls its first 48 px, driven by the
   scroll position rather than by time.
 - With the operating system's reduce-motion setting on, all transitions and animations are cut

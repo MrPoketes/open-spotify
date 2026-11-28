@@ -1,6 +1,7 @@
 import "@testing-library/jest-dom/vitest"
 import { cleanup, configure } from "@testing-library/react"
 import { afterEach } from "vitest"
+import { installFakeFullscreen, resetFakeFullscreen } from "./lib/fake-fullscreen"
 import { fakeMediaElementMethods } from "./lib/fake-media-elements"
 import { FakeMediaMetadata, fakeMediaSession } from "./lib/fake-media-session"
 import { FakeResizeObserver } from "./lib/fake-resize-observer"
@@ -8,6 +9,7 @@ import { FakeResizeObserver } from "./lib/fake-resize-observer"
 // Testing Library only unmounts rendered components by itself when Vitest
 // globals are enabled, and they are not.
 afterEach(cleanup)
+afterEach(resetFakeFullscreen)
 
 // A hidden element's text is never on screen. It is there only to describe a
 // control to screen readers, such as why a playback control is off, so text
@@ -24,6 +26,8 @@ Object.defineProperty(navigator, "mediaSession", { value: fakeMediaSession })
 Object.defineProperty(window, "MediaMetadata", { value: FakeMediaMetadata })
 
 Object.assign(HTMLMediaElement.prototype, fakeMediaElementMethods)
+
+installFakeFullscreen()
 
 // jsdom has no pointer capture, and Base UI's slider asks whether its control
 // holds the pointer when a drag ends. The tests never capture one.

@@ -8,14 +8,16 @@ describe("isWebPermissionGranted", () => {
     assert.isTrue(isWebPermissionGranted("clipboard-sanitized-write"))
   })
 
-  it.each([
-    "clipboard-read",
-    "media",
-    "notifications",
-    "geolocation",
-    "openExternal",
-    "fullscreen",
-  ] as const)("denies %s", (permission) => {
-    assert.isFalse(isWebPermissionGranted(permission))
+  // The full-screen now-playing view fills the screen with
+  // `requestFullscreen`, which fails when this is denied.
+  it("lets the window fill the screen for the full-screen now-playing view", () => {
+    assert.isTrue(isWebPermissionGranted("fullscreen"))
   })
+
+  it.each(["clipboard-read", "media", "notifications", "geolocation", "openExternal"] as const)(
+    "denies %s",
+    (permission) => {
+      assert.isFalse(isWebPermissionGranted(permission))
+    },
+  )
 })

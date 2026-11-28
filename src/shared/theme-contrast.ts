@@ -15,7 +15,7 @@ const relativeLuminance = (hexColor: string) => {
   )
 }
 
-const contrastRatio = (firstColor: string, secondColor: string) => {
+export const contrastRatio = (firstColor: string, secondColor: string) => {
   const firstLuminance = relativeLuminance(firstColor)
   const secondLuminance = relativeLuminance(secondColor)
   return (

@@ -1,19 +1,33 @@
 import { MonitorSpeaker } from "lucide-react"
-import { useCallback, useEffect, useId, useRef, type RefObject } from "react"
+import { use, useCallback, useEffect, useId, useRef, type RefObject } from "react"
 import { buttonVariants } from "../../ui/button-variants"
 import { cn } from "../../ui/class-names"
 import { creditsLabelClassName } from "../../ui/credits-label-class-name"
 import { overlayPanelClassName } from "../../ui/overlay-panel-class-name"
 import { Tooltip } from "../../ui/tooltip"
+import { shownDeviceName } from "../this-computer/this-computer-device"
+import { ThisComputerDeviceIdContext } from "../this-computer/this-computer-device-id-context"
 import { DeviceList } from "./device-list"
+import type { PlayerStateOrLoading } from "./use-player-state"
+
+const deviceLabelFor = (playerState: PlayerStateOrLoading, thisComputerDeviceId: string | null) => {
+  if (playerState.status === "active") {
+    return `Playing on ${shownDeviceName(playerState.playback.device, thisComputerDeviceId)}`
+  }
+  if (playerState.status === "noActiveDevice") {
+    return "No active device"
+  }
+  return "Devices"
+}
 
 interface DevicePickerProps {
-  readonly deviceLabel: string
+  readonly playerState: PlayerStateOrLoading
   readonly isOpen: boolean
   readonly onOpenChange: (isOpen: boolean) => void
 }
 
-export function DevicePicker({ deviceLabel, isOpen, onOpenChange }: DevicePickerProps) {
+export function DevicePicker({ playerState, isOpen, onOpenChange }: DevicePickerProps) {
+  const deviceLabel = deviceLabelFor(playerState, use(ThisComputerDeviceIdContext))
   const pickerRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
 

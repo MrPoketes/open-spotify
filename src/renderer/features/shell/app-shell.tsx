@@ -3,6 +3,8 @@ import { useCallback, useState, type ReactNode } from "react"
 import type { TrackListDensity } from "../../../shared/track-list-density"
 import { StatusMessageProvider } from "../../ui/status-message-provider"
 import { FoldersProvider } from "../folders/folders-provider"
+import { FullScreenNowPlaying } from "../full-screen/full-screen-now-playing"
+import { useFullScreen } from "../full-screen/use-full-screen"
 import { LibraryPlaylistsProvider } from "../library/library-playlists-provider"
 import { NowPlayingBar } from "../playback/now-playing-bar"
 import { OpenDevicePickerContext } from "../playback/open-device-picker-context"
@@ -52,6 +54,7 @@ function AppShellLayout({
   const { isQueueOpen, toggleQueue, closeQueue, queueButtonRef, queuePaneRef } = useQueuePane()
   const [isDevicePickerOpen, setDevicePickerOpen] = useState(false)
   const openDevicePicker = useCallback(() => setDevicePickerOpen(true), [])
+  const fullScreen = useFullScreen()
   useHistoryShortcuts()
 
   return (
@@ -60,7 +63,9 @@ function AppShellLayout({
         <LibraryPlaylistsProvider>
           <FoldersProvider>
             <div className="flex h-screen flex-col p-2">
-              <div className="flex min-h-0 flex-1">
+              {/* The full-screen view covers the panes, so nothing under it
+                  takes focus. */}
+              <div inert={fullScreen.isFullScreen} className="flex min-h-0 flex-1">
                 <Sidebar savedWidth={savedSidebarWidth} savedCollapsed={savedSidebarCollapsed} />
                 {/* The top bar floats over the main view, so a page's artwork wash shows
                     behind it, and the now-playing bar floats over its bottom. */}
@@ -83,13 +88,23 @@ function AppShellLayout({
                   onClose={closeQueue}
                 />
               </div>
-              <NowPlayingBar
-                isQueueOpen={isQueueOpen}
-                onQueueToggle={toggleQueue}
-                queueButtonRef={queueButtonRef}
-                isDevicePickerOpen={isDevicePickerOpen}
-                onDevicePickerOpenChange={setDevicePickerOpen}
-              />
+              {fullScreen.isFullScreen ? (
+                <FullScreenNowPlaying
+                  onLeave={fullScreen.leave}
+                  isDevicePickerOpen={isDevicePickerOpen}
+                  onDevicePickerOpenChange={setDevicePickerOpen}
+                />
+              ) : (
+                <NowPlayingBar
+                  isQueueOpen={isQueueOpen}
+                  onQueueToggle={toggleQueue}
+                  queueButtonRef={queueButtonRef}
+                  isDevicePickerOpen={isDevicePickerOpen}
+                  onDevicePickerOpenChange={setDevicePickerOpen}
+                  onFullScreen={fullScreen.enter}
+                  fullScreenButtonRef={fullScreen.fullScreenButtonRef}
+                />
+              )}
             </div>
           </FoldersProvider>
           <ShortcutsDialog />
