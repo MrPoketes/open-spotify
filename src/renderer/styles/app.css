@@ -198,7 +198,13 @@
 @utility solid-once-scrolled {
   animation: solid-once-scrolled linear both;
   animation-timeline: --main-view;
-  animation-range: 0 48px;
+  /*
+   * Start at 1px instead of 0: when a scrolled view shrinks to fit, --main-view
+   * becomes inactive with a 0% start time. A range starting at 0 leaves the
+   * start time unchanged and keeps the finished hold state; 1px forces it to
+   * change and clear.
+   */
+  animation-range: 1px 48px;
 }
 
 @keyframes solid-once-scrolled {
