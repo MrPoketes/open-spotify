@@ -1,7 +1,8 @@
 import { screen, within } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
 import { Effect, type Layer } from "effect"
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { beforeEach, describe, expect, it } from "vitest"
+import { fakeElementWidth } from "../../lib/fake-element-width"
 import {
   installFakeIntersectionObserver,
   scrollObservedElementsIntoView,
@@ -18,7 +19,7 @@ const gridWidth = 800
 
 beforeEach(() => {
   installFakeIntersectionObserver()
-  vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(gridWidth)
+  fakeElementWidth(gridWidth)
 })
 
 const renderArtistPage = (artistId: string, spotifyApi?: Layer.Layer<SpotifyApi>) =>

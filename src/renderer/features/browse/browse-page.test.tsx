@@ -8,7 +8,8 @@ import {
 } from "@tanstack/react-router"
 import { render, screen, waitFor, within } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
-import { describe, expect, it, vi } from "vitest"
+import { describe, expect, it } from "vitest"
+import { fakeElementWidth } from "../../lib/fake-element-width"
 import { fakeMainProcess } from "../../lib/fake-main-process"
 import { fakeRendererRuntime } from "../../lib/fake-renderer-runtime"
 import { RendererRuntimeContext } from "../../lib/renderer-runtime"
@@ -95,8 +96,7 @@ describe("Browse", () => {
   it.each(gridWidths)(
     "gives no tile the color of the tile beside or below it at $columnCount columns",
     async ({ columnCount, gridWidth }) => {
-      // jsdom does no layout, so the grid reads this width.
-      vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(gridWidth)
+      fakeElementWidth(gridWidth)
       await renderBrowse()
 
       const backgrounds = tileBackgrounds("Genres")
