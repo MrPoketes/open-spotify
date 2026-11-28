@@ -31,8 +31,7 @@ function ShufflePlayButton({ artist }: { readonly artist: Artist }) {
   )
 }
 
-// The label says the state, so it never relies on color. While Spotify has
-// not said whether the user follows the artist, a skeleton holds its place.
+// The label says the state, so it never relies on color.
 function FollowButton({ follow }: { readonly follow: ArtistFollow }) {
   if (follow.status === "loading") {
     return <Skeleton className="h-9 w-24" />

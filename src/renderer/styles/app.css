@@ -316,6 +316,22 @@
 }
 
 /*
+ * Behind an artist's name and details over their picture: at least 75% of the
+ * sheet's color all the way up the text, however many lines the name wraps
+ * to, then clear over the 40 spacing steps above it. The stops are measured
+ * from the text, not the picture, so a long name never rises into weaker
+ * shading (docs/design.md, Artist page).
+ */
+@utility artist-name-scrim {
+  background: linear-gradient(
+    to top,
+    var(--color-surface),
+    color-mix(in srgb, var(--color-surface) 75%, transparent) calc(100% - var(--theme-spacing) * 40),
+    transparent
+  );
+}
+
+/*
  * An artist's picture scrolls away a little slower than the page over it, so
  * the page seems to slide up off the picture (docs/design.md, Artist page).
  * The main view's scroll position drives it, with no script, and with reduced

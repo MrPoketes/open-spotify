@@ -4,9 +4,8 @@ import type { Image } from "../spotify/spotify-image"
 // through the main view's padding to the sheet's edges (px-8 in
 // app-shell.tsx) and up behind the floating top bar. Spotify gives apps only
 // square pictures, so it is cropped to cover, kept high to keep the face in
-// frame. A gradient of the sheet's own color fades it into the page with no
-// hard edge and lies under the name and details, so they keep their contrast
-// on any picture (docs/design.md, Artist page). Its parent must be positioned.
+// frame. ArtistNameScrim fades its bottom into the page. Its parent must be
+// positioned.
 export function ArtistBackdrop({ images }: { readonly images: ReadonlyArray<Image> }) {
   const [largestImage] = images
   if (largestImage === undefined) {
@@ -22,10 +21,22 @@ export function ArtistBackdrop({ images }: { readonly images: ReadonlyArray<Imag
         alt=""
         className="size-full object-cover object-[50%_30%] parallax-on-scroll"
       />
-      <div className="absolute inset-0 bg-linear-to-t from-surface via-surface/75 via-40% to-transparent to-80%" />
       {/* The top bar's icons float over the picture until the page scrolls,
           and need the same contrast as anywhere else. */}
       <div className="absolute inset-x-0 top-0 h-(--main-view-content-top) bg-linear-to-b from-surface/85 from-40% to-transparent" />
     </div>
+  )
+}
+
+// Lies behind the name and details over the picture and grows with them, so a
+// name that wraps to three lines keeps the same contrast as a short one, and
+// the picture fades into the page with no hard edge (docs/design.md, Artist
+// page). Its parent must be positioned and hold only the name and details.
+export function ArtistNameScrim() {
+  return (
+    <div
+      aria-hidden
+      className="pointer-events-none absolute -inset-x-8 -top-40 bottom-0 -z-10 artist-name-scrim"
+    />
   )
 }

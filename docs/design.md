@@ -983,14 +983,15 @@ running off the edges, with the name set over it
   behind the floating top bar, and the header is at least 352 px tall (`min-h-88`) under the top
   bar. It is decorative and hidden from screen readers. An artist without a picture gets the
   page's usual space above the name and no backdrop.
-- **The fade.** A gradient of `surface` rises over the bottom of the picture: solid at the
-  bottom, 75% at 40% of the height, clear by 80%. The picture fades into the sheet with no hard
-  edge, and the same gradient lies behind the name and details, so they keep WCAG AA contrast on
-  any picture in every theme: the name needs 3:1 and sits where the gradient is at least about
-  60%, and the details line sits where it is solid. A short `surface` fade (85% to clear over the
-  top bar's height) keeps the top bar's icons legible before the page scrolls and the top bar
-  takes its own background. Every color is a theme token; the picture is the only thing outside
-  the theme.
+- **The fade.** A gradient of `surface` (`artist-name-scrim` in `app.css`) lies behind the name
+  and details and grows with them: solid at the bottom, 75% at the top of the name, and clear 160
+  px (40 spacing steps) above it. Its stops are measured from the text, not the picture, so a
+  name that wraps to three lines sits on the same shading as a short one. The picture fades into
+  the sheet with no hard edge, and the name and details keep WCAG AA contrast on any picture in
+  every theme: the name needs 3:1 and sits where the gradient is at least 75%, and the details
+  line sits where it is nearly solid. A short `surface` fade (85% to clear over the top bar's
+  height) keeps the top bar's icons legible before the page scrolls and the top bar takes its own
+  background. Every color is a theme token; the picture is the only thing outside the theme.
 - **The name.** Bottom-left over the picture, in the page title's style at `text-5xl`, and
   `text-7xl` once the page's content is 768 px wide or more. The details line under it is the shared
   one: "Artist", then the genres when Spotify lists any. Spotify no longer gives
@@ -1186,8 +1187,8 @@ the same menu opens from a 32 px `Ellipsis` "More options" button right of the p
 (alone, for an empty playlist; after Shuffle play and Follow on an artist page). An artist's menu
 starts with Follow or Unfollow (left out while Spotify has not said which applies), then Add to
 folder, Copy link to artist, which copies `https://open.spotify.com/artist/<id>`, and Open in
-Spotify, which opens that page in the system browser. The header is a tab stop, so `Shift+F10` and the context-menu key
-can reach it.
+Spotify, which opens that page in the system browser. The header is a tab stop, so `Shift+F10`
+and the context-menu key can reach it.
 
 ### Add to folder
 
