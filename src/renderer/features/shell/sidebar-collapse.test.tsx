@@ -1,0 +1,153 @@
+import { act, screen, waitFor } from "@testing-library/react"
+import { userEvent } from "@testing-library/user-event"
+import { describe, expect, it } from "vitest"
+import { loadSavedSetting } from "../../lib/saved-setting"
+import { appShellRuntimeWith, renderAppShell } from "./render-app-shell"
+
+const sidebarDivider = () => screen.getByRole("separator", { name: "Resize sidebar" })
+const sidebar = () => screen.getByRole("navigation", { name: "Library" })
+
+const dragSidebarDivider = async (distance: number) => {
+  await userEvent.pointer([
+    { keys: "[MouseLeft>]", target: sidebarDivider(), coords: { clientX: 500 } },
+    { coords: { clientX: 500 + distance } },
+    { keys: "[/MouseLeft]" },
+  ])
+}
+
+// jsdom runs no CSS animations, so the test ends the labels' fade itself.
+const finishLabelsFadingOut = () => {
+  act(() => {
+    sidebar().dispatchEvent(
+      new AnimationEvent("animationend", { animationName: "sidebar-fade-out", bubbles: true }),
+    )
+  })
+}
+
+describe("the sidebar's icon rail", () => {
+  it("collapses the sidebar to the rail and back with its button, which keeps focus", async () => {
+    await renderAppShell({ savedSidebarWidth: 300 })
+
+    await userEvent.click(screen.getByRole("button", { name: "Collapse sidebar" }))
+    finishLabelsFadingOut()
+    expect(sidebar()).toHaveStyle({ width: "72px" })
+    const expandButton = screen.getByRole("button", { name: "Expand sidebar" })
+    expect(expandButton).toHaveFocus()
+
+    await userEvent.click(expandButton)
+    expect(sidebar()).toHaveStyle({ width: "300px" })
+    expect(screen.getByRole("button", { name: "Collapse sidebar" })).toHaveFocus()
+  })
+
+  // Narrowing at once would cut the labels off mid-word instead of fading
+  // them out first.
+  it("keeps its width and full contents until its labels have faded out, then narrows to the rail", async () => {
+    await renderAppShell({ savedSidebarWidth: 300 })
+
+    await userEvent.click(screen.getByRole("button", { name: "Collapse sidebar" }))
+    expect(sidebar()).toHaveStyle({ width: "300px" })
+    expect(screen.getByRole("button", { name: "Folder options" })).toBeInTheDocument()
+
+    finishLabelsFadingOut()
+    expect(sidebar()).toHaveStyle({ width: "72px" })
+    expect(screen.queryByRole("button", { name: "Folder options" })).not.toBeInTheDocument()
+  })
+
+  it("stays expanded when expanded again before its labels have faded out", async () => {
+    await renderAppShell({ savedSidebarWidth: 300 })
+
+    await userEvent.click(screen.getByRole("button", { name: "Collapse sidebar" }))
+    await userEvent.click(screen.getByRole("button", { name: "Expand sidebar" }))
+    finishLabelsFadingOut()
+
+    expect(sidebar()).toHaveStyle({ width: "300px" })
+    expect(screen.getByRole("button", { name: "Folder options" })).toBeInTheDocument()
+  })
+
+  it("collapses and expands the sidebar with Ctrl+B", async () => {
+    await renderAppShell({ savedSidebarWidth: 300 })
+
+    await userEvent.keyboard("{Control>}b{/Control}")
+    finishLabelsFadingOut()
+    expect(sidebar()).toHaveStyle({ width: "72px" })
+
+    await userEvent.keyboard("{Control>}b{/Control}")
+    expect(sidebar()).toHaveStyle({ width: "300px" })
+  })
+
+  // The rail does not show Folder options, so focus on it would drop to the page.
+  it("moves focus to the toggle when Ctrl+B hides the focused control", async () => {
+    await renderAppShell()
+
+    screen.getByRole("button", { name: "Folder options" }).focus()
+    await userEvent.keyboard("{Control>}b{/Control}")
+
+    expect(screen.getByRole("button", { name: "Expand sidebar" })).toHaveFocus()
+  })
+
+  it("leaves focus outside the sidebar where it is when Ctrl+B collapses it", async () => {
+    await renderAppShell()
+
+    const queueButton = screen.getByRole("button", { name: "Queue" })
+    queueButton.focus()
+    await userEvent.keyboard("{Control>}b{/Control}")
+    finishLabelsFadingOut()
+
+    expect(sidebar()).toHaveStyle({ width: "72px" })
+    expect(queueButton).toHaveFocus()
+  })
+
+  it("snaps to the rail when the divider is dragged well past the narrowest width, and opens when dragged back out", async () => {
+    await renderAppShell({ savedSidebarWidth: 300 })
+
+    await dragSidebarDivider(-250)
+    expect(sidebar()).toHaveStyle({ width: "72px" })
+    expect(sidebarDivider()).toHaveAttribute("aria-valuetext", "Collapsed")
+    // The divider follows the pointer, so the rail shows without a fade.
+    expect(screen.queryByRole("button", { name: "Folder options" })).not.toBeInTheDocument()
+
+    await dragSidebarDivider(200)
+    expect(sidebar()).toHaveStyle({ width: "272px" })
+  })
+
+  // On its way to the rail the drag passes the narrowest width, which must not
+  // replace the width the user had.
+  it("opens at the width it had after being dragged to the rail", async () => {
+    await renderAppShell({ savedSidebarWidth: 300 })
+
+    await dragSidebarDivider(-250)
+    await userEvent.click(screen.getByRole("button", { name: "Expand sidebar" }))
+
+    expect(sidebar()).toHaveStyle({ width: "300px" })
+  })
+
+  it("opens a collapsed sidebar only with the divider's widening keys", async () => {
+    await renderAppShell({ savedSidebarWidth: 300, savedSidebarCollapsed: true })
+
+    sidebarDivider().focus()
+    await userEvent.keyboard("{ArrowLeft}{Home}")
+    expect(sidebar()).toHaveStyle({ width: "72px" })
+
+    await userEvent.keyboard("{ArrowRight}")
+    expect(sidebar()).toHaveStyle({ width: "300px" })
+  })
+
+  it("keeps the sidebar collapsed after a restart", async () => {
+    const runtime = appShellRuntimeWith({})
+    const loadSavedCollapsed = loadSavedSetting("sidebarCollapsed", false)
+    const firstLaunch = await renderAppShell({ runtime })
+    await userEvent.click(screen.getByRole("button", { name: "Collapse sidebar" }))
+    await waitFor(async () => {
+      expect(await runtime.runPromise(loadSavedCollapsed)).toBe(true)
+    })
+    firstLaunch.unmount()
+
+    await renderAppShell({
+      runtime,
+      savedSidebarCollapsed: await runtime.runPromise(loadSavedCollapsed),
+    })
+
+    expect(sidebar()).toHaveStyle({ width: "72px" })
+    expect(screen.getByRole("button", { name: "Expand sidebar" })).toBeInTheDocument()
+  })
+})
