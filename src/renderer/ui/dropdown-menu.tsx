@@ -4,9 +4,9 @@ import { cn } from "./class-names"
 import { leaveShortcutsToTheWindow } from "./leave-shortcuts-to-the-window"
 import { menuRowClassName } from "./menu-row-class-name"
 
-// shadcn/ui's Dropdown Menu, restyled to docs/design.md (Menus). Base UI
-// builds its Context Menu from the same Menu parts, so context menus use
-// these too (see context-menu.tsx).
+// shadcn/ui's Dropdown Menu, restyled to docs/design.md (Menus). Both menu
+// buttons and context menus mount Base UI's Menu with these parts (see
+// context-menu.tsx).
 
 type DropdownMenuContentProps = MenuPrimitive.Popup.Props &
   Pick<MenuPrimitive.Positioner.Props, "align" | "side" | "anchor" | "positionMethod">

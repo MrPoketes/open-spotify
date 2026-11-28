@@ -1083,9 +1083,9 @@ rows with `rounded-small` corners that turn `surface-raised` while highlighted: 
 with keyboard focus, or while their submenu is open. An item that opens a dialog ends its label
 with an ellipsis ("Import folders…").
 
-A context menu (`ContextMenu` in `src/renderer/ui`, on Base UI's Context Menu) opens on
-right-click, `Shift+F10`, or the context-menu key, at the pointer or, from the keyboard, under the
-element. It looks like any other menu and follows the WAI-ARIA menu pattern: like a menu button's
+A context menu (`ContextMenu` in `src/renderer/ui`, mounting Base UI's Menu only while open) opens
+on right-click, `Shift+F10`, or the context-menu key, at the pointer or, from the keyboard, under
+the element. It looks like any other menu and follows the WAI-ARIA menu pattern: like a menu button's
 menu, it opens from a key with focus on the first item and from a right-click with focus on the
 menu itself. The arrow keys wrap, `Enter` or `Space` activates, and `Escape`, `Tab`, or
 `Shift+Tab` closes it and returns focus to the element it opened from. It is modal: while it is
@@ -1103,9 +1103,9 @@ fires. A menu lists only the actions that lead somewhere, and an element with no
 A chosen item's action runs once its menu has closed, with focus back on the menu's opener, so a
 dialog the action opens gives focus back to the opener when it closes.
 
-The menu parts are `src/renderer/ui/dropdown-menu.tsx`. Base UI builds its Context Menu from the
-same Menu parts, so context menus use them too, and both kinds draw their items from the same
-`MenuItem` list (`src/renderer/ui/menu-items.tsx`).
+The menu parts are `src/renderer/ui/dropdown-menu.tsx`. Both `MenuButton` and `ContextMenu` mount
+Base UI's Menu with those parts (context menus only while open, so closed rows and cards carry no
+menu tree) and draw their items from the same `MenuItem` list (`src/renderer/ui/menu-items.tsx`).
 
 An item that turns something on or off is a `menuitemcheckbox`: when it is on, it sets
 `aria-checked` and ends in a 16 px `Check` icon, so the state does not rely on color.
