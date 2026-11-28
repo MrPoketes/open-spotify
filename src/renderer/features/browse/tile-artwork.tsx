@@ -53,8 +53,9 @@ interface TileArtworkProps {
 }
 
 // The artwork of the tile's search, tilted out of the corner like a sleeve on
-// a pile. The record stays until the artwork has loaded, which an image that
-// fails to load never does, and for good if the search fails. It appears at once: nothing animates on load.
+// a pile. It stays hidden behind the record until it has loaded, so an image
+// that fails to load leaves the record, as a failed search does. Then it
+// replaces the record at once, since nothing animates on load.
 export function TileArtwork({ tile, background }: TileArtworkProps) {
   const { artworkRef, images } = useTileArtwork(tile)
   const [loadedUrl, setLoadedUrl] = useState<string | null>(null)
@@ -68,11 +69,15 @@ export function TileArtwork({ tile, background }: TileArtworkProps) {
         <img
           src={widestImage.url}
           srcSet={sourceSet(images)}
-          sizes="auto"
+          // A hidden image still loads unless it is lazy, and the tile is on
+          // screen by now, so it is not. Without lazy loading the browser
+          // cannot measure it, so this is the widest it gets: two fifths of a
+          // card grid's tile, which stays under 344 px.
+          sizes="138px"
           alt=""
-          loading="lazy"
+          hidden={!isLoaded}
           onLoad={() => setLoadedUrl(widestImage.url)}
-          className={`absolute -right-3 -bottom-2 aspect-square w-2/5 rotate-25 rounded-small object-cover shadow-raised ${slideOutOnHover} group-hover:rotate-20 ${isLoaded ? "" : "opacity-0"}`}
+          className={`absolute -right-3 -bottom-2 aspect-square w-2/5 rotate-25 rounded-small object-cover shadow-raised ${slideOutOnHover} group-hover:rotate-20`}
         />
       )}
     </span>

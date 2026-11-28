@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react"
+import { act, screen, waitFor, within } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
 import { Effect, Latch } from "effect"
 import { beforeEach, describe, expect, it } from "vitest"
@@ -57,10 +57,19 @@ const artworkSearches = (spotify: ReturnType<typeof artworkSpotify>) =>
 
 const tileCount = genreTiles.length + moodTiles.length
 
+// The artwork is hidden until it loads, so the queries include hidden
+// elements and the tests check visibility themselves.
 const tileImage = (tileName: string) =>
-  within(screen.getByRole("link", { name: tileName })).queryByRole("presentation")
+  within(screen.getByRole("link", { name: tileName })).getByRole("presentation", { hidden: true })
 
-const tileImages = () => screen.queryAllByRole("presentation")
+const tileImages = () => screen.queryAllByRole("presentation", { hidden: true })
+
+// jsdom loads no images, so the test reports how loading an image ended.
+const finishLoading = (image: HTMLElement, outcome: "load" | "error") => {
+  act(() => {
+    image.dispatchEvent(new Event(outcome))
+  })
+}
 
 // Leaves through a tile's search and comes back, scrolling the tiles into view.
 const visitBrowseAgain = async (router: Awaited<ReturnType<typeof renderBrowse>>) => {
@@ -85,6 +94,20 @@ describe("Browse tile artwork", () => {
     expect(tileImage("Chill")).toHaveAttribute("src", fakePlaylists[0]?.images?.[0]?.url)
     expect(artworkSearches(spotify)).toContainEqual({ query: 'genre:"pop"', types: ["artist"] })
     expect(artworkSearches(spotify)).toContainEqual({ query: "Chill", types: ["playlist"] })
+  })
+
+  it("shows a tile's artwork once it loads, and never if it fails to load", async () => {
+    await renderBrowse(artworkSpotify().layer)
+    scrollObservedElementsIntoView()
+    const popImage = await waitFor(() => tileImage("Pop"))
+    const chillImage = await waitFor(() => tileImage("Chill"))
+    expect(popImage).not.toBeVisible()
+
+    finishLoading(popImage, "load")
+    finishLoading(chillImage, "error")
+
+    expect(popImage).toBeVisible()
+    expect(chillImage).not.toBeVisible()
   })
 
   it("leaves a tile as it was when its artwork search fails", async () => {
