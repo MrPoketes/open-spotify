@@ -225,7 +225,7 @@ describe("Search", () => {
 
     await typeSearch("glass")
     await screen.findByRole("link", { name: /^Glass Harbour/ })
-    spotify.releaseSlowSearch()
+    spotify.releaseHeldSearches()
     await new Promise((resolve) => setTimeout(resolve, 50))
 
     expect(screen.getByRole("heading", { name: "Results for “glass”" })).toBeInTheDocument()

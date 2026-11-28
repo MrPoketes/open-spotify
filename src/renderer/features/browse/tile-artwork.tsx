@@ -1,9 +1,11 @@
+import { Navigate } from "@tanstack/react-router"
 import { Stream } from "effect"
 import { useMemo, useState } from "react"
 import { loadOnce } from "../../lib/use-load"
 import { useStreamValue } from "../../lib/use-stream-value"
 import { sourceSet } from "../../ui/artwork-source-set"
 import { useScrolledIntoView } from "../../ui/use-scrolled-into-view"
+import { loginDestinationFor } from "../login/login-destination"
 import type { BrowseTile } from "./browse-tiles"
 import { noTileArtwork, useTileArtworkSearch } from "./tile-artwork-search"
 import type { TileBackground } from "./tile-backgrounds"
@@ -44,7 +46,10 @@ const useTileArtwork = (tile: BrowseTile) => {
   )
   const artworkState = useStreamValue(artworkLoad, undefined)
   const images = artworkState?.status === "loaded" ? artworkState.value : noTileArtwork
-  return { artworkRef, images }
+  // A lost session goes to login. Any other failed search leaves the record.
+  const loginDestination =
+    artworkState?.status === "failed" ? loginDestinationFor(artworkState.error) : null
+  return { artworkRef, images, loginDestination }
 }
 
 interface TileArtworkProps {
@@ -57,8 +62,11 @@ interface TileArtworkProps {
 // that fails to load leaves the record, as a failed search does. Then it
 // replaces the record at once, since nothing animates on load.
 export function TileArtwork({ tile, background }: TileArtworkProps) {
-  const { artworkRef, images } = useTileArtwork(tile)
+  const { artworkRef, images, loginDestination } = useTileArtwork(tile)
   const [loadedUrl, setLoadedUrl] = useState<string | null>(null)
+  if (loginDestination !== null) {
+    return <Navigate {...loginDestination} />
+  }
   const [widestImage] = images
   const isLoaded = widestImage !== undefined && widestImage.url === loadedUrl
 
