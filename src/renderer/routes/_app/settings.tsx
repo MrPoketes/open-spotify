@@ -6,7 +6,7 @@ import { PlayOnThisComputerSetting } from "../../features/this-computer/play-on-
 import { TrackListDensitySetting } from "../../features/track-list/track-list-density-setting"
 import { rendererRuntime } from "../../lib/renderer-runtime"
 import { PageSection } from "../../ui/page-section"
-import { pageTitleClassName } from "../../ui/page-title-class-name"
+import { PageTitle } from "../../ui/page-title"
 import { SettingRow } from "../../ui/setting-row"
 
 export const Route = createFileRoute("/_app/settings")({
@@ -25,7 +25,7 @@ function SettingsPage() {
 
   return (
     <div className="flex max-w-2xl flex-col gap-12">
-      <h1 className={`${pageTitleClassName} pt-6`}>Settings</h1>
+      <PageTitle title="Settings" />
       <PageSection title="Appearance">
         <AppearanceSettings library={library} />
         <div className="mt-2 border-t border-border pt-6">

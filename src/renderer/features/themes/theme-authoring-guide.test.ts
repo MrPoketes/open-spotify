@@ -16,7 +16,7 @@ describe("the theme authoring guide", () => {
     // A renamed heading would otherwise read as every token missing.
     assert.isDefined(tokenReference)
     // The first cell of each table row in the reference names one token.
-    const tokensInReference = new Set(tokenReference.match(/(?<=^\| `)[a-z-]+(?=`)/gm))
+    const tokensInReference = new Set(tokenReference.match(/(?<=^\| `)[a-z0-9-]+(?=`)/gm))
 
     expect(tokensInReference).toEqual(new Set(Object.keys(defaultThemeTokens)))
   })

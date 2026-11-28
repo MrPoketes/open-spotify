@@ -74,6 +74,16 @@ A color token works with every Tailwind color utility: `bg-<suffix>`, `text-<suf
 | `color-on-accent`       | `on-accent`       | Text and icons drawn on top of `accent`                            |
 | `color-focus`           | `focus`           | The keyboard focus ring around every focused control               |
 | `color-danger`          | `danger`          | Errors and destructive actions                                     |
+| `color-tile-1`          | `tile-1`          | The first of six colors for Browse tiles; see below                |
+| `color-tile-2`          | `tile-2`          | The second Browse tile color                                       |
+| `color-tile-3`          | `tile-3`          | The third Browse tile color                                        |
+| `color-tile-4`          | `tile-4`          | The fourth Browse tile color                                       |
+| `color-tile-5`          | `tile-5`          | The fifth Browse tile color                                        |
+| `color-tile-6`          | `tile-6`          | The sixth Browse tile color                                        |
+
+The Browse page fills each genre and mood tile with one of the six tile colors and sets its name
+in `color-foreground`, so pick tile colors the foreground reads on: deep colors for a dark theme,
+soft ones for a light theme. A tile color is only ever a fill.
 
 ### Typography
 
@@ -119,6 +129,7 @@ A theme has to stay readable. These are the WCAG 2.2 AA targets from the
   `color-danger`) against each surface color (`color-canvas`, `color-surface`,
   `color-surface-raised`, `color-surface-overlay`).
 - **4.5:1** for `color-on-accent` against `color-accent`.
+- **4.5:1** for `color-foreground` against each tile color (`color-tile-1` to `color-tile-6`).
 - **3:1** for `color-focus` against each surface color.
 
 `color-border` is decorative and has no target.

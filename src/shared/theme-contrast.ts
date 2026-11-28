@@ -33,6 +33,15 @@ const surfaces = [
 
 const textColors = ["color-foreground", "color-muted", "color-accent", "color-danger"] as const
 
+const tileColors = [
+  "color-tile-1",
+  "color-tile-2",
+  "color-tile-3",
+  "color-tile-4",
+  "color-tile-5",
+  "color-tile-6",
+] as const
+
 interface ContrastPair {
   readonly foreground: ThemeToken
   readonly background: ThemeToken
@@ -45,6 +54,11 @@ const contrastPairs: ReadonlyArray<ContrastPair> = [
     surfaces.map((background) => ({ foreground, background, target: 4.5 })),
   ),
   { foreground: "color-on-accent", background: "color-accent", target: 4.5 },
+  ...tileColors.map((background) => ({
+    foreground: "color-foreground" as const,
+    background,
+    target: 4.5,
+  })),
   ...surfaces.map((background) => ({ foreground: "color-focus" as const, background, target: 3 })),
 ]
 

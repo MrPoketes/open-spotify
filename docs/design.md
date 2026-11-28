@@ -94,16 +94,18 @@ lands, it keeps its earlier styling inside the new shell, and its section below 
   16 px gap) lets the last row scroll clear of it. Both lengths are steps of the `spacing` token
   (`--now-playing-bar-height` and `--main-view-content-bottom` in `app.css`).
 - The top bar is 56 px tall and floats over the top of the main view. Its left end holds Home,
-  Back, and Forward, then the search field (at most 448 px wide); a gear link to Settings sits at
-  its right end. It is transparent while the view is scrolled to the top, so the artwork wash
-  shows behind it, and turns `surface` with a `border` hairline under it once the view has
-  scrolled 48 px. The main view's scroll position drives that change in CSS, with no script.
-  Content starts 16 px below the bar, and whatever scrolls into view (a focused control, a row
-  moved to with the arrow keys) stops below it instead of under it. Both lengths are steps of the
-  `spacing` token (`--top-bar-height` and `--main-view-content-top` in `app.css`).
-- Card grids (albums, artists, folders) use `repeat(auto-fill, minmax(160px, 1fr))` with a
-  24 px gap, so the column count follows the pane width. Tile grids (Home's Jump back in) use
-  `repeat(auto-fill, minmax(240px, 1fr))` with an 8 px gap.
+  Back, and Forward, then the search field (at most 448 px wide) with a `Compass` icon link to
+  Browse right beside it; a gear link to Settings sits at its right end. It is transparent while
+  the view is scrolled to the top, so the artwork wash shows behind it, and turns `surface` with a
+  `border` hairline under it once the view has scrolled 48 px. The main view's scroll position
+  drives that change in CSS, with no script. Content starts 16 px below the bar, and whatever
+  scrolls into view (a focused control, a row moved to with the arrow keys) stops below it instead
+  of under it. Both lengths are steps of the `spacing` token (`--top-bar-height` and
+  `--main-view-content-top` in `app.css`).
+- Card grids (albums, artists, folders, the Browse page's tiles) use
+  `repeat(auto-fill, minmax(160px, 1fr))` with a 24 px gap, so the column count follows the pane
+  width. Tile grids (Home's Jump back in) use `repeat(auto-fill, minmax(240px, 1fr))` with an 8 px
+  gap.
 - Track lists use fixed columns: index, title and artist, album, date added, duration. The
   column names are credits labels (see Type) in a 36 px header row ruled off from the rows by a
   `border` hairline. Columns
@@ -232,7 +234,8 @@ Color is used by role, never by hue. A component asks for "muted text on a raise
 the theme decides what that looks like. The default dark theme is warm black with paper-white
 text and the icon's coral as the accent; the light theme is the same sleeve printed on paper.
 `accent` marks only what plays, primary actions, and progress. A pressed toggle turns to
-`foreground`, and a hover state takes the next surface up.
+`foreground`, and a hover state takes the next surface up. The six tile colors (`tile-1` to
+`tile-6`) fill only the Browse page's genre and mood tiles, which have no artwork to carry color.
 
 ### Artwork wash
 
@@ -966,6 +969,36 @@ query replaces the old results with section skeletons for tracks, artists, and a
 "Searching…" for screen readers, and starts from a fresh page, so an earlier query's results can
 never show up after a later one's.
 
+A search opened from a Browse genre tile carries the genre with it
+(`/search?q=Hip-Hop&genre=hip-hop`). Spotify's `genre` filter works only for artists and tracks, so
+those two sections ask for `genre:"hip-hop"` (Load more too) and albums and playlists ask for the
+tile's name. A `muted` line under the title says so: "Artists and tracks in the hip-hop genre, and
+albums and playlists that mention it." Typing in the search field starts an ordinary search and
+drops the genre.
+
+### Browse page
+
+The `Compass` link beside the search field opens `/browse`, titled "Browse all" in `text-5xl`, with
+a `muted` line under it: "Each tile searches Spotify for its genre or mood." Spotify removed its own
+browse categories for development-mode apps in February 2026, so the tiles are a fixed list of our
+own (`src/renderer/features/browse/browse-tiles.ts`), in two page sections 48 px apart: Genres and
+Moods. The page has no artwork, so no artwork wash; the tiles carry the color.
+
+- Each section is a card grid of tiles, one tab stop with roving focus, named after the section.
+- A tile is a link: a 4:3 block filled with one of the six tile colors, `rounded-medium`, with
+  the name in `font-display` `text-xl` 700 `tracking-tight` and `foreground` at its top-left,
+  16 px in.
+- A tile's color comes from its place in the grid, not from the tile: the next color across and
+  the color after that down, so no tile matches the one beside or below it at any width. Six
+  colors cannot give each tile a fixed color without that happening at some column count, so a
+  tile may change color when the grid gains or loses a column.
+- Its bottom-right corner is printed with a record, cut off by the tile's edge: three `foreground`
+  circles at low opacity, the grooves' outer and inner hairlines and the center label, with a
+  spindle hole in the tile's color. It is decorative (`aria-hidden`). On hover the record slides
+  4 px out of the corner (120 ms), like a record drawn from its sleeve.
+- A genre tile opens a genre search (see Search). A mood tile searches for its name, which finds
+  the playlists people named after the mood, since Spotify has no mood filter.
+
 ### Menus
 
 A menu opens from a 32 px icon button (`MenuButton` in `src/renderer/ui`, on shadcn's Dropdown
@@ -1227,14 +1260,13 @@ opens with the theme's `canvas` color, so the wrong theme never flashes.
 
 These rules apply to the default themes and to every component. Target: WCAG 2.2 AA.
 
-- **Contrast.** Any color used for text reaches 4.5:1 against every surface it sits on
-  (`canvas`, `surface`, `surface-raised`, `surface-overlay`). That covers `foreground`,
-  `muted`, and `accent` and `danger` when they color text, such as the playing track or an
-  error message. `on-accent` reaches 4.5:1 against `accent`. Icons and `focus` reach 3:1
-  against those surfaces. `border` is decorative and has no target, so a control's edge is
-  shown by its surface color or an icon, not by a border alone. The default dark theme's
-  lowest ratio is `muted` on `surface-overlay`, at 5.8:1; the light theme's is `accent` on
-  `canvas`, at 4.5:1.
+- **Contrast.** Any color used for text reaches 4.5:1 against every surface it sits on (`canvas`,
+  `surface`, `surface-raised`, `surface-overlay`). That covers `foreground`, `muted`, and `accent`
+  and `danger` when they color text, such as the playing track or an error message. `on-accent`
+  reaches 4.5:1 against `accent`, and `foreground` against each tile color. Icons and `focus` reach
+  3:1 against those surfaces. `border` is decorative and has no target, so a control's edge is shown
+  by its surface color or an icon, not by a border alone. The default dark theme's lowest ratio is
+  `muted` on `surface-overlay`, at 5.8:1; the light theme's is `accent` on `canvas`, at 4.5:1.
 - **Focus.** Every interactive element shows a 2 px `focus` outline with a 2 px offset when
   focused from the keyboard (`:focus-visible`). `app.css` sets this globally. Never remove it;
   if a component needs a different shape, change the outline, not its visibility.

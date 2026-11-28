@@ -1,5 +1,5 @@
 import { Link, useRouter } from "@tanstack/react-router"
-import { ChevronLeft, ChevronRight, House, Settings } from "lucide-react"
+import { ChevronLeft, ChevronRight, Compass, House, Settings } from "lucide-react"
 import { buttonVariants } from "../../ui/button-variants"
 import { IconButton } from "../../ui/icon-button"
 import { Tooltip } from "../../ui/tooltip"
@@ -19,8 +19,13 @@ export function TopBar() {
       </Tooltip>
       <IconButton label="Go back" icon={ChevronLeft} onClick={() => router.history.back()} />
       <IconButton label="Go forward" icon={ChevronRight} onClick={() => router.history.forward()} />
-      <div className="ml-3 flex min-w-0 flex-1">
+      <div className="ml-3 flex min-w-0 flex-1 items-center gap-1">
         <SearchField />
+        <Tooltip label="Browse">
+          <Link to="/browse" aria-label="Browse" className={iconLinkClassName}>
+            <Compass aria-hidden size={20} />
+          </Link>
+        </Tooltip>
       </div>
       <Tooltip label="Settings">
         <Link to="/settings" aria-label="Settings" className={iconLinkClassName}>
