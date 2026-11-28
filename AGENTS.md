@@ -100,7 +100,8 @@ technically correct but hard to read gets rejected. These rules are not suggesti
    just the name you would give it) and use or extend it. Copies drift apart: one count
    formatter gained thousands separators while its copy did not. A test
    (`lint/duplicate-code.test.ts`) fails on copied code blocks and long Tailwind class strings
-   across files in `src/` and `lint/`.
+   across files in `src/` and `lint/`, and on a run of five or more classes (one of them with a
+   variant or an arbitrary value) copied into a third file.
 
 A lint rule may be disabled only with a written reason
 (`// oxlint-disable-next-line rule-name -- reason`), and the reviewer will check the reason. Turning

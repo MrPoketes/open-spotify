@@ -37,7 +37,7 @@ function ColorControl({ token, value, validity, onChange }: ControlProps) {
         aria-label={`${token} picker`}
         value={pickerValue(value)}
         onChange={(event) => onChange(event.target.value)}
-        className="size-9 shrink-0 cursor-pointer appearance-none rounded-medium bg-secondary p-1 transition-colors duration-120 ease-out hover:bg-surface-overlay [&::-webkit-color-swatch]:rounded-small [&::-webkit-color-swatch]:border [&::-webkit-color-swatch]:border-border [&::-webkit-color-swatch-wrapper]:p-0"
+        className="size-9 shrink-0 cursor-pointer appearance-none rounded-medium bg-secondary p-1 feedback-transition hover:bg-surface-overlay [&::-webkit-color-swatch]:rounded-small [&::-webkit-color-swatch]:border [&::-webkit-color-swatch]:border-border [&::-webkit-color-swatch-wrapper]:p-0"
       />
       <Input
         {...validity}

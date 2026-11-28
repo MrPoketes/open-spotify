@@ -51,10 +51,9 @@ export function CardGrid({ id, label, cards, layout = "cards", ref, rowFocusRef 
 }
 
 const cardClassNames: Record<CardGridLayout, string> = {
-  cards:
-    "flex flex-col gap-3 rounded-large p-3 transition-colors duration-120 ease-out hover:bg-surface-raised",
+  cards: "flex flex-col gap-3 rounded-large p-3 feedback-transition hover:bg-surface-raised",
   tiles:
-    "flex h-16 items-center gap-3 overflow-hidden rounded-medium bg-surface-raised pr-3 transition-colors duration-120 ease-out hover:bg-surface-overlay",
+    "flex h-16 items-center gap-3 overflow-hidden rounded-medium bg-surface-raised pr-3 feedback-transition hover:bg-surface-overlay",
 }
 
 // Artwork on a card is lifted off the page like a sleeve; on a tile it is the

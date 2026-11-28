@@ -14,7 +14,7 @@ export function SelectTrigger({ className, children, ...props }: SelectPrimitive
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
       className={cn(
-        "flex h-9 items-center justify-between gap-2 rounded-medium bg-secondary pr-2 pl-3 text-sm whitespace-nowrap text-secondary-foreground transition-colors duration-120 ease-out select-none hover:bg-surface-overlay data-popup-open:bg-surface-overlay",
+        "flex h-9 items-center justify-between gap-2 rounded-medium bg-secondary pr-2 pl-3 text-sm whitespace-nowrap text-secondary-foreground feedback-transition select-none hover:bg-surface-overlay data-popup-open:bg-surface-overlay",
         className,
       )}
       {...props}

@@ -1390,7 +1390,8 @@ announce every message (`useShowStatusMessage` in `src/renderer/ui`).
 
 Motion confirms an action; it never decorates.
 
-- Hover and press feedback: 120 ms, `ease-out`.
+- Hover and press feedback: 120 ms, `ease-out`. Color changes use the `feedback-transition`
+  utility in `app.css`.
 - Opening and closing menus, dialogs, and panes: 200 ms, `ease-out`. Elements fade and move at
   most 8 px.
 - Changing a toggle group's choice: its pill slides to the new option over 200 ms, `ease-out`

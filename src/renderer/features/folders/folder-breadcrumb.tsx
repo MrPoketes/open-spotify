@@ -11,7 +11,7 @@ export function FolderBreadcrumb({ folder, ancestors }: FolderLocation) {
             <Link
               to="/folder/$folderId"
               params={{ folderId: ancestor.id }}
-              className="inline-flex min-h-6 items-center rounded-small transition-colors duration-120 ease-out hover:text-foreground hover:underline"
+              className="inline-flex min-h-6 items-center rounded-small feedback-transition hover:text-foreground hover:underline"
             >
               {ancestor.name}
             </Link>

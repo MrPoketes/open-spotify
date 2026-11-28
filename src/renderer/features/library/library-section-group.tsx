@@ -40,7 +40,7 @@ export function LibrarySectionGroup({
             aria-expanded={!section.collapsed}
             aria-controls={section.collapsed ? undefined : listId}
             onClick={onToggleCollapsed}
-            className={`flex items-center gap-1 rounded-small py-1 transition-colors duration-120 ease-out hover:text-foreground ${sidebarHeadingClassNames.label}`}
+            className={`flex items-center gap-1 rounded-small py-1 feedback-transition hover:text-foreground ${sidebarHeadingClassNames.label}`}
           >
             {name}
             <ChevronIcon aria-hidden size={14} />

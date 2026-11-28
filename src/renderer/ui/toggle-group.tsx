@@ -38,7 +38,7 @@ export function ToggleGroupItem({ className, ...props }: TogglePrimitive.Props) 
     <TogglePrimitive
       data-slot="toggle-group-item"
       className={cn(
-        "relative inline-flex h-7 items-center justify-center rounded-full px-3 text-xs font-medium whitespace-nowrap text-muted-foreground transition-colors duration-120 ease-out not-data-pressed:hover:text-foreground data-pressed:font-semibold data-pressed:text-background data-pressed:duration-200",
+        "relative inline-flex h-7 items-center justify-center rounded-full px-3 text-xs font-medium whitespace-nowrap text-muted-foreground feedback-transition not-data-pressed:hover:text-foreground data-pressed:font-semibold data-pressed:text-background data-pressed:duration-200",
         className,
       )}
       {...props}

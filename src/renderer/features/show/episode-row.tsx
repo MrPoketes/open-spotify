@@ -1,5 +1,6 @@
 import { Volume2 } from "lucide-react"
 import { useId, useState } from "react"
+import { hoverRowClassName } from "../../ui/hover-row-class-name"
 import type { RovingRowProps } from "../../ui/use-roving-focus"
 import type { Episode } from "../spotify/spotify-episode"
 import { formatEpisodeDuration } from "./format-episode-duration"
@@ -38,7 +39,7 @@ export function EpisodeRow({ episode, isCurrentItem, rovingProps, onPlay }: Epis
           onPlay()
         }
       }}
-      className="flex flex-col gap-1 rounded-small p-3 transition-colors duration-120 ease-out hover:bg-surface-raised"
+      className={`flex flex-col gap-1 p-3 ${hoverRowClassName}`}
     >
       <h3
         id={titleId}
@@ -72,7 +73,7 @@ export function EpisodeRow({ episode, isCurrentItem, rovingProps, onPlay }: Epis
             aria-controls={descriptionId}
             aria-describedby={titleId}
             onClick={() => setDescriptionExpanded(!descriptionExpanded)}
-            className="-mx-1 min-h-6 self-start rounded-small px-1 text-xs font-semibold text-muted transition-colors duration-120 ease-out hover:text-foreground"
+            className="-mx-1 min-h-6 self-start rounded-small px-1 text-xs font-semibold text-muted feedback-transition hover:text-foreground"
           >
             {descriptionExpanded ? "Show less" : "Show more"}
           </button>

@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router"
 import type { FolderEntry } from "../../../shared/folders"
 import { ContextMenu } from "../../ui/context-menu"
+import { hoverRowClassName } from "../../ui/hover-row-class-name"
 import { RovingList } from "../../ui/roving-list"
 import type { RovingRowProps } from "../../ui/use-roving-focus"
 import { describeFolderEntry } from "./folder-entry-description"
@@ -40,7 +41,7 @@ function FolderEntryRow({ entry, rovingProps }: FolderEntryRowProps) {
       <Link
         {...page}
         {...rovingProps}
-        className="flex h-8 items-center gap-3 rounded-small px-3 transition duration-120 ease-out hover:bg-surface-raised"
+        className={`flex h-8 items-center gap-3 px-3 ${hoverRowClassName}`}
       >
         <Icon aria-hidden size={16} className="shrink-0 text-muted" />
         <span className="min-w-0 flex-1 truncate text-sm">{name}</span>
