@@ -12,8 +12,9 @@ export const noTileArtwork: ReadonlyArray<Image> = []
 const firstArtwork = (
   results: ReadonlyArray<{ readonly images: ReadonlyArray<Image> | null } | null>,
 ) =>
-  results.map((result) => result?.images ?? noTileArtwork).find((images) => images.length > 0) ??
-  noTileArtwork
+  results
+    .map((searchResult) => searchResult?.images ?? noTileArtwork)
+    .find((images) => images.length > 0) ?? noTileArtwork
 
 // Spotify removed the browse categories and their icons for development-mode
 // apps in February 2026, so a tile shows the artwork of the search it opens:

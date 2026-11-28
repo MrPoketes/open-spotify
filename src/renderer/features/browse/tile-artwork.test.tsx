@@ -27,6 +27,7 @@ interface ArtworkSpotifyOptions {
 const artworkSpotify = ({ held = false, failing = false }: ArtworkSpotifyOptions = {}) => {
   const searches: Array<{ readonly query: string; readonly types: ReadonlyArray<SearchType> }> = []
   const running = { now: 0, most: 0 }
+  const answers = { failing }
   const searchLatch = Latch.makeUnsafe(!held)
   const layer = spotifyApiFakeWith((spotify) => ({
     search: (query, types, offset) =>
@@ -34,13 +35,19 @@ const artworkSpotify = ({ held = false, failing = false }: ArtworkSpotifyOptions
         searches.push({ query, types })
         running.now += 1
         running.most = Math.max(running.most, running.now)
-        const answer = failing
+        const answer = answers.failing
           ? Effect.fail(new SpotifyRequestError({ cause: "offline" }))
           : spotify.search("", types, offset)
         return searchLatch.whenOpen(answer)
       }).pipe(Effect.ensuring(Effect.sync(() => (running.now -= 1)))),
   }))
-  return { searches, running, release: () => Latch.openUnsafe(searchLatch), layer }
+  return {
+    searches,
+    running,
+    release: () => Latch.openUnsafe(searchLatch),
+    stopFailing: () => (answers.failing = false),
+    layer,
+  }
 }
 
 // The search results page searches several kinds at once; a tile's artwork
@@ -54,6 +61,15 @@ const tileImage = (tileName: string) =>
   within(screen.getByRole("link", { name: tileName })).queryByRole("presentation")
 
 const tileImages = () => screen.queryAllByRole("presentation")
+
+// Leaves through a tile's search and comes back, scrolling the tiles into view.
+const visitBrowseAgain = async (router: Awaited<ReturnType<typeof renderBrowse>>) => {
+  await userEvent.click(screen.getByRole("link", { name: "Pop" }))
+  await screen.findByRole("heading", { name: "Results for “Pop”" })
+  router.history.back()
+  await screen.findByRole("heading", { name: "Browse all" })
+  scrollObservedElementsIntoView()
+}
 
 describe("Browse tile artwork", () => {
   it("shows a genre's first artist and the first playlist named after a mood once the tiles are on screen", async () => {
@@ -88,14 +104,24 @@ describe("Browse tile artwork", () => {
     scrollObservedElementsIntoView()
     await waitFor(() => expect(tileImages()).toHaveLength(tileCount))
 
-    await userEvent.click(screen.getByRole("link", { name: "Pop" }))
-    await screen.findByRole("heading", { name: "Results for “Pop”" })
-    router.history.back()
-    await screen.findByRole("heading", { name: "Browse all" })
-    scrollObservedElementsIntoView()
+    await visitBrowseAgain(router)
 
     await waitFor(() => expect(tileImages()).toHaveLength(tileCount))
     expect(artworkSearches(spotify)).toHaveLength(tileCount)
+  })
+
+  // A search that failed once, such as while offline, must not keep the
+  // record on its tile for the rest of the session.
+  it("searches again for the artwork of tiles whose search failed when Browse is visited again", async () => {
+    const spotify = artworkSpotify({ failing: true })
+    const router = await renderBrowse(spotify.layer)
+    scrollObservedElementsIntoView()
+    await waitFor(() => expect(artworkSearches(spotify)).toHaveLength(tileCount))
+    spotify.stopFailing()
+
+    await visitBrowseAgain(router)
+
+    await waitFor(() => expect(tileImages()).toHaveLength(tileCount))
   })
 
   // Every user of a development-mode Client ID shares one rate limit, and a
