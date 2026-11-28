@@ -18,15 +18,19 @@ export function PlaybackControls({ playerState }: PlaybackControlsProps) {
   const { isPlaying, shuffle, repeat, failure } = playback
 
   return (
-    <div className="flex w-56 flex-col items-center gap-1 justify-self-center @6xl:w-72">
+    <div className="flex w-32 flex-col items-center gap-1 justify-self-center @sm:w-56 @6xl:w-72">
       <div className="flex items-center gap-3">
-        <PlayerControlButton
-          label="Shuffle"
-          icon={Shuffle}
-          isOn={shuffle}
-          unavailableReason={playback.toggleShuffle.unavailableReason}
-          onPress={playback.toggleShuffle.run}
-        />
+        {/* The narrowest bar keeps previous, play, and next; shuffle and
+            repeat give way first. */}
+        <span className="hidden @sm:contents">
+          <PlayerControlButton
+            label="Shuffle"
+            icon={Shuffle}
+            isOn={shuffle}
+            unavailableReason={playback.toggleShuffle.unavailableReason}
+            onPress={playback.toggleShuffle.run}
+          />
+        </span>
         <PlayerControlButton
           label="Previous"
           icon={SkipBack}
@@ -46,13 +50,15 @@ export function PlaybackControls({ playerState }: PlaybackControlsProps) {
           unavailableReason={playback.next.unavailableReason}
           onPress={playback.next.run}
         />
-        <PlayerControlButton
-          label={repeat === "track" ? "Repeat one track" : "Repeat"}
-          icon={repeat === "track" ? Repeat1 : Repeat}
-          isOn={repeat !== "off"}
-          unavailableReason={playback.cycleRepeat.unavailableReason}
-          onPress={playback.cycleRepeat.run}
-        />
+        <span className="hidden @sm:contents">
+          <PlayerControlButton
+            label={repeat === "track" ? "Repeat one track" : "Repeat"}
+            icon={repeat === "track" ? Repeat1 : Repeat}
+            isOn={repeat !== "off"}
+            unavailableReason={playback.cycleRepeat.unavailableReason}
+            onPress={playback.cycleRepeat.run}
+          />
+        </span>
       </div>
       <SeekBar
         unavailableReason={playback.seek.unavailableReason}

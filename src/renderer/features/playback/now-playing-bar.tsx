@@ -64,7 +64,7 @@ export function NowPlayingBar({
       className="@container h-(--now-playing-bar-height) rounded-pill border border-border bg-surface shadow-overlay over-main-view-bottom"
     >
       <ArtworkWash placement="nowPlaying" sources={playingArtwork(playerState)} />
-      <div className="grid h-full grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 @lg:grid-cols-[minmax(0,1fr)_auto_auto] @lg:pr-6 @6xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+      <div className="grid h-full grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-3 @sm:gap-4 @sm:px-4 @lg:grid-cols-[minmax(0,1fr)_auto_auto] @lg:pr-6 @6xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
         <div className="hidden min-w-0 @lg:block">
           <NowPlayingSummary
             playerState={playerState}
@@ -72,7 +72,7 @@ export function NowPlayingBar({
           />
         </div>
         <PlaybackControls playerState={playerState} />
-        <div className="flex min-w-0 items-center justify-end gap-2">
+        <div className="flex min-w-0 items-center justify-end gap-1 @sm:gap-2">
           <PlayerControlButton
             ref={queueButtonRef}
             label="Queue"

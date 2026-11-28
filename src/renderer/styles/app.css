@@ -192,8 +192,8 @@
  * pane. It is placed against the main view as an anchor rather than inside
  * it: the main view clips to its rounded corners, which would cut off the
  * device picker, and the bar keeps its place after the queue pane in the tab
- * order. Only a main view narrower than the bar's narrowest layout, with the
- * window at its smallest and both panes wide, lets it overlap the panes.
+ * order. Its narrowest layout fits beside panes at their default widths in the
+ * smallest window; only panes dragged wider than that let it overlap them.
  */
 @utility main-view-anchor {
   anchor-name: --main-view;
@@ -205,7 +205,7 @@
   bottom: calc(anchor(bottom) + var(--now-playing-bar-inset));
   justify-self: anchor-center;
   width: clamp(
-    calc(var(--theme-spacing) * 96),
+    calc(var(--theme-spacing) * 66),
     calc(anchor-size(width) - var(--now-playing-bar-inset) * 2),
     calc(var(--theme-spacing) * 300)
   );

@@ -135,7 +135,8 @@ export function SeekBar({ unavailableReason, onSeek, onSeekBy }: SeekBarProps) {
 
   return (
     <div className="flex w-full items-center gap-2 text-xs text-muted tabular-nums">
-      <span aria-hidden className="min-w-10 text-right">
+      {/* The narrowest bar leaves out the times; the slider's value still says them. */}
+      <span aria-hidden className="hidden min-w-10 text-right @sm:inline">
         {progress === null ? "-:--" : formatTrackDuration(shownPositionMs)}
       </span>
       <Slider
@@ -157,7 +158,7 @@ export function SeekBar({ unavailableReason, onSeek, onSeekBy }: SeekBarProps) {
         onKeyUp={release}
         onBlur={release}
       />
-      <span aria-hidden className="min-w-10">
+      <span aria-hidden className="hidden min-w-10 @sm:inline">
         {progress === null ? "-:--" : formatTrackDuration(durationMs)}
       </span>
     </div>

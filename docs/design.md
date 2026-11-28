@@ -87,7 +87,8 @@ lands, it keeps its earlier styling inside the new shell, and its section below 
   `shadow-raised`, running down to the window's bottom margin. The gaps between them double as
   resize handles.
 - The now-playing bar floats over the bottom of the main view, 16 px in from its bottom and sides,
-  so it stays clear of the sidebar and the queue pane (see Now-playing bar and device picker). Page
+  so it stays clear of the sidebar and the queue pane at their default widths in any window (see
+  Now-playing bar and device picker). Page
   content scrolls behind it, and the main view's bottom padding (the bar's height plus twice that
   16 px gap) lets the last row scroll clear of it. Both lengths are steps of the `spacing` token
   (`--now-playing-bar-height` and `--main-view-content-bottom` in `app.css`).
@@ -548,9 +549,11 @@ and the message says so.
 The bar is a pill that floats over the bottom of the main view, centered on it, 16 px above its
 bottom edge and at least 16 px in from its sides: `surface` with a `border` hairline, lifted with
 `shadow-overlay`, 72 px tall, with `rounded-pill` ends. It is at most 1200 px wide, so it does not
-stretch across a wide window, and shrinks with the main view down to 384 px, its narrowest layout.
-Only a main view narrower than that (the window at its smallest with both panes wide) lets the pill
-overlap the panes beside it. It is placed against the main
+stretch across a wide window, and shrinks with the main view down to 264 px, its narrowest layout.
+That fits beside the sidebar and the queue pane at their default widths (280 and 320 px) in the
+smallest window (940 px). Only panes dragged wider than that leave a main view too narrow for it
+(their widths together more than the window's width less 312 px), and then the pill overlaps them
+rather than drop its last controls. It is placed against the main
 view with CSS anchor positioning (`over-main-view-bottom` in `app.css`), so the main view's
 clipping never cuts off the device picker above it, and the bar's controls come after the queue
 pane in the tab order. Its lengths are steps of the `spacing` token.
@@ -573,12 +576,15 @@ read a custom property.
 - Below 512 px, what plays (or the "Choose a device" button) leaves the bar, the playback controls
   center in the room it leaves, and the volume slider gives way to Mute; the volume keys still
   change the volume (see Keyboard shortcuts and media keys).
+- Below 384 px, shuffle and repeat give way, the seek bar drops its times (the slider's value
+  still reads them), and the gaps tighten, leaving previous, play or pause, next, the seek bar, the
+  queue button, the device picker, and Mute.
 
-The bar has three columns: what is playing on the left, the playback controls in the middle,
-and the queue button and device picker on the right. The left column leads with the cover, as a
-sleeve does: 56 px artwork with `rounded-small` corners, lifted with `shadow-raised`, then the
-title in `text-sm` 600 and the artists in `text-xs` `muted` ("Show episode" for an episode),
-over the bar's artwork wash (see Artwork wash). A track's title links to its album page and each
+From 512 px the bar has three columns: what is playing on the left, the playback controls in the
+middle, and the queue button and device picker on the right; below 512 px only the last two. The
+left column leads with the cover, as a sleeve does: 56 px artwork with `rounded-small` corners,
+lifted with `shadow-raised`, then the title in `text-sm` 600 and the artists in `text-xs` `muted`
+("Show episode" for an episode), over the bar's artwork wash (see Artwork wash). A track's title links to its album page and each
 artist name to that artist's page; an episode's title links to its show page. A local file has no
 Spotify pages, so its title and artists are plain text.
 
