@@ -49,7 +49,7 @@ export function useArtistFollow(artist: Artist): ArtistFollow {
     return { status: "unknown" }
   }
 
-  const show = (isFollowing: boolean) => {
+  const displayFollowing = (isFollowing: boolean) => {
     following.replace(isFollowing)
     recordChange({ artist, isFollowing })
   }
@@ -59,7 +59,7 @@ export function useArtistFollow(artist: Artist): ArtistFollow {
     error: SpotifyApiError,
   ) {
     yield* Effect.logWarning("Could not change whether the user follows the artist", error)
-    yield* Effect.sync(() => show(wasFollowing))
+    yield* Effect.sync(() => displayFollowing(wasFollowing))
     const loginDestination = loginDestinationFor(error)
     if (loginDestination !== null) {
       yield* attemptNavigation(() => navigate(loginDestination))
@@ -73,7 +73,7 @@ export function useArtistFollow(artist: Artist): ArtistFollow {
 
   const isFollowing = following.state.value
   const toggle = () => {
-    show(!isFollowing)
+    displayFollowing(!isFollowing)
     runtime.runFork(
       changeFollowing(artist.uri, !isFollowing).pipe(
         Effect.catch((error) => rollBack(isFollowing, error)),

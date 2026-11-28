@@ -50,7 +50,6 @@ interface ArtistActionsProps {
   readonly follow: ArtistFollow
 }
 
-// The page controls' actions ahead of More options: play, shuffle, follow.
 export function ArtistActions({ artist, follow }: ArtistActionsProps) {
   return (
     <>

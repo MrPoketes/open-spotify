@@ -12,8 +12,11 @@ const artistAlbumsPageSize = 10
 // on its own.
 export type AlbumGroup = "album" | "single" | "appears_on"
 
-// Since February 2026 the follow endpoints are gone, and following an artist
-// means saving its URI to the user's library, like any other item.
+// Since February 2026 the follow endpoints are gone, and the changelog names
+// the library endpoints as their replacement: following an artist means
+// saving its URI to the user's library, like any other item. The reference
+// pages for saving and removing do not list artist URIs, though the one for
+// checking does; a refusal rolls the Follow button back and says so.
 const libraryUrl = (path: "" | "/contains", artistUri: string) =>
   `${spotifyApiBaseUrl}/me/library${path}?uris=${encodeURIComponent(artistUri)}`
 

@@ -2,6 +2,7 @@ import { Ellipsis, type LucideIcon } from "lucide-react"
 import { useId, type ReactNode } from "react"
 import { Artwork, type ArtworkSource } from "./artwork"
 import { ArtworkWash } from "./artwork-wash"
+import { cn } from "./class-names"
 import { ContextMenu } from "./context-menu"
 import { openedContextMenu } from "./context-menu-content"
 import { MenuButton } from "./menu-button"
@@ -77,7 +78,6 @@ export function PageHeader({
 
 interface PageHeaderGroupProps {
   readonly title: string
-  // The id of the heading that names the group.
   readonly titleId: string
   readonly menuItems: ReadonlyArray<MenuItem> | undefined
   readonly className: string
@@ -109,7 +109,7 @@ export function PageHeaderGroup({
         aria-keyshortcuts={opensMenu ? "Shift+F10" : undefined}
         // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Shift+F10 and the context-menu key open the header's menu only while it has focus, so it must be reachable with Tab.
         tabIndex={opensMenu ? 0 : undefined}
-        className={`rounded-medium ${className}`}
+        className={cn("rounded-medium", className)}
       >
         {children}
       </header>
@@ -123,7 +123,6 @@ interface PageDetailsLineProps {
   readonly details: ReadonlyArray<string>
 }
 
-// One line that says what the page is: the kind first, then the rest.
 export function PageDetailsLine({ kind, byline, details }: PageDetailsLineProps) {
   return (
     <p className="text-sm text-muted">
