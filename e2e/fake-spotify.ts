@@ -12,6 +12,7 @@ import {
   spotifyFakeServer,
 } from "../src/renderer/features/spotify/spotify-fake-server"
 import { spotifyRedirectUri } from "../src/shared/spotify-redirect-uri"
+import { serveFakeCoverArt } from "./fake-cover-art"
 
 class FakeSpotifyFulfillError extends Schema.TaggedError<FakeSpotifyFulfillError>()(
   "FakeSpotifyFulfillError",
@@ -43,7 +44,7 @@ const answerFromFakeServer = Effect.fn("answerFromFakeServer")(function* (
 
 // Serves api.spotify.com from the same fixtures the renderer's unit tests
 // use, by intercepting the window's requests before they leave Chromium.
-export async function serveFakeWebApi(context: BrowserContext): Promise<void> {
+async function serveFakeWebApi(context: BrowserContext): Promise<void> {
   const fakeServer = await Effect.runPromise(
     Effect.gen(function* () {
       return yield* HttpClient.HttpClient
@@ -70,7 +71,7 @@ window.Spotify = {
 window.onSpotifyWebPlaybackSDKReady()
 `
 
-export async function serveFakeWebPlaybackSdk(context: BrowserContext): Promise<void> {
+async function serveFakeWebPlaybackSdk(context: BrowserContext): Promise<void> {
   await context.route("https://sdk.scdn.co/spotify-player.js", (route) =>
     route.fulfill({ contentType: "text/javascript", body: fakeWebPlaybackSdkScript }),
   )
@@ -80,7 +81,7 @@ export async function serveFakeWebPlaybackSdk(context: BrowserContext): Promise<
 // so its two ways out are replaced inside the running app: the system browser
 // approves the login at once, and fetch answers only Spotify's token endpoint
 // and fails everything else, so nothing reaches the network.
-export async function fakeSpotifyAccounts(electronApp: ElectronApplication): Promise<void> {
+async function fakeSpotifyAccounts(electronApp: ElectronApplication): Promise<void> {
   await electronApp.evaluate(
     ({ safeStorage, shell }, { accessToken, redirectUri }) => {
       // CI's Linux machines run no keyring, and without one safeStorage refuses
@@ -118,6 +119,13 @@ export async function fakeSpotifyAccounts(electronApp: ElectronApplication): Pro
     },
     { accessToken: fakeAccessToken, redirectUri: spotifyRedirectUri },
   )
+}
+
+export async function startFakeSpotify(electronApp: ElectronApplication): Promise<void> {
+  await serveFakeWebApi(electronApp.context())
+  await serveFakeWebPlaybackSdk(electronApp.context())
+  await serveFakeCoverArt(electronApp.context())
+  await fakeSpotifyAccounts(electronApp)
 }
 
 export async function logInThroughOnboarding(appWindow: Page): Promise<void> {

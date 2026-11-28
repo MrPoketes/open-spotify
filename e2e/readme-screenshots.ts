@@ -1,13 +1,7 @@
 import path from "node:path"
 import { _electron, test } from "@playwright/test"
 import { builtInThemes } from "../src/shared/built-in-themes"
-import { serveFakeCoverArt } from "./fake-cover-art"
-import {
-  fakeSpotifyAccounts,
-  logInThroughOnboarding,
-  serveFakeWebApi,
-  serveFakeWebPlaybackSdk,
-} from "./fake-spotify"
+import { logInThroughOnboarding, startFakeSpotify } from "./fake-spotify"
 import { packagedAppExecutable } from "./packaged-app"
 
 const imagesDirectory = path.join(import.meta.dirname, "..", "docs", "images")
@@ -24,10 +18,7 @@ test("takes a screenshot of Home in every built-in theme", async () => {
   await electronApp.evaluate(({ BrowserWindow }) =>
     BrowserWindow.getAllWindows()[0]?.setSize(1440, 900),
   )
-  await serveFakeWebApi(electronApp.context())
-  await serveFakeWebPlaybackSdk(electronApp.context())
-  await serveFakeCoverArt(electronApp.context())
-  await fakeSpotifyAccounts(electronApp)
+  await startFakeSpotify(electronApp)
   await logInThroughOnboarding(appWindow)
 
   for (const [themeId, theme] of Object.entries(builtInThemes)) {

@@ -196,9 +196,17 @@
 }
 
 @utility solid-once-scrolled {
-  animation: solid-once-scrolled linear both;
+  animation: solid-once-scrolled linear forwards;
   animation-timeline: --main-view;
-  animation-range: 0 48px;
+  /*
+   * Start at 1px rather than 0: once the view scrolls past 48px, Chromium
+   * finishes the animation and holds its end state. If the content later
+   * shrinks to fit the view, --main-view becomes inactive and recomputes its
+   * start time as 0%; a range starting at 0 leaves the start time unchanged,
+   * keeping that finished hold time stuck on screen, whereas 1px changes the
+   * start time from a positive percentage to 0% and clears it.
+   */
+  animation-range: 1px 48px;
 }
 
 @keyframes solid-once-scrolled {
