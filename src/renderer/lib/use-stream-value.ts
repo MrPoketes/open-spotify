@@ -8,15 +8,6 @@ interface StreamSnapshot<A> {
   readonly value: A
 }
 
-// Emitting the value already shown (including initialValue on the first emit)
-// keeps the previous snapshot so React skips a redundant re-render.
-const updateSnapshot =
-  <A>(stream: Stream.Stream<A, never, RendererServices>, value: A, initialValue: unknown) =>
-  (current: StreamSnapshot<A> | undefined): StreamSnapshot<A> | undefined => {
-    const shown = current?.stream === stream ? current.value : initialValue
-    return Object.is(shown, value) ? current : { stream, value }
-  }
-
 // Runs the stream while the component is mounted and returns its latest value.
 // Passing a different stream starts over from initialValue, so a component can
 // load again by creating a new stream.
@@ -27,15 +18,27 @@ export function useStreamValue<A, Initial>(
   const runtime = use(RendererRuntimeContext)
   const [latest, setLatest] = useState<StreamSnapshot<A>>()
   const latestInitial = useLatestRef(initialValue)
+  const latestSnapshot = useLatestRef(latest)
 
   useEffect(() => {
+    const snapshot = latestSnapshot.current
+    let shownValue: unknown = snapshot?.stream === stream ? snapshot.value : latestInitial.current
+    // A state update that changes nothing can still make React render the
+    // component once before it bails out, so a value already shown (including
+    // initialValue on the first emit) never reaches setLatest.
     const recordValue = (value: A) =>
-      Effect.sync(() => setLatest(updateSnapshot(stream, value, latestInitial.current)))
+      Effect.sync(() => {
+        if (Object.is(shownValue, value)) {
+          return
+        }
+        shownValue = value
+        setLatest({ stream, value })
+      })
     const subscription = runtime.runFork(Stream.runForEach(stream, recordValue))
     return () => {
       runtime.runFork(Fiber.interrupt(subscription))
     }
-  }, [runtime, stream, latestInitial])
+  }, [runtime, stream, latestInitial, latestSnapshot])
 
   return latest?.stream === stream ? latest.value : initialValue
 }

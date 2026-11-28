@@ -121,6 +121,7 @@ describe("ArtistPage", () => {
 
     const sectionHeadings = await screen.findAllByRole("heading", { level: 2 })
     expect(sectionHeadings.map((heading) => heading.textContent)).toEqual([
+      "Popular",
       "Albums",
       "Singles and EPs",
       "Appears On",
@@ -140,7 +141,9 @@ describe("ArtistPage", () => {
     await renderArtistPage("fake-artist-1")
 
     expect(await screen.findByRole("heading", { name: "Albums" })).toBeInTheDocument()
-    expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(1)
+    expect(
+      screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent),
+    ).toEqual(["Popular", "Albums"])
     expect(screen.queryByRole("button", { name: "Show all" })).toBeNull()
   })
 

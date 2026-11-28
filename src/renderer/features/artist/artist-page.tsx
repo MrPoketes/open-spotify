@@ -4,6 +4,7 @@ import { SpotifyApi } from "../spotify/spotify-api"
 import type { AlbumGroup } from "../spotify/spotify-artist-requests"
 import { ArtistHeader } from "./artist-header"
 import { DiscographySection } from "./discography-section"
+import { PopularTracksSection } from "./popular-tracks-section"
 
 const discographyParts: ReadonlyArray<{ readonly albumGroup: AlbumGroup; readonly title: string }> =
   [
@@ -40,6 +41,7 @@ export function ArtistPage({ artistId }: { readonly artistId: string }) {
         return (
           <div className="flex flex-col gap-12">
             <ArtistHeader artist={artist} />
+            <PopularTracksSection artist={artist} />
             {parts.length === 0 ? (
               <p className="text-muted">Spotify lists no releases for this artist.</p>
             ) : null}

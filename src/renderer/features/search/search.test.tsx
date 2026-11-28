@@ -16,6 +16,7 @@ import { fakeRendererRuntime } from "../../lib/fake-renderer-runtime"
 import { RendererRuntimeContext } from "../../lib/renderer-runtime"
 import { spotifyApiFakeWith } from "../spotify/spotify-api-fake"
 import { FakeMainView } from "../track-list/fake-main-view"
+import { trackRows } from "../track-list/track-rows"
 import { recordingSpotify } from "./recording-spotify-search"
 import { SearchField } from "./search-field"
 import { searchTestRoute } from "./search-test-route"
@@ -75,11 +76,6 @@ const typeSearch = async (text: string) => {
 
 const allTypes = ["track", "artist", "album", "playlist"]
 
-const trackRows = () =>
-  within(screen.getByRole("table", { name: "Tracks" }))
-    .getAllByRole("row")
-    .slice(1)
-
 const pressWithKeyboard = async (button: HTMLElement) => {
   act(() => button.focus())
   await userEvent.keyboard("{Enter}")
@@ -119,11 +115,11 @@ describe("Search", () => {
     const { spotify } = await renderSearch()
     await typeSearch("quiet")
     const tracks = await screen.findByRole("region", { name: "Tracks" })
-    expect(trackRows()).toHaveLength(10)
+    expect(trackRows("Tracks")).toHaveLength(10)
 
     await userEvent.click(within(tracks).getByRole("button", { name: "Load more tracks" }))
 
-    await waitFor(() => expect(trackRows()).toHaveLength(20))
+    await waitFor(() => expect(trackRows("Tracks")).toHaveLength(20))
     expect(spotify.searches.at(-1)).toEqual({ query: "quiet", types: ["track"], offset: 10 })
   })
 
@@ -135,10 +131,10 @@ describe("Search", () => {
     await userEvent.click(within(tracks).getByRole("button", { name: "Load more tracks" }))
     const alert = await within(tracks).findByRole("alert")
     expect(alert).toHaveTextContent("More tracks didn't load.")
-    expect(trackRows()).toHaveLength(10)
+    expect(trackRows("Tracks")).toHaveLength(10)
     await userEvent.click(within(alert).getByRole("button", { name: "Retry" }))
 
-    await waitFor(() => expect(trackRows()).toHaveLength(20))
+    await waitFor(() => expect(trackRows("Tracks")).toHaveLength(20))
   })
 
   it("goes to the login screen when Load more finds the session has expired", async () => {
@@ -170,7 +166,7 @@ describe("Search", () => {
 
     await pressWithKeyboard(await within(tracks).findByRole("button", { name: "Retry" }))
 
-    await waitFor(() => expect(trackRows()).toHaveLength(20))
+    await waitFor(() => expect(trackRows("Tracks")).toHaveLength(20))
     expect(within(tracks).getByRole("button", { name: "Load more tracks" })).toHaveFocus()
   })
 
@@ -181,9 +177,9 @@ describe("Search", () => {
 
     await pressWithKeyboard(within(tracks).getByRole("button", { name: "Load more tracks" }))
 
-    await waitFor(() => expect(trackRows()).toHaveLength(20))
+    await waitFor(() => expect(trackRows("Tracks")).toHaveLength(20))
     expect(within(tracks).queryByRole("button", { name: "Load more tracks" })).toBeNull()
-    expect(trackRows()[10]).toHaveFocus()
+    expect(trackRows("Tracks")[10]).toHaveFocus()
   })
 
   it("says so when nothing matches the query", async () => {
