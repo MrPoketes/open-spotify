@@ -109,6 +109,15 @@
     --main-view-content-bottom: calc(
       var(--now-playing-bar-height) + var(--now-playing-bar-inset) * 2
     );
+    /*
+     * The sidebar's icon rail is one column of 40 px row artwork
+     * (SummaryArtworkTile) inside the sidebar's and the row's padding, two
+     * spacing steps each on either side, so it widens with the theme's spacing
+     * as that padding does: 72 px at the default step. The 8-step toggle,
+     * after the header's 2-step padding, shifts over to center on the artwork.
+     */
+    --sidebar-rail-width: calc(40px + var(--theme-spacing) * 8);
+    --sidebar-rail-toggle-shift: calc(20px - var(--theme-spacing) * 2);
   }
 
   body {

@@ -1,7 +1,6 @@
 import { FolderCog } from "lucide-react"
 import { memo, use, useRef, useState, type RefObject } from "react"
 import {
-  collapsedSidebarWidth,
   defaultSidebarWidth,
   maximumSidebarWidth,
   minimumSidebarWidth,
@@ -11,6 +10,7 @@ import { saveSetting } from "../../lib/saved-setting"
 import { MenuButton } from "../../ui/menu-button"
 import { PaneDivider } from "../../ui/pane-divider"
 import { RowDragArea } from "../../ui/row-drag-area"
+import { useElementWidth } from "../../ui/use-element-width"
 import { FoldersFileOutcomeMessage } from "../folders/folders-file-outcome-message"
 import { SidebarFolderTree } from "../folders/sidebar-folder-tree"
 import { useFoldersFileActions } from "../folders/use-folders-file-actions"
@@ -43,6 +43,7 @@ export function Sidebar({ savedWidth, savedCollapsed }: SidebarProps) {
   const [width, setWidth] = useState(savedWidth)
   const sidebarRef = useRef<HTMLElement>(null)
   const toggleRef = useRef<HTMLButtonElement>(null)
+  const { elementRef: railRulerRef, width: railWidth } = useElementWidth()
   const { collapse, toggleCollapsed, followDivider, finishFade, rail } = useSidebarCollapse(
     savedCollapsed,
     sidebarRef,
@@ -56,11 +57,18 @@ export function Sidebar({ savedWidth, savedCollapsed }: SidebarProps) {
         aria-label="Library"
         // The sidebar narrows only once the rail has replaced its contents, so
         // that render lands before the motion starts instead of on its first frame.
-        // oxlint-disable-next-line open-spotify/no-fixed-style-lengths -- Pane widths are pixels: PaneDivider measures the pointer and reports aria-valuenow in pixels, and the collapsed width is the lowest of them.
-        style={{ width: collapse.isRailShown ? collapsedSidebarWidth : width }}
-        className={`flex shrink-0 flex-col gap-3 pt-3 ${resizeClassName(collapse)}`}
+        style={{ width: collapse.isRailShown ? railWidth : width }}
+        className={`relative flex shrink-0 flex-col gap-3 pt-3 ${resizeClassName(collapse)}`}
         onAnimationEnd={finishFade}
       >
+        {/* The rail's width follows the theme's spacing (app.css), but the
+            divider works in pixels, so this empty element measures it. The
+            collapsed sidebar takes the measured width, so the two agree. */}
+        <div
+          ref={railRulerRef}
+          aria-hidden
+          className="invisible absolute h-0 w-(--sidebar-rail-width)"
+        />
         <SidebarRailContext value={rail}>
           <SidebarContents
             collapse={collapse}
@@ -80,7 +88,7 @@ export function Sidebar({ savedWidth, savedCollapsed }: SidebarProps) {
         onResizeEnd={(newWidth) => runtime.runFork(saveSetting("sidebarWidth", newWidth))}
         collapse={{
           isCollapsed: collapse.isCollapsed,
-          collapsedWidth: collapsedSidebarWidth,
+          collapsedWidth: railWidth,
           onCollapsedChange: followDivider,
         }}
       />
@@ -128,7 +136,7 @@ function SidebarHeader({ collapse, onToggleCollapsed, toggleRef }: SidebarConten
     <div className="flex flex-col px-2">
       <div className="flex h-10 items-center gap-1">
         <div
-          className={`${collapse.isRailShown ? "translate-x-3" : ""} ${resizeClassName(collapse)}`}
+          className={`${collapse.isRailShown ? "translate-x-(--sidebar-rail-toggle-shift)" : ""} ${resizeClassName(collapse)}`}
         >
           <SidebarToggleButton
             ref={toggleRef}

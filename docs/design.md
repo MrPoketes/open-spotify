@@ -81,7 +81,7 @@ lands, it keeps its earlier styling inside the new shell, and its section below 
 └──────────────┴─────────────────────────────────────┴──────────────┘
 ```
 
-- The sidebar collapses to a 72 px icon rail (see Sidebar rail).
+- The sidebar collapses to an icon rail, 72 px wide at the default spacing (see Sidebar rail).
 - The window is `canvas` with an 8 px margin. The sidebar sits on it with no panel of its own.
   The main view and the right pane are sheets: `surface`, `radius-large` corners,
   `shadow-raised`, running down to the window's bottom margin. The gaps between them double as
@@ -434,12 +434,15 @@ Pins are the `pinnedLibraryEntries` setting and the section order and states are
 
 ### Sidebar rail
 
-The sidebar collapses to a 72 px icon rail, so a small window gives the main view more room. The
-toggle is a ghost icon button before the "Your library" heading (`PanelLeftClose`, "Collapse
-sidebar"), which stays in the same place and becomes "Expand sidebar" (`PanelLeftOpen`) in the
-rail, so it keeps focus when pressed. `Ctrl+B` (`Cmd+B` on macOS) does the same from anywhere;
-when focus was in the sidebar, it moves to the toggle, since the other width may not show the
-focused control.
+The sidebar collapses to an icon rail, so a small window gives the main view more room. The rail is
+one column of 40 px artwork inside the sidebar's and the row's padding, two spacing steps each on
+either side, so it is 72 px wide at the default spacing and widens with a roomier theme's spacing
+(`--sidebar-rail-width` in `app.css`). The divider works in pixels, so the sidebar measures that
+width and the divider reports it as its narrowest. The toggle is a ghost icon button before the
+"Your library" heading (`PanelLeftClose`, "Collapse sidebar"), which stays in the same place and
+becomes "Expand sidebar" (`PanelLeftOpen`) in the rail, so it keeps focus when pressed. `Ctrl+B`
+(`Cmd+B` on macOS) does the same from anywhere; when focus was in the sidebar, it moves to the
+toggle, since the other width may not show the focused control.
 
 The toggle, `Ctrl+B`, and the rail's expand buttons animate the change in two steps, so text never
 wraps or overflows while the width changes. Collapsing fades the labels out (120 ms), then narrows
