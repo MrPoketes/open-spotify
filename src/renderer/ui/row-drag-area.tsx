@@ -37,9 +37,13 @@ class RowPointerSensor extends PointerSensor {
 // too. Like dnd-kit, this stops listening for the click after 50 ms.
 const cancelClick = (event: MouseEvent) => event.preventDefault()
 
+// The timer aborts a signal instead of reading `window` again: a test that
+// ends a drag can finish, and its jsdom window be torn down, within those
+// 50 ms.
 const cancelClickAfterDrag = () => {
-  window.addEventListener("click", cancelClick, { capture: true })
-  setTimeout(() => window.removeEventListener("click", cancelClick, { capture: true }), 50)
+  const listening = new AbortController()
+  window.addEventListener("click", cancelClick, { capture: true, signal: listening.signal })
+  setTimeout(() => listening.abort(), 50)
 }
 
 // Rows inside the area can be dragged with the mouse onto drop targets

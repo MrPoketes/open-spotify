@@ -169,6 +169,12 @@ export default defineConfig({
       rules: { "open-spotify/no-disabled-roving-row": "error" },
     },
     {
+      // Controls use Tooltip instead of the native title attribute, which the OS
+      // draws outside the theme and never shows on keyboard focus (docs/design.md).
+      files: ["src/renderer/**"],
+      rules: { "open-spotify/no-title-on-interactive-elements": "error" },
+    },
+    {
       // Component tests and their helpers check what a user can reach through
       // the accessibility tree instead of querying or walking the DOM directly.
       files: ["src/renderer/**"],

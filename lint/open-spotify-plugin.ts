@@ -19,6 +19,7 @@ import { noRendererRuntimeImport } from "./rules/no-renderer-runtime-import.ts"
 import { noSharedFakeMainProcess } from "./rules/no-shared-fake-main-process.ts"
 import { noStaleFileReferences } from "./rules/no-stale-file-references.ts"
 import { noThrow } from "./rules/no-throw.ts"
+import { noTitleOnInteractiveElements } from "./rules/no-title-on-interactive-elements.ts"
 import { noTryCatch } from "./rules/no-try-catch.ts"
 import { noUnguardedKeyStopPropagation } from "./rules/no-unguarded-key-stop-propagation.ts"
 import { requireAppearanceNone } from "./rules/require-appearance-none.ts"
@@ -52,6 +53,7 @@ export default definePlugin({
     "no-shared-fake-main-process": noSharedFakeMainProcess,
     "no-stale-file-references": noStaleFileReferences,
     "no-throw": noThrow,
+    "no-title-on-interactive-elements": noTitleOnInteractiveElements,
     "no-try-catch": noTryCatch,
     "no-unguarded-key-stop-propagation": noUnguardedKeyStopPropagation,
     "require-appearance-none": requireAppearanceNone,

@@ -64,7 +64,6 @@ export function UpNextList({ items }: UpNextListProps) {
               <button
                 type="button"
                 {...rowProps(index)}
-                title={`Play ${item.name}`}
                 onKeyDown={onKeyDown}
                 onClick={() => play(item, occurrence, index)}
                 className="group/row flex w-full items-center gap-3 rounded-small px-2 py-1 text-left transition-colors duration-120 ease-out hover:bg-surface-raised"
