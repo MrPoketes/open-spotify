@@ -5,6 +5,7 @@ import { StatusMessageProvider } from "../../ui/status-message-provider"
 import { FoldersProvider } from "../folders/folders-provider"
 import { FullScreenNowPlaying } from "../full-screen/full-screen-now-playing"
 import { useFullScreen } from "../full-screen/use-full-screen"
+import { FollowedArtistChangesProvider } from "../library/followed-artist-changes-provider"
 import { LibraryPlaylistsProvider } from "../library/library-playlists-provider"
 import { NowPlayingBar } from "../playback/now-playing-bar"
 import { OpenDevicePickerContext } from "../playback/open-device-picker-context"
@@ -37,7 +38,9 @@ export function AppShell({ platform, ...layoutProps }: AppShellProps) {
       {/* Once one tooltip is open, the next one the pointer reaches opens at
           once, so moving along a row of icon buttons reads each name. */}
       <TooltipPrimitive.Provider>
-        <AppShellLayout {...layoutProps} />
+        <FollowedArtistChangesProvider>
+          <AppShellLayout {...layoutProps} />
+        </FollowedArtistChangesProvider>
       </TooltipPrimitive.Provider>
     </IsMacContext>
   )

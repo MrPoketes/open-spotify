@@ -9,10 +9,9 @@ import { useRunAnnounced } from "../../ui/use-run-announced"
 import { loginDestinationFor } from "../login/login-destination"
 import { Player } from "../playback/player"
 import { SpotifyApi } from "../spotify/spotify-api"
+import { spotifyWebLink } from "../spotify/spotify-web-link"
 import { useEditablePlaylists } from "./editable-playlists"
 import type { TrackActions } from "./track-menu-items"
-
-const trackLink = (trackId: string) => `https://open.spotify.com/track/${trackId}`
 
 // Queueing is a player command, so it needs a device that is playing, and
 // only an official Spotify app can become one (decision 0002).
@@ -83,7 +82,7 @@ export function useTrackActions(): TrackActions {
       )
     },
     copyLink: (trackId) =>
-      runAnnounced(writeClipboardText(trackLink(trackId)), {
+      runAnnounced(writeClipboardText(spotifyWebLink("track", trackId)), {
         success: "Link copied",
         failure: () => "Couldn't copy the link.",
         failureLog: "Could not copy the track link",

@@ -10,8 +10,9 @@ import { SidebarRailContext } from "../shell/sidebar-rail-context"
 import type { SpotifyApiError } from "../spotify/spotify-api"
 import { SpotifyLoadFailure } from "../spotify/spotify-load-failure"
 import { arrangeLibrary } from "./arrange-library"
+import { useFollowedArtistChanges } from "./followed-artist-changes"
 import { HiddenLibrarySections } from "./hidden-library-sections"
-import { loadLibraryEntries, type LibraryEntry } from "./library-entries"
+import { loadLibraryEntries, withFollowedArtistChanges, type LibraryEntry } from "./library-entries"
 import { LibraryFilterBar } from "./library-filter-bar"
 import { filterLibraryEntries, hasLibraryFilters, noLibraryFilters } from "./library-filters"
 import { LibraryLoading } from "./library-loading"
@@ -33,6 +34,7 @@ const loadLibrary = (loadPlaylists: LibraryPlaylistsLoad) =>
 
 export function Library() {
   const { state, retry } = useLoad(loadLibrary(useLibraryPlaylists()), "The library failed to load")
+  const { changes: followedArtistChanges } = useFollowedArtistChanges()
   const isRail = use(SidebarRailContext) !== null
 
   if (state.status === "loading") {
@@ -43,8 +45,10 @@ export function Library() {
     return <LibraryFailure error={state.error} onRetry={retry} />
   }
 
+  const { entries: loadedEntries, ...savedLayout } = state.value
+  const entries = withFollowedArtistChanges(loadedEntries, followedArtistChanges)
   // The rail has no room for the explanation, and nothing to show.
-  if (state.value.entries.length === 0) {
+  if (entries.length === 0) {
     if (isRail) return null
     return (
       <p className="px-2 text-sm text-muted">
@@ -53,7 +57,6 @@ export function Library() {
     )
   }
 
-  const { entries, ...savedLayout } = state.value
   return <ArrangedLibraryView entries={entries} savedLayout={savedLayout} />
 }
 

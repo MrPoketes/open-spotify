@@ -4,6 +4,7 @@ import { SpotifyAccessToken } from "./spotify-access-token"
 import type { AlbumGroup } from "./spotify-artist-requests"
 import { fakeDiscography } from "./spotify-discography-fixtures"
 import { spotifyErrorBody } from "./spotify-fake-error-body"
+import { fakeLibrary } from "./spotify-fake-library"
 import { fakePlayer } from "./spotify-fake-player"
 import { fakeTracks } from "./spotify-fake-tracks"
 import {
@@ -69,30 +70,6 @@ const pageOf = <A>(items: ReadonlyArray<A>, url: URL, defaultLimit: number) => {
     total: items.length,
     next: offset + limit < items.length ? nextUrl.href : null,
     previous: null,
-  }
-}
-
-const urlWithCursor = (url: URL, cursor: string) => {
-  const nextUrl = new URL(url)
-  nextUrl.searchParams.set("after", cursor)
-  return nextUrl.href
-}
-
-// Followed artists are paged by cursor: `after` is the id of the last artist
-// on the previous page.
-const cursorPageOf = (artists: typeof fakeFollowedArtists, url: URL) => {
-  const limit = Number(url.searchParams.get("limit") ?? defaultPageLimit)
-  const after = url.searchParams.get("after")
-  const start = artists.findIndex(({ id }) => id === after) + 1
-  const items = artists.slice(start, start + limit)
-  const nextCursor = start + limit < artists.length ? (items.at(-1)?.id ?? null) : null
-  return {
-    href: url.href,
-    items,
-    limit,
-    total: artists.length,
-    next: nextCursor === null ? null : urlWithCursor(url, nextCursor),
-    cursors: { after: nextCursor, before: null },
   }
 }
 
@@ -269,9 +246,6 @@ const respondTo = (url: URL): readonly [number, unknown] => {
   if (currentUserResource) {
     return [200, currentUserResource(url)]
   }
-  if (url.pathname === "/v1/me/following") {
-    return [200, { artists: cursorPageOf(fakeFollowedArtists, url) }]
-  }
   const [, playlistId, itemsPath] = /^\/v1\/playlists\/([^/]+)(\/items)?$/.exec(url.pathname) ?? []
   const playlist = fakePlaylists.find(({ id }) => id === playlistId)
   if (!playlist) {
@@ -326,12 +300,16 @@ const respondToPlaylistAddition = (
 // built and tested without logging in.
 export const spotifyFakeServer = Layer.sync(HttpClient.HttpClient, () => {
   const respondToPlayer = fakePlayer()
+  const respondToLibrary = fakeLibrary()
   return HttpClient.make((request, url) => {
     if (request.headers["authorization"] !== `Bearer ${fakeAccessToken}`) {
       return Effect.succeed(jsonResponse(request, 401, spotifyErrorBody(401, "No token provided")))
     }
     const [status, body] =
-      respondToPlayer(request, url) ?? respondToPlaylistAddition(request, url) ?? respondTo(url)
+      respondToPlayer(request, url) ??
+      respondToLibrary(request, url) ??
+      respondToPlaylistAddition(request, url) ??
+      respondTo(url)
     return Effect.succeed(jsonResponse(request, status, body))
   })
 })

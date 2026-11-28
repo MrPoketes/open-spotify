@@ -18,7 +18,7 @@ export function LoadedSpotifyItem<A>({ kind, load, children }: LoadedSpotifyItem
   const { state, retry } = useLoad(load, `The ${kind} failed to load`)
 
   if (state.status === "loading") {
-    return <PageHeaderLoading message={`Loading ${kind}…`} isRound={kind === "artist"} />
+    return <PageHeaderLoading message={`Loading ${kind}…`} hasBackdrop={kind === "artist"} />
   }
   if (state.status === "failed" && isUnknownSpotifyId(state.error)) {
     return <SpotifyItemNotFound kind={kind} />

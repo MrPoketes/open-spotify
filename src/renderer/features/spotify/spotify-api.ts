@@ -199,6 +199,9 @@ export class SpotifyApi extends Context.Service<
       albumGroup: AlbumGroup,
       offset: number,
     ) => Effect.Effect<ArtistAlbumsPage, SpotifyApiError>
+    readonly isFollowingArtist: (artistUri: string) => Effect.Effect<boolean, SpotifyApiError>
+    readonly followArtist: (artistUri: string) => Effect.Effect<void, SpotifyApiError>
+    readonly unfollowArtist: (artistUri: string) => Effect.Effect<void, SpotifyApiError>
     readonly getTrack: (trackId: string) => Effect.Effect<Track, SpotifyApiError>
     // The page of each requested kind of result that starts at the offset.
     readonly search: (
@@ -252,6 +255,8 @@ export class SpotifyApi extends Context.Service<
         send(HttpClientRequest.get(url)).pipe(
           Effect.flatMap((response) => decodeJson(response, responseSchema, forwardFailure)),
         )
+      const sendCommand = (request: HttpClientRequest.HttpClientRequest) =>
+        send(request).pipe(Effect.asVoid)
 
       // Spotify answers 204 with no body when no device is active.
       const getPlaybackState = send(
@@ -320,11 +325,11 @@ export class SpotifyApi extends Context.Service<
             `${spotifyApiBaseUrl}/shows/${encodeURIComponent(showId)}/episodes?limit=${maximumPageSize}&offset=${offset}`,
             ShowEpisodePage,
           ),
-        ...artistRequests(getJson),
+        ...artistRequests(getJson, sendCommand),
         ...listeningHistoryRequests(getJson),
         getPlaybackState,
         ...playerReads(getJson),
-        ...playerCommands((request) => send(request).pipe(Effect.asVoid)),
+        ...playerCommands(sendCommand),
       })
     }),
   )
