@@ -1,4 +1,5 @@
-import { useCallback, useLayoutEffect, useRef } from "react"
+import { useCallback } from "react"
+import { useLatestRef } from "../../lib/use-latest-ref"
 import { usePlayerCommandFromPage } from "../playback/use-player-command-from-page"
 import { usePlayingItemId } from "../playback/use-playing-item-id"
 import type { PlaybackStart } from "../spotify/spotify-player-requests"
@@ -9,16 +10,18 @@ import type { TrackListEntry } from "./track-row"
 export function useTrackPlayback(playbackStartAt: (index: number) => PlaybackStart) {
   const playingTrackId = usePlayingItemId()
   const sendCommand = usePlayerCommandFromPage()
-  const latest = useRef({ playbackStartAt, sendCommand })
-  useLayoutEffect(() => {
-    latest.current = { playbackStartAt, sendCommand }
-  })
+  const latest = useLatestRef({ playbackStartAt, sendCommand })
 
   // Kept stable so memoised rows do not re-render when the list re-renders.
-  const play = useCallback((index: number) => {
-    const { playbackStartAt: startAt, sendCommand: send } = latest.current
-    send((player) => player.startPlayback(startAt(index)), "Couldn't play this track.")
-  }, [])
+  const play = useCallback(
+    (index: number) => {
+      latest.current.sendCommand(
+        (player) => player.startPlayback(latest.current.playbackStartAt(index)),
+        "Couldn't play this track.",
+      )
+    },
+    [latest],
+  )
 
   return {
     isCurrentItem: (entry: TrackListEntry | undefined) =>

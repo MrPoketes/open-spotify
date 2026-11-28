@@ -13,7 +13,7 @@ import { DropdownMenuContent } from "./dropdown-menu"
 import { MenuItems } from "./menu-items"
 import { useActionAfterMenuCloses } from "./use-action-after-menu-closes"
 
-interface ContextMenuTriggerProps {
+export interface ContextMenuTriggerProps {
   readonly onContextMenu?: (event: MouseEvent<HTMLElement>) => void
   readonly onKeyDown?: (event: KeyboardEvent<HTMLElement>) => void
 }
@@ -21,22 +21,7 @@ interface ContextMenuTriggerProps {
 interface ContextMenuProps {
   readonly menu: ContextMenuContent | null
   // The element the menu opens from. It keeps its own props and handlers.
-  readonly children: ReactElement
-}
-
-const callChildHandler = (
-  element: ReactElement,
-  key: keyof ContextMenuTriggerProps,
-  event: MouseEvent<HTMLElement> | KeyboardEvent<HTMLElement>,
-) => {
-  const props = element.props
-  if (typeof props !== "object" || props === null || !(key in props)) {
-    return
-  }
-  const handler: unknown = Reflect.get(props, key)
-  if (typeof handler === "function") {
-    Reflect.apply(handler, undefined, [event])
-  }
+  readonly children: ReactElement<ContextMenuTriggerProps>
 }
 
 interface PointAnchor {
@@ -44,6 +29,7 @@ interface PointAnchor {
 }
 
 interface OpenedState {
+  readonly id: number
   readonly anchor: PointAnchor
   readonly opener: HTMLElement
   readonly isOpen: boolean
@@ -139,52 +125,58 @@ export function ContextMenu({ menu, children }: ContextMenuProps) {
   const [opened, setOpened] = useState<OpenedState | null>(null)
   const shownMenu = openedContextMenu(menu)
 
+  // Drop an open menu whose items went away so it does not pop open on its own
+  // if items arrive again later.
+  if (opened !== null && shownMenu === null) {
+    setOpened(null)
+  }
+
+  const openMenu = (anchor: PointAnchor, opener: HTMLElement, openedWithKeyboard: boolean) => {
+    setOpened((current) => ({
+      id: (current?.id ?? 0) + 1,
+      anchor,
+      opener,
+      isOpen: true,
+      openedWithKeyboard,
+    }))
+  }
+
   const openAtPointer = (event: MouseEvent<HTMLElement>) => {
-    callChildHandler(children, "onContextMenu", event)
+    children.props.onContextMenu?.(event)
     if (shownMenu === null || event.defaultPrevented) {
       return
     }
     event.preventDefault()
+    // Stop a right-click on an inner target from also opening an enclosing
+    // context menu.
     event.stopPropagation()
-    setOpened({
-      anchor: pointAnchor(event.clientX, event.clientY),
-      opener: event.currentTarget,
-      isOpen: true,
-      openedWithKeyboard: false,
-    })
+    openMenu(pointAnchor(event.clientX, event.clientY), event.currentTarget, false)
   }
 
   const openWithKeyboard = (event: KeyboardEvent<HTMLElement>) => {
-    callChildHandler(children, "onKeyDown", event)
+    children.props.onKeyDown?.(event)
     if (shownMenu === null || event.defaultPrevented || !isMenuKey(event)) {
       return
     }
     event.preventDefault()
     const { left, bottom } = event.currentTarget.getBoundingClientRect()
-    setOpened({
-      anchor: pointAnchor(left, bottom),
-      opener: event.currentTarget,
-      isOpen: true,
-      openedWithKeyboard: true,
-    })
-  }
-
-  const triggerProps: ContextMenuTriggerProps = {
-    onContextMenu: openAtPointer,
-    onKeyDown: openWithKeyboard,
+    openMenu(pointAnchor(left, bottom), event.currentTarget, true)
   }
 
   return (
     <>
-      {cloneElement(children, triggerProps)}
+      {cloneElement(children, { onContextMenu: openAtPointer, onKeyDown: openWithKeyboard })}
       {opened !== null && shownMenu !== null ? (
         <OpenedContextMenu
+          key={opened.id}
           menu={shownMenu}
           opened={opened}
           onRequestClose={() =>
-            setOpened((current) => (current === null ? null : { ...current, isOpen: false }))
+            setOpened((current) =>
+              current?.id === opened.id ? { ...current, isOpen: false } : current,
+            )
           }
-          onClosed={() => setOpened(null)}
+          onClosed={() => setOpened((current) => (current?.id === opened.id ? null : current))}
         />
       ) : null}
     </>

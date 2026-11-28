@@ -216,4 +216,32 @@ describe("ContextMenu", () => {
     await openWithKeys("{ContextMenu}")
     expect(screen.getByRole("menu", { name: "Target actions" })).toBeInTheDocument()
   })
+
+  // If a target's menu disappears while open, clearing its open state keeps
+  // the menu from popping open on its own when items later return.
+  it("stays closed when its menu disappears while open and later returns", async () => {
+    const menu = { label: "Target actions", items: [action("First")] }
+    const { rerender } = render(
+      <ContextMenu menu={menu}>
+        <button type="button">Target</button>
+      </ContextMenu>,
+    )
+    const target = screen.getByRole("button", { name: "Target" })
+    await userEvent.pointer({ keys: "[MouseRight]", target })
+    expect(screen.getByRole("menu", { name: "Target actions" })).toBeInTheDocument()
+
+    rerender(
+      <ContextMenu menu={null}>
+        <button type="button">Target</button>
+      </ContextMenu>,
+    )
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument()
+
+    rerender(
+      <ContextMenu menu={menu}>
+        <button type="button">Target</button>
+      </ContextMenu>,
+    )
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument()
+  })
 })
