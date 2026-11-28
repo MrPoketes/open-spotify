@@ -248,6 +248,20 @@ describe("Search", () => {
     expect(searchField()).toHaveValue("glass")
   })
 
+  // A genre comes from a Browse tile, and what the user types is a search of
+  // their own.
+  it("drops a Browse tile's genre when the user types a new query", async () => {
+    const { router, spotify } = await renderSearch()
+    await router.navigate({ to: "/search", search: { q: "Hip-Hop", genre: "hip-hop" } })
+    await screen.findByRole("heading", { name: "Results for “Hip-Hop”" })
+
+    await typeSearch("glass")
+
+    expect(await screen.findByRole("heading", { name: "Results for “glass”" })).toBeVisible()
+    expect(router.state.location.search).toEqual({ q: "glass" })
+    expect(spotify.searches.at(-1)).toEqual({ query: "glass", types: allTypes, offset: 0 })
+  })
+
   it("shows the query of the search returned to with Back after the field was cleared elsewhere", async () => {
     const { router } = await renderSearch()
     await typeSearch("glass")

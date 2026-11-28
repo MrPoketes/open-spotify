@@ -986,7 +986,11 @@ Moods. The page has no artwork, so no artwork wash; the tiles carry the color.
 - Each section is a card grid of tiles, one tab stop with roving focus, named after the section.
 - A tile is a link: a 4:3 block filled with one of the six tile colors, `rounded-medium`, with
   the name in `font-display` `text-xl` 700 `tracking-tight` and `foreground` at its top-left,
-  16 px in. The tile colors are ordered so that neighbours across and down differ at most widths.
+  16 px in.
+- A tile's color comes from its place in the grid, not from the tile: the next color across and
+  the color after that down, so no tile matches the one beside or below it at any width. Six
+  colors cannot give each tile a fixed color without that happening at some column count, so a
+  tile may change color when the grid gains or loses a column.
 - Its bottom-right corner is printed with a record, cut off by the tile's edge: three `foreground`
   circles at low opacity, the grooves' outer and inner hairlines and the center label, with a
   spindle hole in the tile's color. It is decorative (`aria-hidden`). On hover the record slides

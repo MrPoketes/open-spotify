@@ -8,7 +8,7 @@ import {
 } from "@tanstack/react-router"
 import { render, screen, waitFor, within } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 import { fakeMainProcess } from "../../lib/fake-main-process"
 import { fakeRendererRuntime } from "../../lib/fake-renderer-runtime"
 import { RendererRuntimeContext } from "../../lib/renderer-runtime"
@@ -53,6 +53,16 @@ const linkNames = (listName: string) =>
     .getAllByRole("link")
     .map((tile) => tile.textContent)
 
+type Backgrounds = ReadonlyArray<string | undefined>
+
+const pairedWith = (firsts: Backgrounds, seconds: Backgrounds) =>
+  firsts.map((first, index) => [first, seconds[index]] as const)
+
+const tileBackgrounds = (listName: string) =>
+  within(screen.getByRole("list", { name: listName }))
+    .getAllByRole("link")
+    .map((tile) => tile.className.match(/bg-tile-[1-6]/)?.[0])
+
 describe("Browse", () => {
   it("shows a tile for every genre and every mood, each in its own grid", async () => {
     await renderBrowse()
@@ -61,8 +71,26 @@ describe("Browse", () => {
     expect(linkNames("Moods")).toEqual(moodTiles.map(({ name }) => name))
   })
 
-  // Spotify's genre filter only applies to artists and tracks, so albums and
-  // playlists are found by the genre's name instead.
+  // A maximized window fits eight tiles on a row, where a fixed color per tile
+  // stacked same-colored tiles.
+  it("gives no tile the color of the tile beside or below it", async () => {
+    // jsdom does no layout. At this width the card grid fits eight tiles on a row.
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(1500)
+    await renderBrowse()
+
+    // Sixteen genres make two full rows of eight.
+    const backgrounds = tileBackgrounds("Genres")
+    const firstRow = backgrounds.slice(0, 8)
+    const secondRow = backgrounds.slice(8)
+    const neighbours = [
+      ...pairedWith(firstRow.slice(0, -1), firstRow.slice(1)),
+      ...pairedWith(secondRow.slice(0, -1), secondRow.slice(1)),
+      ...pairedWith(firstRow, secondRow),
+    ]
+    expect(new Set(backgrounds).size).toBe(6)
+    expect(neighbours.filter(([first, second]) => first === second)).toEqual([])
+  })
+
   it("searches artists and tracks in the genre and albums and playlists by name when a genre tile is pressed", async () => {
     const { router, spotify } = await renderBrowse()
 
