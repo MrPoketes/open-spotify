@@ -1398,9 +1398,8 @@ Motion confirms an action; it never decorates.
 - Collapsing and expanding the sidebar: its width changes over 200 ms, with its labels fading
   out first or in after over 120 ms (see Sidebar rail).
 - Opening and closing the queue pane: it slides the whole way in from the window's right edge
-  and fades over 200 ms, with the same width motion as the sidebar (see Queue pane). Panes
-  that change the main view's width are the one exception to the 8 px limit, since the main
-  view's edge moves with them.
+  and fades over 200 ms, with the same width motion as the sidebar (see Queue pane). Like the
+  sidebar, it moves further than 8 px, since the main view's edge moves with it.
 - Nothing animates on page load, and nothing loops except loading skeletons, which pulse.
 - Entering and leaving the full-screen view: the cover moves between the now-playing bar and the
   view over 280 ms, `ease-out`, with the title and the controls fading over 120 ms after it lands
