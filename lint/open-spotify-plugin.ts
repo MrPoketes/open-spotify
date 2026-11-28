@@ -1,5 +1,6 @@
 import { definePlugin } from "@oxlint/plugins"
 import { descriptiveTestNames } from "./rules/descriptive-test-names.ts"
+import { noAbbreviatedNames } from "./rules/no-abbreviated-names.ts"
 import { noArbitraryThemeValues } from "./rules/no-arbitrary-theme-values.ts"
 import { noConstructedContextValues } from "./rules/no-constructed-context-values.ts"
 import { noDisabledRovingRow } from "./rules/no-disabled-roving-row.ts"
@@ -34,6 +35,7 @@ export default definePlugin({
   meta: { name: "open-spotify" },
   rules: {
     "descriptive-test-names": descriptiveTestNames,
+    "no-abbreviated-names": noAbbreviatedNames,
     "no-arbitrary-theme-values": noArbitraryThemeValues,
     "no-constructed-context-values": noConstructedContextValues,
     "no-disabled-roving-row": noDisabledRovingRow,
