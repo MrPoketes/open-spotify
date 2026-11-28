@@ -243,25 +243,38 @@
   transition-timing-function: var(--ease-out);
 }
 
+/*
+ * Each fade has its own keyframes. The rail and the full contents share one
+ * scroll container, and a browser keeps a running animation whose keyframes
+ * keep their name, so a quick reversal would reuse the other fade's timing
+ * instead of starting its own. The hook in use-sidebar-collapse.ts waits for
+ * these names.
+ */
 @utility sidebar-labels-out {
-  animation: sidebar-fade-out 120ms var(--ease-out) forwards;
+  animation: sidebar-labels-fade-out 120ms var(--ease-out) forwards;
 }
 
 @utility sidebar-labels-in {
-  animation: sidebar-fade-in 120ms var(--ease-out) 200ms backwards;
+  animation: sidebar-labels-fade-in 120ms var(--ease-out) 200ms backwards;
 }
 
 @utility sidebar-rail-in {
-  animation: sidebar-fade-in 200ms var(--ease-out);
+  animation: sidebar-rail-fade-in 200ms var(--ease-out);
 }
 
-@keyframes sidebar-fade-out {
+@keyframes sidebar-labels-fade-out {
   to {
     opacity: 0;
   }
 }
 
-@keyframes sidebar-fade-in {
+@keyframes sidebar-labels-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes sidebar-rail-fade-in {
   from {
     opacity: 0;
   }

@@ -6,9 +6,8 @@ import { describe, expect, it, onTestFinished } from "vitest"
 import { loadSavedSetting } from "../../lib/saved-setting"
 import { ContextPlayButton } from "../playback/context-play-button"
 import { NoActiveDevice } from "../spotify/spotify-api"
-import { appShellRuntimeWith, openQueue, renderAppShell } from "./render-app-shell"
+import { appShellRuntimeWith, openQueue, renderAppShell, sidebarDivider } from "./render-app-shell"
 
-const sidebarDivider = () => screen.getByRole("separator", { name: "Resize sidebar" })
 const queueDivider = () => screen.getByRole("separator", { name: "Resize queue" })
 
 const visitThreePages = async () => {

@@ -2,9 +2,8 @@ import { act, screen, waitFor } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
 import { loadSavedSetting } from "../../lib/saved-setting"
-import { appShellRuntimeWith, renderAppShell } from "./render-app-shell"
+import { appShellRuntimeWith, renderAppShell, sidebarDivider } from "./render-app-shell"
 
-const sidebarDivider = () => screen.getByRole("separator", { name: "Resize sidebar" })
 const sidebar = () => screen.getByRole("navigation", { name: "Library" })
 
 const dragSidebarDivider = async (distance: number) => {
@@ -16,7 +15,7 @@ const dragSidebarDivider = async (distance: number) => {
 }
 
 // jsdom runs no CSS animations, so the test ends the sidebar's fades itself.
-const finishSidebarFade = (animationName: "sidebar-fade-out" | "sidebar-fade-in") => {
+const finishSidebarFade = (animationName: "sidebar-labels-fade-out" | "sidebar-labels-fade-in") => {
   act(() => {
     sidebar().dispatchEvent(new AnimationEvent("animationend", { animationName, bubbles: true }))
   })
@@ -27,7 +26,7 @@ describe("the sidebar's icon rail", () => {
     await renderAppShell({ savedSidebarWidth: 300 })
 
     await userEvent.click(screen.getByRole("button", { name: "Collapse sidebar" }))
-    finishSidebarFade("sidebar-fade-out")
+    finishSidebarFade("sidebar-labels-fade-out")
     expect(sidebar()).toHaveStyle({ width: "72px" })
     const expandButton = screen.getByRole("button", { name: "Expand sidebar" })
     expect(expandButton).toHaveFocus()
@@ -46,7 +45,7 @@ describe("the sidebar's icon rail", () => {
     expect(sidebar()).toHaveStyle({ width: "300px" })
     expect(screen.getByRole("button", { name: "Folder options" })).toBeInTheDocument()
 
-    finishSidebarFade("sidebar-fade-out")
+    finishSidebarFade("sidebar-labels-fade-out")
     expect(sidebar()).toHaveStyle({ width: "72px" })
     expect(screen.queryByRole("button", { name: "Folder options" })).not.toBeInTheDocument()
   })
@@ -56,7 +55,7 @@ describe("the sidebar's icon rail", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Collapse sidebar" }))
     await userEvent.click(screen.getByRole("button", { name: "Expand sidebar" }))
-    finishSidebarFade("sidebar-fade-out")
+    finishSidebarFade("sidebar-labels-fade-out")
 
     expect(sidebar()).toHaveStyle({ width: "300px" })
     expect(screen.getByRole("button", { name: "Folder options" })).toBeInTheDocument()
@@ -78,7 +77,7 @@ describe("the sidebar's icon rail", () => {
     await renderAppShell({ savedSidebarWidth: 300, savedSidebarCollapsed: true })
 
     await userEvent.click(screen.getByRole("button", { name: "Expand sidebar" }))
-    finishSidebarFade("sidebar-fade-in")
+    finishSidebarFade("sidebar-labels-fade-in")
     await userEvent.click(screen.getByRole("button", { name: "Collapse sidebar" }))
 
     expect(sidebar()).toHaveStyle({ width: "300px" })
@@ -89,7 +88,7 @@ describe("the sidebar's icon rail", () => {
     await renderAppShell({ savedSidebarWidth: 300 })
 
     await userEvent.keyboard("{Control>}b{/Control}")
-    finishSidebarFade("sidebar-fade-out")
+    finishSidebarFade("sidebar-labels-fade-out")
     expect(sidebar()).toHaveStyle({ width: "72px" })
 
     await userEvent.keyboard("{Control>}b{/Control}")
@@ -112,7 +111,7 @@ describe("the sidebar's icon rail", () => {
     const queueButton = screen.getByRole("button", { name: "Queue" })
     queueButton.focus()
     await userEvent.keyboard("{Control>}b{/Control}")
-    finishSidebarFade("sidebar-fade-out")
+    finishSidebarFade("sidebar-labels-fade-out")
 
     expect(sidebar()).toHaveStyle({ width: "72px" })
     expect(queueButton).toHaveFocus()

@@ -443,15 +443,16 @@ focused control.
 
 The toggle, `Ctrl+B`, and the rail's expand buttons animate the change in two steps, so text never
 wraps or overflows while the width changes. Collapsing fades the labels out (120 ms), then narrows
-the sidebar to the rail (200 ms) as the rail's artwork fades in and the toggle slides over to
-center on the artwork column. Expanding widens the sidebar (200 ms), then fades the labels in
-(120 ms). The toggle never fades, so it keeps focus throughout. Pressing it again mid-way skips the fade
-the reversal would wait for: an expand still widening goes straight back to the rail, and a
-collapse undone before the rail showed brings the labels straight back. Both steps run in CSS,
-all `ease-out` (the `sidebar-*` utilities in `app.css`). React renders as each step starts and
-ends, never per frame, and the rail replaces the full contents before the sidebar starts to
-narrow. The main view takes the rest of the row, so it resizes smoothly with the sidebar. Changes made with the divider, by dragging or with its
-keys, are instant, so the divider still follows the pointer directly.
+the sidebar to the rail (200 ms) as the rail's artwork fades in and the toggle slides over to center
+on the artwork column. Expanding widens the sidebar (200 ms), then fades the labels in (120 ms). The
+toggle stays mounted and never fades, so it keeps focus throughout. Pressing it again mid-way skips
+the fade the reversal would wait for: an expand still widening goes straight back to the rail, and a
+collapse undone before the rail showed brings the labels straight back. Both steps run in CSS, all
+`ease-out` (the `sidebar-*` utilities in `app.css`). React renders as each step starts and ends,
+never per frame, and the rail replaces the full contents before the sidebar starts to narrow. The
+main view takes the rest of the row, so it resizes smoothly with the sidebar. Changes made with the
+divider, by dragging or with its keys, are instant, so the divider still follows the pointer
+directly.
 
 Dragging the divider more than halfway from the narrowest width (200 px) towards the rail snaps
 the sidebar to the rail, and dragging it back out opens it at the dragged width. On the keyboard,

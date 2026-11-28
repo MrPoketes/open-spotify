@@ -71,10 +71,16 @@ const nextCollapse = (
 // state, which re-renders nothing. A collapse undone before its labels
 // faded leaves the full sidebar in place.
 const nextAfterFade = (collapse: SidebarCollapse, animationName: string): SidebarCollapse => {
-  if (animationName === "sidebar-fade-out" && collapse.isCollapsed && !collapse.isRailShown) {
+  if (
+    animationName === "sidebar-labels-fade-out" &&
+    collapse.isCollapsed &&
+    !collapse.isRailShown
+  ) {
     return { ...collapse, isRailShown: true }
   }
-  if (animationName === "sidebar-fade-in" && collapse.isAnimating) {
+  const isLastStep =
+    animationName === "sidebar-labels-fade-in" || animationName === "sidebar-rail-fade-in"
+  if (isLastStep && collapse.isAnimating) {
     return { ...collapse, isAnimating: false }
   }
   return collapse
