@@ -56,9 +56,14 @@ With 2 slots, a stuck worker blocks half the pipeline, so it gets one nudge and 
   since `<createdAt>`. It keeps its slot.
 - **Stop it:** comment on the issue `Stopped by the orchestrator: <thread link>` with why it
   counts as stuck. Then `t3_thread_interrupt` the thread and `unwatch_pull_request` (with its
-  `threadId`) every open PR it watches. Nothing can now restart it but a resume in step 3, which
-  counts it as active again, so stopping never lets more than 2 workers run. Check it with
-  `t3_thread_list`: once it is paused, it holds no slot; if it is still active, it keeps its slot.
+  `threadId`) every open PR it watches, and check the thread with `t3_thread_list`. Once it is
+  paused, it holds no slot: nothing can restart it except a resume in step 3, which counts it as
+  active again, so stopping never lets more than 2 workers run. If it is still active, it keeps
+  its slot: file an Urgent `Needs owner:` issue (see Rules) naming the issue, the thread link,
+  its status, and why it counted as stuck (unless one already exists for this thread); comment
+  `Escalated by the orchestrator: <thread link>` with the `Needs owner:` issue link on the stuck
+  issue; and mention it in the step 7 status update. Later runs leave it alone instead of
+  stopping it again.
 
 An active worker waiting on an auto-merge PR that fell behind `main` (`mergeStateStatus` is
 `BEHIND`) will not be woken by `watch_pull_request` once its checks have finished. When its
@@ -77,6 +82,7 @@ For each issue in `In Progress` or `In Review`, take the first row that applies:
 | No thread exists for it                                                                                                                                                | Move it to `Todo`.                                                                         |
 | Its worker is paused and has been resumed twice already (two `Resumed by the orchestrator` comments that link this worker's thread; read every comment page as in 3.2) | Comment on the issue with what went wrong, from the thread, and move it to `Todo`.         |
 | Its worker is paused otherwise                                                                                                                                         | Leave it. Step 3 resumes it when a slot is free.                                           |
+| Its worker is stuck and an `Escalated by the orchestrator` comment links this worker's thread (read every comment page as in 3.2)                                      | Leave it. It holds its slot until the owner intervenes.                                    |
 | Its worker is stuck and no `Nudged by the orchestrator` comment links this worker's thread (read every comment page as in 3.2)                                         | Nudge it.                                                                                  |
 | Its worker is stuck otherwise                                                                                                                                          | Stop it.                                                                                   |
 | Its worker is `idle` or `completed`, `pendingBackgroundTasks` is empty, and its watched open PR has `mergeStateStatus` of `BEHIND`                                     | Wake it for a branch update.                                                               |
@@ -96,9 +102,9 @@ oldest thread first. For each one:
 2. Comment on the issue: `Resumed by the orchestrator: <thread link>`.
 3. `t3_thread_send` it a message telling it to continue from there, following
    `docs/agents/worker.md`. If its open PR has failed checks, has conflicts, or is behind
-   `main`, say so. If a `Stopped by the orchestrator` comment links this thread, give its reason
-   and tell the worker to watch its open PR again (worker.md step 5), because the stop removed
-   the watch.
+   `main`, say so. If a `Stopped by the orchestrator` comment links this thread (read every
+   comment page as in 3.2), take the reason from the newest one and tell the worker to watch
+   its open PR again (worker.md step 5), because the stop removed the watch.
 
 Once no paused worker is left, keep launching `Todo` issues while fewer than 2 workers are active
 and a ready issue remains. For each one:
@@ -364,5 +370,5 @@ since the last one: issues finished, workers started, problems found. Keep it to
   make is a release's version bump (step 5).
 - Never launch more than 2 workers.
 - Never ask the owner for input. If something needs a human (for example, a Spotify account
-  change), create an Urgent issue titled `Needs owner: …` (team `Armintas`, project
+  change), create an Urgent issue in `Backlog` titled `Needs owner: …` (team `Armintas`, project
   `Open Spotify`, label `Open-Spotify`) and keep working on everything else.
