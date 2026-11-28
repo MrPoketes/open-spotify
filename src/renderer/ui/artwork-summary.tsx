@@ -3,6 +3,7 @@ import type { ReactNode } from "react"
 import { Artwork } from "./artwork"
 import type { ArtworkSource } from "./artwork-source-set"
 import { cn } from "./class-names"
+import { Skeleton } from "./skeleton"
 
 export interface SummaryArtwork {
   readonly sources: ReadonlyArray<ArtworkSource>
@@ -14,6 +15,9 @@ export interface SummaryArtwork {
 // "lead" is what plays in the now-playing bar: a larger cover, lifted like the
 // covers on a page, over a semibold title.
 type SummarySize = "row" | "lead"
+
+const rowArtworkSize = 40
+const leadArtworkSize = 56
 
 interface SummaryArtworkTileProps {
   readonly artwork: SummaryArtwork
@@ -27,11 +31,23 @@ export function SummaryArtworkTile({ artwork, size = "row" }: SummaryArtworkTile
   return (
     <Artwork
       {...artworkProps}
-      size={size === "lead" ? 56 : 40}
+      size={size === "lead" ? leadArtworkSize : rowArtworkSize}
       className={cn(
         round ? "rounded-full" : "rounded-small",
         size === "lead" && "shadow-raised now-playing-artwork-transition",
       )}
+    />
+  )
+}
+
+// Holds the place of a row's SummaryArtworkTile while the library loads, so
+// the tile stays 40 px even when a theme scales the spacing token.
+export function SummaryArtworkSkeleton() {
+  return (
+    <Skeleton
+      // oxlint-disable-next-line open-spotify/no-fixed-style-lengths -- Holds the place of SummaryArtworkTile, which takes its size in pixels because Artwork's srcset `sizes` cannot read a CSS variable.
+      style={{ width: rowArtworkSize, height: rowArtworkSize }}
+      className="shrink-0 rounded-small"
     />
   )
 }
