@@ -182,12 +182,22 @@ const defaultSearchLimit = 5
 const nameMatches = (query: string) => (result: { readonly name: string } | null) =>
   result !== null && result.name.toLowerCase().includes(query.toLowerCase())
 
+// The artist page searches for an artist's tracks with a field filter.
+const artistFilter = /^artist:"(.+)"$/
+
+const matchingTracks = (query: string) => {
+  const artistName = artistFilter.exec(query)?.[1]
+  return artistName === undefined
+    ? fakeLikedSongs.map(({ track }) => track).filter(nameMatches(query))
+    : fakeTracks.filter(({ artists }) => artists.some(nameMatches(artistName)))
+}
+
 // Spotify sends null for a playlist it no longer serves and still counts it,
 // so the fake ends every playlist search with one.
 const searchableResults = (
   query: string,
 ): Record<string, readonly [resultsKey: string, matches: ReadonlyArray<unknown>]> => ({
-  track: ["tracks", fakeLikedSongs.map(({ track }) => track).filter(nameMatches(query))],
+  track: ["tracks", matchingTracks(query)],
   artist: ["artists", fakeFollowedArtists.filter(nameMatches(query))],
   album: ["albums", fakeAlbums.filter(nameMatches(query))],
   playlist: [

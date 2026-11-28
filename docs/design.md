@@ -795,8 +795,8 @@ context for it that the API accepts.
 
 Double-clicking a track row or an episode, or pressing `Enter` on a focused one, plays it within
 its page's context, so playback continues through the album, playlist, or show. Liked Songs plays
-the songs that have loaded as a list, and search results and the home page's tracks play the
-tracks of their list. `Enter` on a link inside a row follows the link instead.
+the songs that have loaded as a list, and search results, the home page's tracks, and an artist's
+Popular tracks play the tracks of their list. `Enter` on a link inside a row follows the link instead.
 
 The row of the item that plays, or is paused, shows a 16 px `Volume2` icon in `accent` in place
 of its number, and its title in `accent`, on every page that lists it. The row's accessible
@@ -1015,10 +1015,27 @@ running off the edges, with the name set over it
   the button's place; if Spotify cannot answer, the page offers neither Follow nor Unfollow.
 
 While the page loads, a skeleton in the header's shape (a title bar and a details bar at the
-bottom of a 352 px block) holds its place. Below the header the discography comes in up to three
-page sections, in this order: Albums, Singles and EPs, Appears On. They sit 48 px apart and 48 px
-under the header's controls, as on Home. A section with no releases is
-left out; an artist with none at all says so.
+bottom of a 352 px block) holds its place. Below the header come a Popular section, then the
+discography in up to three page sections, in this order: Albums, Singles and EPs, Appears On.
+They sit 48 px apart and 48 px under the header's controls, as on Home. A discography section with
+no releases is left out; an artist with none at all says so.
+
+**Popular** lists the artist's best-known tracks in the shared track list (artwork, title,
+artists, album, and length), five at first. When there are more, a small ghost "See more" button
+under the list shows up to ten and becomes "Show less"; it sets `aria-expanded`. Double-clicking
+a row, or `Enter` on it, plays the listed tracks from that row. The section loads on its own after
+the header, with the rows skeleton, and a failure shows in it through `SpotifyLoadFailure` while
+the rest of the page stays. When nothing is found, the section is left out rather than shown as a
+heading over nothing.
+
+Spotify removed artist top tracks and track popularity for development-mode apps in February
+2026, and never gave apps play counts. So Popular searches for tracks with
+`artist:"<name>"` (two pages of ten), keeps those whose artists include this artist (the filter
+also matches other artists with similar names), and drops repeats of a song by name, such as the
+album version and the single. Spotify ranks search results by relevance and popularity, so their
+order stands in for the popularity order. The rows show no play counts. Spotify refuses an
+offset into an artist context, so a row cannot start the artist's own context at that track; it
+plays the Popular list instead, as search results and Home's tracks play theirs.
 
 Each section is a card grid under its heading. A card shows the cover, the name in `text-sm` at
 600, and the release year in `text-xs` `muted`, and links to the album page. A section shows one
@@ -1027,8 +1044,8 @@ the right end of the heading reveals the rest and becomes "Show fewer"; it sets
 `aria-expanded`. The revealed grid loads its next page when its end scrolls into view, like any
 long list. Each grid is one tab stop with roving focus.
 
-Spotify no longer gives development-mode apps an artist's top tracks, followers, or popularity,
-so the page does not show them. Its banner images, "Don't play this artist", artist radio, and
+Spotify no longer gives development-mode apps an artist's followers or popularity, so the page
+does not show them. Its banner images, "Don't play this artist", artist radio, and
 Report have no Web API either, so they are left out.
 
 ### Folder page

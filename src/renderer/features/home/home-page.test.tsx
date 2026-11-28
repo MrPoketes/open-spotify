@@ -11,6 +11,7 @@ import { fakeTrack } from "../spotify/spotify-fixtures"
 import type { TimeRange } from "../spotify/spotify-listening-history"
 import { fakeTopArtists, fakeTopTracks } from "../spotify/spotify-listening-history-fixtures"
 import { FakeMainView } from "../track-list/fake-main-view"
+import { trackRows } from "../track-list/track-rows"
 import { HomePage } from "./home-page"
 
 const renderHomePage = (spotifyApi?: Layer.Layer<SpotifyApi>) =>
@@ -27,12 +28,8 @@ const cardLinks = (gridName: string) =>
     .getAllByRole("link")
     .map((card) => card.getAttribute("href"))
 
-// The column header is the first row.
 const trackRowNames = (tableName: string) =>
-  within(screen.getByRole("table", { name: tableName }))
-    .getAllByRole("row")
-    .slice(1)
-    .map((row) => row.getAttribute("aria-label"))
+  trackRows(tableName).map((row) => row.getAttribute("aria-label"))
 
 const trackRowName = ({ name, artists }: ReturnType<typeof fakeTrack>) =>
   `${name} by ${artists.map((artist) => artist.name).join(", ")}`
