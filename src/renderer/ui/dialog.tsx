@@ -41,6 +41,16 @@ export function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props
   )
 }
 
+export function DialogDescription({ className, ...props }: DialogPrimitive.Description.Props) {
+  return (
+    <DialogPrimitive.Description
+      data-slot="dialog-description"
+      className={cn("text-sm", className)}
+      {...props}
+    />
+  )
+}
+
 interface OpenOnMountDialogProps {
   readonly title: string
   // Its buttons close it through these.

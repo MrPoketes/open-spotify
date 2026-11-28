@@ -2,7 +2,7 @@ import type { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 import { useRef } from "react"
 import type { Folder } from "../../../shared/folders"
 import { Button } from "../../ui/button"
-import { OpenOnMountDialog } from "../../ui/dialog"
+import { DialogDescription, OpenOnMountDialog } from "../../ui/dialog"
 import { formatCount } from "../../ui/format-count"
 
 // Everything a delete takes with it: the folders inside, and everything in
@@ -42,7 +42,7 @@ export function DeleteFolderDialog({ folder, onDelete, onClose }: DeleteFolderDi
       actionsRef={dialogActions}
       onClosed={closeAndDeleteIfChosen}
     >
-      <p className="text-sm">{describeDeletion(folder)}</p>
+      <DialogDescription>{describeDeletion(folder)}</DialogDescription>
       <div className="flex justify-end gap-2">
         <Button variant="secondary" onClick={() => dialogActions.current?.close()}>
           Cancel

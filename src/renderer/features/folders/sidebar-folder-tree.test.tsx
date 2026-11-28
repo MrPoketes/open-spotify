@@ -243,7 +243,9 @@ describe("SidebarFolderTree", () => {
     await userEvent.keyboard("{Shift>}{F10}{/Shift}")
     await userEvent.click(await screen.findByRole("menuitem", { name: "Delete…" }))
     const dialog = await screen.findByRole("dialog", { name: "Delete Running?" })
-    expect(dialog).toHaveTextContent("the 3 items in it")
+    expect(dialog).toHaveAccessibleDescription(
+      "This deletes “Running” and the 3 items in it. Nothing is removed from your Spotify library.",
+    )
     await userEvent.click(screen.getByRole("button", { name: "Delete folder" }))
 
     await waitFor(() =>
@@ -276,7 +278,9 @@ describe("SidebarFolderTree", () => {
 
     await userEvent.keyboard("{Shift>}{F10}{/Shift}")
     await userEvent.click(await screen.findByRole("menuitem", { name: "Delete…" }))
-    expect(screen.getByRole("dialog", { name: "Delete Focus?" })).toHaveTextContent("empty")
+    expect(screen.getByRole("dialog", { name: "Delete Focus?" })).toHaveAccessibleDescription(
+      "This deletes “Focus”, which is empty.",
+    )
     await userEvent.click(screen.getByRole("button", { name: "Delete folder" }))
 
     await waitFor(() => expect(screen.getByRole("button", { name: "New folder" })).toHaveFocus())
