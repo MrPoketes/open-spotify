@@ -139,6 +139,30 @@ layer(spotifyApiFake)("spotifyApiFake", (test) => {
   )
 })
 
+// Spotify replaced its follow endpoints with the library ones in February
+// 2026, and the library's Artists section reads the followed artists back.
+describe("following an artist", () => {
+  it.effect("unfollows and follows again through the library endpoints", () =>
+    Effect.gen(function* () {
+      const spotify = yield* SpotifyApi
+      const followedArtistUris = Stream.runCollect(spotify.followedArtists).pipe(
+        Effect.map((artists) => artists.map(({ uri }) => uri)),
+      )
+      const artistUri = "spotify:artist:fake-artist-0"
+
+      yield* spotify.unfollowArtist(artistUri)
+      const isFollowingAfterUnfollow = yield* spotify.isFollowingArtist(artistUri)
+      const followedAfterUnfollow = yield* followedArtistUris
+      yield* spotify.followArtist(artistUri)
+
+      assert.isFalse(isFollowingAfterUnfollow)
+      assert.notInclude(followedAfterUnfollow, artistUri)
+      assert.isTrue(yield* spotify.isFollowingArtist(artistUri))
+      assert.include(yield* followedArtistUris, artistUri)
+    }).pipe(Effect.provide(spotifyApiFake)),
+  )
+})
+
 describe("SpotifyApi responses", () => {
   it.effect("retries a 429 response once the Retry-After delay has passed", () => {
     const spotify = scriptedSpotify([

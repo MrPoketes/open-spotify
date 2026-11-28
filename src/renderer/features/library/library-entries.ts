@@ -9,6 +9,7 @@ import type { Image } from "../spotify/spotify-image"
 import { spotifyItemKinds } from "../spotify/spotify-item-kinds"
 import type { SimplifiedPlaylist } from "../spotify/spotify-playlist"
 import type { SavedShow } from "../spotify/spotify-show"
+import type { FollowedArtistChange } from "./followed-artist-changes"
 import type { LibraryPlaylistsLoad } from "./library-playlists"
 
 export interface LibraryEntry {
@@ -94,3 +95,21 @@ export const loadLibraryEntries = Effect.fn("loadLibraryEntries")(function* (
     ...library.shows.map(showEntry),
   ]
 })
+
+// An artist followed since the library loaded leads the Artists section, as
+// the newest entry, and an unfollowed one leaves it. A library loaded again
+// already holds the change, so the entry is never there twice.
+export const withFollowedArtistChanges = (
+  entries: ReadonlyArray<LibraryEntry>,
+  changes: ReadonlyArray<FollowedArtistChange>,
+) => {
+  // The same entries as loaded, so the rows they render need not render again.
+  if (changes.length === 0) {
+    return entries
+  }
+  const changedUris = new Set(changes.map(({ artist }) => artist.uri))
+  return [
+    ...changes.flatMap(({ artist, isFollowing }) => (isFollowing ? [artistEntry(artist)] : [])),
+    ...entries.filter(({ uri }) => !changedUris.has(uri)),
+  ]
+}

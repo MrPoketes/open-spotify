@@ -4,7 +4,9 @@ import { SpotifyAccessToken } from "./spotify-access-token"
 import type { AlbumGroup } from "./spotify-artist-requests"
 import { fakeDiscography } from "./spotify-discography-fixtures"
 import { spotifyErrorBody } from "./spotify-fake-error-body"
+import { fakeLibrary } from "./spotify-fake-library"
 import { fakePlayer } from "./spotify-fake-player"
+import type { FakeResponse } from "./spotify-fake-response"
 import { fakeTracks } from "./spotify-fake-tracks"
 import {
   fakeAlbums,
@@ -72,30 +74,6 @@ const pageOf = <A>(items: ReadonlyArray<A>, url: URL, defaultLimit: number) => {
   }
 }
 
-const urlWithCursor = (url: URL, cursor: string) => {
-  const nextUrl = new URL(url)
-  nextUrl.searchParams.set("after", cursor)
-  return nextUrl.href
-}
-
-// Followed artists are paged by cursor: `after` is the id of the last artist
-// on the previous page.
-const cursorPageOf = (artists: typeof fakeFollowedArtists, url: URL) => {
-  const limit = Number(url.searchParams.get("limit") ?? defaultPageLimit)
-  const after = url.searchParams.get("after")
-  const start = artists.findIndex(({ id }) => id === after) + 1
-  const items = artists.slice(start, start + limit)
-  const nextCursor = start + limit < artists.length ? (items.at(-1)?.id ?? null) : null
-  return {
-    href: url.href,
-    items,
-    limit,
-    total: artists.length,
-    next: nextCursor === null ? null : urlWithCursor(url, nextCursor),
-    cursors: { after: nextCursor, before: null },
-  }
-}
-
 // Spotify lets a user read the items of, and add items to, only the
 // playlists they own or collaborate on.
 const isOwnedOrCollaborative = (playlist: FakePlaylist) =>
@@ -145,7 +123,7 @@ const fullPlaylist = (playlist: FakePlaylist, url: URL) => {
 
 const notFound = [404, spotifyErrorBody(404, "Resource not found")] as const
 
-const respondToShow = (url: URL): readonly [number, unknown] => {
+const respondToShow = (url: URL): FakeResponse => {
   const [, showId, episodesPath] = /^\/v1\/shows\/([^/]+)(\/episodes)?$/.exec(url.pathname) ?? []
   const show = fakeShows.find(({ id }) => id === showId)
   if (!show) {
@@ -158,7 +136,7 @@ const respondToShow = (url: URL): readonly [number, unknown] => {
   return [200, pageOf(show.episodes, url, defaultPageLimit)]
 }
 
-const respondToAlbum = (url: URL): readonly [number, unknown] => {
+const respondToAlbum = (url: URL): FakeResponse => {
   const [, albumId, tracksPath] = /^\/v1\/albums\/([^/]+)(\/tracks)?$/.exec(url.pathname) ?? []
   const album = fakeAlbums.find(({ id }) => id === albumId)
   if (!album) {
@@ -171,7 +149,7 @@ const respondToAlbum = (url: URL): readonly [number, unknown] => {
   return [200, { ...album, tracks: pageOf(album.tracks, tracksUrl, embeddedAlbumTrackLimit) }]
 }
 
-const respondToTrack = (url: URL): readonly [number, unknown] => {
+const respondToTrack = (url: URL): FakeResponse => {
   const trackId = url.pathname.slice("/v1/tracks/".length)
   const track = fakeTracks.find(({ id }) => id === trackId)
   return track ? [200, track] : notFound
@@ -180,7 +158,7 @@ const respondToTrack = (url: URL): readonly [number, unknown] => {
 const albumGroups: ReadonlyArray<AlbumGroup> = ["album", "single", "appears_on"]
 
 // An artist's albums are filtered by the comma-separated include_groups.
-const respondToArtist = (url: URL): readonly [number, unknown] => {
+const respondToArtist = (url: URL): FakeResponse => {
   const [, artistId, albumsPath] = /^\/v1\/artists\/([^/]+)(\/albums)?$/.exec(url.pathname) ?? []
   const artist = fakeFollowedArtists.find(({ id }) => id === artistId)
   if (!artist) {
@@ -218,7 +196,7 @@ const searchableResults = (
   ],
 })
 
-const respondToSearch = (url: URL): readonly [number, unknown] => {
+const respondToSearch = (url: URL): FakeResponse => {
   if (Number(url.searchParams.get("limit") ?? defaultSearchLimit) > searchPageSize) {
     return [400, spotifyErrorBody(400, "Invalid limit")]
   }
@@ -259,7 +237,7 @@ const resourcesByPathPrefix = [
   ["/v1/search", respondToSearch],
 ] as const
 
-const respondTo = (url: URL): readonly [number, unknown] => {
+const respondTo = (url: URL): FakeResponse => {
   const resource = resourcesByPathPrefix.find(([prefix]) => url.pathname.startsWith(prefix))
   if (resource) {
     const [, respond] = resource
@@ -268,9 +246,6 @@ const respondTo = (url: URL): readonly [number, unknown] => {
   const currentUserResource = currentUserResources[url.pathname]
   if (currentUserResource) {
     return [200, currentUserResource(url)]
-  }
-  if (url.pathname === "/v1/me/following") {
-    return [200, { artists: cursorPageOf(fakeFollowedArtists, url) }]
   }
   const [, playlistId, itemsPath] = /^\/v1\/playlists\/([^/]+)(\/items)?$/.exec(url.pathname) ?? []
   const playlist = fakePlaylists.find(({ id }) => id === playlistId)
@@ -304,7 +279,7 @@ const isPlaylistAdditionBody = (request: HttpClientRequest.HttpClientRequest) =>
 const respondToPlaylistAddition = (
   request: HttpClientRequest.HttpClientRequest,
   url: URL,
-): readonly [number, unknown] | undefined => {
+): FakeResponse | undefined => {
   const [, playlistId] = /^\/v1\/playlists\/([^/]+)\/items$/.exec(url.pathname) ?? []
   if (request.method !== "POST" || playlistId === undefined) {
     return undefined
@@ -326,12 +301,16 @@ const respondToPlaylistAddition = (
 // built and tested without logging in.
 export const spotifyFakeServer = Layer.sync(HttpClient.HttpClient, () => {
   const respondToPlayer = fakePlayer()
+  const respondToLibrary = fakeLibrary()
   return HttpClient.make((request, url) => {
     if (request.headers["authorization"] !== `Bearer ${fakeAccessToken}`) {
       return Effect.succeed(jsonResponse(request, 401, spotifyErrorBody(401, "No token provided")))
     }
     const [status, body] =
-      respondToPlayer(request, url) ?? respondToPlaylistAddition(request, url) ?? respondTo(url)
+      respondToPlayer(request, url) ??
+      respondToLibrary(request, url) ??
+      respondToPlaylistAddition(request, url) ??
+      respondTo(url)
     return Effect.succeed(jsonResponse(request, status, body))
   })
 })

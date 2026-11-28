@@ -191,6 +191,7 @@ these sizes:
 | `text-xl`   | 20 px | Section headings; the full-screen view's artists                           |
 | `text-3xl`  | 30 px | Titles of login, onboarding, and not-found pages                           |
 | `text-5xl`  | 48 px | Home's greeting; titles of search, Settings, page headers, full screen     |
+| `text-7xl`  | 72 px | An artist's name over their picture, on a page 768 px wide or more         |
 
 Weights: 400 for body, 500 for resting toggle options, 600 for emphasis, buttons, and active
 items, 700 for headings. Headings from `text-xl` up use `font-display` (lint enforces it) and
@@ -239,18 +240,19 @@ text and the icon's coral as the accent; the light theme is the same sleeve prin
 
 ### Artwork wash
 
-The page's artwork, blurred far past recognition (`blur-3xl`, `saturate-150`), fills the top
-384 px of the page and fades out into `surface` (`src/renderer/ui/artwork-wash.tsx`). It bleeds
-through the main view's padding to the sheet's edges and up behind the floating top bar, and
-scrolls away with the page, while the top bar takes on its background. Its
-opacity is the `artwork-wash` token (0.45 in the dark theme, 0.3 in the light one), and a theme
-that sets it to 0 turns the wash off. It is decorative and hidden from screen readers. The
-smallest image Spotify lists is enough, since it is blurred. Home takes it from the cover of the
-track played last, search from the cover of its top track (see Search), and every page with a page
-header from its cover (see Page header); a page without artwork, such as Liked Songs or a folder, shows none. The now-playing bar has a smaller one:
-the playing cover's wash fills the left third of the bar inside its rounded end, behind what plays,
-and fades out into the bar's `surface` to the right and above, so the bar takes on the music's
-color.
+The page's artwork, blurred far past recognition (`blur-3xl`, `saturate-150`), fills the top 384 px
+of the page and fades out into `surface` (`src/renderer/ui/artwork-wash.tsx`). It bleeds through
+the main view's padding to the sheet's edges and up behind the floating top bar, and scrolls away
+with the page, while the top bar takes on its background. Its opacity is the `artwork-wash` token
+(0.45 in the dark theme, 0.3 in the light one), and a theme that sets it to 0 turns the wash off.
+It is decorative and hidden from screen readers. The smallest image Spotify lists is enough, since
+it is blurred. Home takes it from the cover of the track played last, search from the cover of its
+top track (see Search), and every page with a page header from its cover (see Page header); a page
+without artwork, such as Liked Songs or a folder, shows none. The artist page has no wash: the
+artist's picture itself fills the top of the page (see Artist page). The now-playing bar has a
+smaller one: the playing cover's wash fills the left third of the bar inside its rounded end,
+behind what plays, and fades out into the bar's `surface` to the right and above, so the bar takes
+on the music's color.
 
 ### Icons
 
@@ -743,12 +745,13 @@ inside it.
 
 ### Page header
 
-Album, artist, playlist, show, Liked Songs, and folder pages open with the same header
+Album, playlist, show, Liked Songs, and folder pages open with the same header
 (`src/renderer/ui/page-header.tsx`), set like the front of a sleeve: the cover leads and the type
-beside it is aligned to its bottom edge.
+beside it is aligned to its bottom edge. The artist page puts the same parts (the header group,
+the details line, and the row of controls) over the artist's picture instead (see Artist page).
 
 - The page's artwork wash (see Artwork wash) from the cover sits behind it.
-- The cover is 224 px, square with `rounded-medium` corners (round for an artist), lifted with
+- The cover is 224 px, square with `rounded-medium` corners, lifted with
   `shadow-raised`. Missing artwork shows the kind's placeholder tile.
 - The title is `text-5xl`, 700, `tracking-tight`, balanced over its lines, and breaks long words
   rather than overflow.
@@ -765,8 +768,8 @@ beside it is aligned to its bottom edge.
   such as Liked Songs, has neither.
 
 The header is a focusable group named after the title when it has a menu, so `Shift+F10` and the
-context-menu key open it. While the page loads, a skeleton in the header's shape (cover, round for
-an artist, title, details line) holds its place.
+context-menu key open it. While the page loads, a skeleton in the header's shape (cover, title,
+details line) holds its place.
 
 ### Page sections
 
@@ -958,10 +961,62 @@ Log out and the app version live in Settings, under Account.
 
 ### Artist page
 
-The header is the page header every page shares (see Page header), with the artist's image as a
-round cover and the genres after "Artist" in the details line when Spotify lists any. Below it the
-discography comes in up to three page sections, in this order: Albums, Singles and EPs, Appears
-On. They sit 48 px apart and 48 px under the header, as on Home. A section with no releases is
+The page opens with the artist's picture filling the top of the sheet, like a sleeve photograph
+running off the edges, with the name set over it
+(`src/renderer/features/artist/artist-header.tsx`).
+
+```
+┌──────────────────────────────── sheet edge to sheet edge ┐
+│ ⌂ ‹ ›  [ Search            ]                         ⚙   │  top bar, over a short fade
+│                                                          │
+│                  artist's picture, cropped               │
+│                  to cover, face kept high                │
+│ Northbound Static, text-5xl or text-7xl                  │  fades into surface below
+│ Artist · dream pop, shoegaze                             │
+│ (▶)  ⤨  [Following]  ⋯                                   │
+└──────────────────────────────────────────────────────────┘
+```
+
+- **The picture.** Spotify gives apps only square artist pictures, not the wide banners its own
+  app shows, so the largest one is cropped to cover the header, positioned 30% from its top to
+  keep a face in frame. It bleeds through the main view's padding to the sheet's edges and up
+  behind the floating top bar, and the header is at least 352 px tall (`min-h-88`) under the top
+  bar. It is decorative and hidden from screen readers. An artist without a picture gets the
+  page's usual space above the name and no backdrop.
+- **The fade.** A gradient of `surface` (`artist-name-scrim` in `app.css`) lies behind the name
+  and details and grows with them: solid at the bottom, 75% at the top of the name, and clear 160
+  px (40 spacing steps) above it. Its stops are measured from the text, not the picture, so a
+  name that wraps to three lines sits on the same shading as a short one. The picture fades into
+  the sheet with no hard edge, and the name and details keep WCAG AA contrast on any picture in
+  every theme: the name needs 3:1 and sits where the gradient is at least 75%, and the details
+  line sits where it is nearly solid. A short `surface` fade (85% to clear over the top bar's
+  height) keeps the top bar's icons legible before the page scrolls and the top bar takes its own
+  background. Every color is a theme token; the picture is the only thing outside the theme.
+- **The name.** Bottom-left over the picture, in the page title's style at `text-5xl`, and
+  `text-7xl` once the page's content is 768 px wide or more. The details line under it is the shared
+  one: "Artist", then the genres when Spotify lists any. Spotify no longer gives
+  development-mode apps an artist's followers, so there is no follower count.
+- **Parallax.** As the main view scrolls its first 440 px, the picture moves down by 176 px, so
+  it scrolls away at 60% of the page's speed and the page seems to slide up off it. The scroll
+  position drives it with no script (`parallax-on-scroll` in `app.css`). With reduced motion on,
+  the picture scrolls with the page.
+- **Actions.** 24 px under the header, in this order: the play button (see Playing from a page);
+  a 32 px ghost Shuffle play button (`Shuffle`, "Shuffle play Northbound Static"), which turns
+  shuffle on and then plays the artist, so the first track is already a shuffled pick; an outline
+  Follow button; and the More options menu (see Menus).
+- **Follow.** The button reads "Follow" or "Following", so the state never relies on color.
+  Pressing it changes at once, on the page and in the library's Artists section, where a newly
+  followed artist leads the section. If Spotify rejects the change, both go back and the status
+  message says "Couldn't follow Northbound Static." (or unfollow); a lost session goes to login
+  instead. Spotify removed its follow endpoints in February 2026, so following saves the artist's
+  URI to the user's library (`PUT /me/library`), unfollowing removes it, and the page asks
+  `/me/library/contains` whether the user follows them. Until that answer comes, a skeleton holds
+  the button's place; if Spotify cannot answer, the page offers neither Follow nor Unfollow.
+
+While the page loads, a skeleton in the header's shape (a title bar and a details bar at the
+bottom of a 352 px block) holds its place. Below the header the discography comes in up to three
+page sections, in this order: Albums, Singles and EPs, Appears On. They sit 48 px apart and 48 px
+under the header's controls, as on Home. A section with no releases is
 left out; an artist with none at all says so.
 
 Each section is a card grid under its heading. A card shows the cover, the name in `text-sm` at
@@ -972,7 +1027,8 @@ the right end of the heading reveals the rest and becomes "Show fewer"; it sets
 long list. Each grid is one tab stop with roving focus.
 
 Spotify no longer gives development-mode apps an artist's top tracks, followers, or popularity,
-so the page does not show them.
+so the page does not show them. Its banner images, "Don't play this artist", artist radio, and
+Report have no Web API either, so they are left out.
 
 ### Folder page
 
@@ -1128,8 +1184,11 @@ entry has no menu.
 
 The header of an album, playlist, artist, or show page has a context menu with Add to folder, and
 the same menu opens from a 32 px `Ellipsis` "More options" button right of the page's play button
-(alone, for an empty playlist). The header is a tab stop, so `Shift+F10` and the context-menu key
-can reach it.
+(alone, for an empty playlist; after Shuffle play and Follow on an artist page). An artist's menu
+starts with Follow or Unfollow (left out while Spotify has not said which applies), then Add to
+folder, Copy link to artist, which copies `https://open.spotify.com/artist/<id>`, and Open in
+Spotify, which opens that page in the system browser. The header is a tab stop, so `Shift+F10`
+and the context-menu key can reach it.
 
 ### Add to folder
 
@@ -1226,8 +1285,9 @@ announce every message (`useShowStatusMessage` in `src/renderer/ui`).
 - While a list or page loads, it says so inside an `output` element, so screen readers announce
   it. Home and search show skeletons in the shape of their sections (tiles, rows, or round or
   square cards, from `src/renderer/ui/loading-skeleton.tsx`) and keep the message for screen
-  readers, and so do the sidebar library and the pages with a page header (a skeleton cover, round
-  for an artist, beside a title and a details line). Other screens show the message in `muted`
+  readers, and so do the sidebar library and the pages with a page header (a skeleton cover beside
+  a title and a details line, or for an artist the title and details at the bottom of the
+  header's height). Other screens show the message in `muted`
   text until their redesign. No spinner.
 - An empty list says what will appear there. It never leaves a blank pane.
 - A failed load says so in plain text inside an `alert`, after a 16 px `muted` `CircleAlert` icon,
@@ -1268,6 +1328,8 @@ Motion confirms an action; it never decorates.
 - Nothing animates on page load, and nothing loops except loading skeletons, which pulse.
 - The full-screen view's background fades to the next track's color over 1 s, slow enough to
   follow the music rather than flash with it.
+- An artist's picture scrolls away at 60% of the page's speed (see Artist page), driven by the
+  scroll position and turned off with reduced motion.
 - The top bar gains its background as the main view scrolls its first 48 px, driven by the
   scroll position rather than by time.
 - With the operating system's reduce-motion setting on, all transitions and animations are cut

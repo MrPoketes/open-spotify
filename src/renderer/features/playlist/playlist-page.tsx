@@ -4,6 +4,7 @@ import { PageHeaderLoading } from "../../ui/page-header"
 import { SpotifyApi } from "../spotify/spotify-api"
 import { SpotifyLoadFailure } from "../spotify/spotify-load-failure"
 import type { Playlist } from "../spotify/spotify-playlist"
+import { spotifyWebLink } from "../spotify/spotify-web-link"
 import { PlaylistHeader } from "./playlist-header"
 import { PlaylistTracks } from "./playlist-tracks"
 
@@ -19,7 +20,7 @@ function ItemsWithheld({ playlistId }: { readonly playlistId: string }) {
     <section className="flex flex-col items-start gap-2">
       <p>Spotify only shares the tracks of playlists you own or collaborate on.</p>
       <a
-        href={`https://open.spotify.com/playlist/${encodeURIComponent(playlistId)}`}
+        href={spotifyWebLink("playlist", playlistId)}
         target="_blank"
         rel="noreferrer"
         className="text-sm font-semibold text-accent underline"
