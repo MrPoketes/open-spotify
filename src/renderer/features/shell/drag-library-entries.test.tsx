@@ -16,7 +16,7 @@ import {
   folderTree,
   treeItem,
 } from "../folders/sidebar-folder-tree-screen"
-import { spotifyApiFakeWith } from "../spotify/spotify-api-fake"
+import { spotifyApiFakeWithEmptyLibrary } from "../spotify/spotify-api-fake"
 import { Sidebar } from "./sidebar"
 
 const renderSidebar = (tree: FolderTree = folderTree) =>
@@ -27,7 +27,7 @@ const renderSidebar = (tree: FolderTree = folderTree) =>
       </FoldersProvider>
     </StatusMessageProvider>,
     fakeMainProcess({ folderTree: tree }),
-    spotifyApiFakeWith(() => ({ savedAlbums: Stream.make(lowOrbit) })),
+    spotifyApiFakeWithEmptyLibrary(() => ({ savedAlbums: Stream.make(lowOrbit) })),
   )
 
 // Folder tree rows are tree items, so the only links named this way are the
