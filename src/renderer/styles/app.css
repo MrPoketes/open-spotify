@@ -32,6 +32,12 @@
   --color-on-accent: var(--theme-color-on-accent);
   --color-focus: var(--theme-color-focus);
   --color-danger: var(--theme-color-danger);
+  --color-tile-1: var(--theme-color-tile-1);
+  --color-tile-2: var(--theme-color-tile-2);
+  --color-tile-3: var(--theme-color-tile-3);
+  --color-tile-4: var(--theme-color-tile-4);
+  --color-tile-5: var(--theme-color-tile-5);
+  --color-tile-6: var(--theme-color-tile-6);
 
   --font-body: var(--theme-font-body);
   --font-display: var(--theme-font-display);

@@ -29,15 +29,17 @@ const playlistCard = (playlist: SimplifiedPlaylist): GridCard => ({
 
 interface SearchResultSectionsProps {
   readonly query: string
+  readonly genre: string | undefined
   readonly firstPages: SearchResults
 }
 
-export function SearchResultSections({ query, firstPages }: SearchResultSectionsProps) {
+export function SearchResultSections({ query, genre, firstPages }: SearchResultSectionsProps) {
   const withFolderMenu = useWithFolderMenu()
   return (
     <>
       <ResultSection
         query={query}
+        genre={genre}
         title="Tracks"
         type="track"
         firstPage={firstPages.tracks}
@@ -49,6 +51,7 @@ export function SearchResultSections({ query, firstPages }: SearchResultSections
       </ResultSection>
       <ResultSection
         query={query}
+        genre={genre}
         title="Artists"
         type="artist"
         firstPage={firstPages.artists}
@@ -64,6 +67,7 @@ export function SearchResultSections({ query, firstPages }: SearchResultSections
       </ResultSection>
       <ResultSection
         query={query}
+        genre={genre}
         title="Albums"
         type="album"
         firstPage={firstPages.albums}
@@ -79,6 +83,7 @@ export function SearchResultSections({ query, firstPages }: SearchResultSections
       </ResultSection>
       <ResultSection
         query={query}
+        genre={genre}
         title="Playlists"
         type="playlist"
         firstPage={firstPages.playlists}

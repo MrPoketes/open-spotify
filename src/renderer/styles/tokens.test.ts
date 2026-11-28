@@ -3,7 +3,7 @@ import { defaultThemeTokens } from "../../shared/theme"
 import appCss from "./app.css?raw"
 
 const themeTokens = new Set(Object.keys(defaultThemeTokens).map((token) => `--theme-${token}`))
-const tokensUsedByStyles = new Set(appCss.match(/(?<=var\()--theme-[a-z-]+(?=\))/g))
+const tokensUsedByStyles = new Set(appCss.match(/(?<=var\()--theme-[a-z0-9-]+(?=\))/g))
 
 // An unused token would let a theme author set a value that changes nothing on
 // screen; a used but undeclared token would render as an empty value.

@@ -9,6 +9,6 @@ export const Route = createFileRoute("/_app/search")({
 })
 
 function SearchRoute() {
-  const { q } = Route.useSearch()
-  return <SearchPage query={q ?? ""} />
+  const { q, genre } = Route.useSearch()
+  return <SearchPage query={q ?? ""} genre={genre} />
 }

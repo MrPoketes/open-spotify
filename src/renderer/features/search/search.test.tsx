@@ -69,8 +69,8 @@ const spotifyExpiringOnLaterSearchPages = () => ({
 })
 
 const SearchRoute = () => {
-  const { q } = useSearch({ strict: false })
-  return <SearchPage query={q ?? ""} />
+  const { q, genre } = useSearch({ strict: false })
+  return <SearchPage query={q ?? ""} genre={genre} />
 }
 
 const rootRoute = createRootRoute({

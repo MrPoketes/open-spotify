@@ -11,13 +11,27 @@ import { ShortcutKeyCaps } from "../shortcuts/shortcut-key-caps"
 import { SpotifyApi } from "../spotify/spotify-api"
 import { SpotifyLoadFailure } from "../spotify/spotify-load-failure"
 import type { SearchResults, SearchType } from "../spotify/spotify-search"
+import { genreFilteredTypes, genreQuery, queryNamedTypes } from "./search-query"
 import { SearchResultSections } from "./search-result-sections"
 
 const everySearchType: ReadonlyArray<SearchType> = ["track", "artist", "album", "playlist"]
 
-const loadFirstPages = Effect.fn("loadFirstPages")(function* (query: string) {
+const loadFirstPages = Effect.fn("loadFirstPages")(function* (
+  query: string,
+  genre: string | undefined,
+) {
   const spotify = yield* SpotifyApi
-  return yield* spotify.search(query, everySearchType, 0)
+  if (genre === undefined) {
+    return yield* spotify.search(query, everySearchType, 0)
+  }
+  const [inGenre, named] = yield* Effect.all(
+    [
+      spotify.search(genreQuery(genre), genreFilteredTypes, 0),
+      spotify.search(query, queryNamedTypes, 0),
+    ],
+    { concurrency: "unbounded" },
+  )
+  return { ...named, tracks: inGenre.tracks, artists: inGenre.artists }
 })
 
 const hasNoResults = ({ tracks, artists, albums, playlists }: SearchResults) =>
@@ -55,8 +69,13 @@ function NoResults({ query }: { readonly query: string }) {
   )
 }
 
-function QueryResults({ query }: { readonly query: string }) {
-  const { state, retry } = useLoad(loadFirstPages(query), "Search failed")
+interface SearchPageProps {
+  readonly query: string
+  readonly genre: string | undefined
+}
+
+function QueryResults({ query, genre }: SearchPageProps) {
+  const { state, retry } = useLoad(loadFirstPages(query, genre), "Search failed")
 
   if (state.status === "loading") {
     return <SearchLoading />
@@ -70,7 +89,7 @@ function QueryResults({ query }: { readonly query: string }) {
   return (
     <>
       <ArtworkWash placement="page" sources={topResultArtwork(state.value)} />
-      <SearchResultSections query={query} firstPages={state.value} />
+      <SearchResultSections query={query} genre={genre} firstPages={state.value} />
     </>
   )
 }
@@ -89,18 +108,26 @@ function SearchPrompt() {
   )
 }
 
-export function SearchPage({ query }: { readonly query: string }) {
+export function SearchPage({ query, genre }: SearchPageProps) {
   if (query === "") {
     return <SearchPrompt />
   }
   return (
     <div className="relative flex flex-col gap-12">
-      <h1 className={`${pageTitleClassName} pt-6`}>
-        <span className="text-muted">Results for</span> “{query}”
-      </h1>
-      {/* Keyed so that a new query starts from a fresh search, and an earlier
-          query's search, which may answer later, can never show its results. */}
-      <QueryResults key={query} query={query} />
+      <div className="flex flex-col gap-3 pt-6">
+        <h1 className={pageTitleClassName}>
+          <span className="text-muted">Results for</span> “{query}”
+        </h1>
+        {/* The sections answer different queries, so the page says which. */}
+        {genre === undefined ? null : (
+          <p className="text-muted">
+            Artists and tracks in the {genre} genre, and albums and playlists that mention it.
+          </p>
+        )}
+      </div>
+      {/* Keyed so that a new search starts fresh, and an earlier search, which
+          may answer later, can never show its results. */}
+      <QueryResults key={`${query}\n${genre}`} query={query} genre={genre} />
     </div>
   )
 }

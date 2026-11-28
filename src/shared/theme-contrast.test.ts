@@ -30,4 +30,13 @@ describe("findContrastShortfalls", () => {
     })
     expect(shortfall?.ratio).toBeCloseTo(4.48, 2)
   })
+
+  // Browse tiles set their names in the foreground color on a tile color.
+  it("reports a tile color the foreground text cannot be read on", () => {
+    const shortfalls = findContrastShortfalls({ ...defaultThemeTokens, "color-tile-3": "#d9d2c9" })
+
+    expect(shortfalls).toEqual([
+      expect.objectContaining({ foreground: "color-foreground", background: "color-tile-3" }),
+    ])
+  })
 })

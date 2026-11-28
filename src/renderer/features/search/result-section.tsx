@@ -11,9 +11,11 @@ import type { Page } from "../spotify/spotify-paging"
 import type { SearchResults, SearchType } from "../spotify/spotify-search"
 import { useLoadControlFocus, type LoadControl } from "../spotify/use-load-control-focus"
 import { useNextPages, type NextPageState } from "../spotify/use-next-pages"
+import { searchQueryFor } from "./search-query"
 
 interface ResultSectionProps<A> {
   readonly query: string
+  readonly genre: string | undefined
   readonly type: SearchType
   // Plural and capitalised, such as "Tracks".
   readonly title: string
@@ -32,10 +34,10 @@ const loadControlFor = (nextPage: NextPageState, hasMore: boolean): LoadControl 
 // A kind of result with nothing on its first page is left out. Load more asks
 // Spotify for the next page of this kind alone.
 export function ResultSection<A>(props: ResultSectionProps<A>) {
-  const { query, type, title, firstPage, pageOf, children } = props
+  const { query, genre, type, title, firstPage, pageOf, children } = props
   const loadPage = Effect.fn("ResultSection.loadPage")(function* (offset: number) {
     const spotify = yield* SpotifyApi
-    return pageOf(yield* spotify.search(query, [type], offset))
+    return pageOf(yield* spotify.search(searchQueryFor(query, genre, type), [type], offset))
   })
   const { items, nextOffset, nextPage, loadNextPage } = useNextPages({ firstPage, loadPage })
   const results = items.filter((item) => item !== null)
