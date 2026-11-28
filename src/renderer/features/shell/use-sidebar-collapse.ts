@@ -12,8 +12,8 @@ import { RendererRuntimeContext } from "../../lib/renderer-runtime"
 import { saveSetting } from "../../lib/saved-setting"
 import { useKeyboardShortcut } from "../shortcuts/use-keyboard-shortcut"
 
-// The toggle and its shortcut animate the change. The divider follows the
-// pointer, so the changes it makes are instant.
+// The toggle, its shortcut, and the rail's expand buttons animate the change.
+// The divider follows the pointer, so the changes it makes are instant.
 type CollapseMotion = "animated" | "instant"
 
 export interface SidebarCollapse {
@@ -74,11 +74,14 @@ export function useSidebarCollapse(
     (shouldCollapse: boolean, motion: CollapseMotion) => {
       noteFocus()
       const isAnimating = motion === "animated"
-      setCollapse({
+      setCollapse((current) => ({
         isCollapsed: shouldCollapse,
         isRailShown: shouldCollapse && !isAnimating,
-        isAnimating,
-      })
+        // A collapse undone before the rail showed never narrowed the
+        // sidebar, so its labels come straight back instead of waiting for
+        // a widening that does not happen.
+        isAnimating: isAnimating && (shouldCollapse || current.isRailShown),
+      }))
       runtime.runFork(saveSetting("sidebarCollapsed", shouldCollapse))
     },
     [runtime, noteFocus],
