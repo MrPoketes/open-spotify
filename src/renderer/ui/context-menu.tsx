@@ -13,7 +13,7 @@ import { DropdownMenuContent } from "./dropdown-menu"
 import { MenuItems } from "./menu-items"
 import { useActionAfterMenuCloses } from "./use-action-after-menu-closes"
 
-export interface ContextMenuTriggerProps {
+interface ContextMenuTriggerProps {
   readonly onContextMenu?: (event: MouseEvent<HTMLElement>) => void
   readonly onKeyDown?: (event: KeyboardEvent<HTMLElement>) => void
 }

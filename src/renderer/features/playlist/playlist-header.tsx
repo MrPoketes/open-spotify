@@ -1,6 +1,6 @@
 import { formatCount } from "../../ui/format-count"
 import { PageHeader } from "../../ui/page-header"
-import { useAddToFolder } from "../folders/use-add-to-folder"
+import { addToFolderMenuItem } from "../folders/add-to-folder-menu"
 import { ContextPlayButton } from "../playback/context-play-button"
 import { spotifyItemKinds } from "../spotify/spotify-item-kinds"
 import type { Playlist } from "../spotify/spotify-playlist"
@@ -17,7 +17,6 @@ interface PlaylistHeaderProps {
 }
 
 export function PlaylistHeader({ playlist, totalDuration }: PlaylistHeaderProps) {
-  const addToFolder = useAddToFolder()
   const description = plainText(playlist.description ?? "")
   const details = [
     playlist.owner.displayName ?? playlist.owner.id,
@@ -38,7 +37,7 @@ export function PlaylistHeader({ playlist, totalDuration }: PlaylistHeaderProps)
       cover={{ sources: images, placeholderIcon: spotifyItemKinds.playlist.icon }}
       details={details}
       description={description}
-      menuItems={[addToFolder({ uri: playlist.uri, name: playlist.name, images })]}
+      menuItems={[addToFolderMenuItem({ uri: playlist.uri, name: playlist.name, images })]}
       playButton={
         isEmpty ? undefined : (
           <ContextPlayButton contextUri={playlist.uri} contextName={playlist.name} />

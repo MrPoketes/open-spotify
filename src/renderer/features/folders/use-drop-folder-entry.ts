@@ -5,7 +5,7 @@ import type { TreeDropRules } from "../../ui/use-tree-drag-and-drop"
 import { holdsItem } from "./add-to-folder-item"
 import { dropMove, type FolderMove } from "./folder-moves"
 import type { PlacedEntry } from "./folder-tree-nodes"
-import { useAddFolderItem } from "./use-add-to-folder"
+import { useAddFolderItem } from "./use-add-folder-item"
 import { useRunFolderMove } from "./use-run-folder-move"
 
 const destinationFolderId = (move: FolderMove) =>

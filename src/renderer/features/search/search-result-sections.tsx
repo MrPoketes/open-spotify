@@ -1,6 +1,6 @@
 import { CardGrid, type GridCard } from "../../ui/card-grid"
 import { artistCard } from "../artist/artist-card"
-import { useWithFolderMenu } from "../folders/use-with-folder-menu"
+import { withFolderMenu } from "../folders/add-to-folder-menu"
 import { formatArtistNames } from "../spotify/format-artist-names"
 import type { SearchAlbum } from "../spotify/spotify-album"
 import { spotifyItemKinds } from "../spotify/spotify-item-kinds"
@@ -34,7 +34,6 @@ interface SearchResultSectionsProps {
 }
 
 export function SearchResultSections({ query, genre, firstPages }: SearchResultSectionsProps) {
-  const withFolderMenu = useWithFolderMenu()
   return (
     <>
       <ResultSection

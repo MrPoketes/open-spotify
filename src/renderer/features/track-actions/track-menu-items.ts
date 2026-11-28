@@ -1,5 +1,5 @@
 import type { MenuItem } from "../../ui/menu-items"
-import type { FolderItemSource } from "../folders/use-add-to-folder"
+import { addToFolderMenuItem } from "../folders/add-to-folder-menu"
 import type { SimplifiedArtist } from "../spotify/spotify-artist"
 import type { SimplifiedPlaylist } from "../spotify/spotify-playlist"
 import type { TrackListEntry } from "../track-list/track-row"
@@ -12,13 +12,6 @@ export interface TrackActions {
   readonly goToArtist: (artistId: string) => void
   readonly goToAlbum: (albumId: string) => void
   readonly copyLink: (trackId: string) => void
-}
-
-// What the menu needs from outside the track: the playlists it can go into,
-// and the Add to folder item, which the folders feature builds.
-interface TrackMenuSources {
-  readonly editablePlaylists: EditablePlaylists["state"]
-  readonly addToFolder: (source: FolderItemSource) => MenuItem
 }
 
 // Until the playlists load, or when there are none to add to, the item says
@@ -63,15 +56,15 @@ const goToArtistItems = (
 const addTrackItems = (
   { trackId, title, artwork }: TrackListEntry,
   actions: TrackActions,
-  sources: TrackMenuSources,
+  editablePlaylists: EditablePlaylists["state"],
 ): ReadonlyArray<MenuItem> => {
   if (trackId === null) {
     return []
   }
   const trackUri = `spotify:track:${trackId}`
   return [
-    addToPlaylistItem(trackUri, sources.editablePlaylists, actions),
-    sources.addToFolder({ uri: trackUri, name: title, images: artwork }),
+    addToPlaylistItem(trackUri, editablePlaylists, actions),
+    addToFolderMenuItem({ uri: trackUri, name: title, images: artwork }),
     { label: "Add to queue", onSelect: () => actions.addToQueue(trackUri) },
   ]
 }
@@ -88,12 +81,12 @@ export const hasTrackMenuItems = ({ trackId, artists, album }: TrackListEntry) =
 export function trackMenuItems(
   entry: TrackListEntry,
   actions: TrackActions,
-  sources: TrackMenuSources,
+  editablePlaylists: EditablePlaylists["state"],
 ): ReadonlyArray<MenuItem> {
   const { trackId, artists, album } = entry
   const albumId = album?.id ?? null
   return [
-    ...addTrackItems(entry, actions, sources),
+    ...addTrackItems(entry, actions, editablePlaylists),
     ...goToArtistItems(artists, actions.goToArtist),
     ...(albumId === null
       ? []

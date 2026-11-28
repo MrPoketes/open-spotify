@@ -1,4 +1,5 @@
 import { Menu as MenuPrimitive } from "@base-ui/react/menu"
+import type { ReactNode } from "react"
 import {
   DropdownMenuCheckboxItem,
   DropdownMenuItem,
@@ -25,9 +26,16 @@ interface MenuSubmenu {
   readonly items: ReadonlyArray<MenuItem>
 }
 
-export type MenuItem = MenuAction | MenuSubmenu
+// Built only while the menu is open, so closed rows, cards, and headers do
+// not subscribe to contexts an item reads, such as the folder tree.
+interface DeferredMenuItem {
+  readonly id: string
+  readonly render: (onChoose: (action: () => void) => void) => ReactNode
+}
 
-const menuItemKey = (item: MenuItem) => item.id ?? item.label
+export type MenuItem = MenuAction | MenuSubmenu | DeferredMenuItem
+
+const menuItemKey = (item: MenuItem) => ("render" in item ? item.id : (item.id ?? item.label))
 
 interface MenuItemsProps {
   readonly items: ReadonlyArray<MenuItem>
@@ -49,6 +57,9 @@ function MenuEntry({
   readonly item: MenuItem
   readonly onChoose: MenuItemsProps["onChoose"]
 }) {
+  if ("render" in item) {
+    return item.render(onChoose)
+  }
   if ("items" in item) {
     return (
       <MenuPrimitive.SubmenuRoot>
