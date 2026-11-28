@@ -4,12 +4,13 @@ import { afterEach } from "vitest"
 import { installFakeFullscreen, resetFakeFullscreen } from "./lib/fake-fullscreen"
 import { fakeMediaElementMethods } from "./lib/fake-media-elements"
 import { FakeMediaMetadata, fakeMediaSession } from "./lib/fake-media-session"
-import { FakeResizeObserver } from "./lib/fake-resize-observer"
+import { FakeResizeObserver, resetFakeResizeObserver } from "./lib/fake-resize-observer"
 
 // Testing Library only unmounts rendered components by itself when Vitest
 // globals are enabled, and they are not.
 afterEach(cleanup)
 afterEach(resetFakeFullscreen)
+afterEach(resetFakeResizeObserver)
 
 // A hidden element's text is never on screen. It is there only to describe a
 // control to screen readers, such as why a playback control is off, so text
