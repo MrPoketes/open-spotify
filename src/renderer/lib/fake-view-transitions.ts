@@ -2,38 +2,41 @@
 // current task, as Chromium does once it has captured the old state, and
 // finishes at once. A test can hold transitions mid-animation to check what
 // waits for them.
-let heldTransitionEnds: Array<() => void> | null = null
+let isHolding = false
+let runningTransitionEnds: Array<() => void> = []
 
-const animationEnd = () => {
-  const held = heldTransitionEnds
-  if (held === null) {
-    return Promise.resolve()
-  }
-  return new Promise<void>((resolve) => held.push(resolve))
+const endRunningTransitions = () => {
+  const ends = runningTransitionEnds
+  runningTransitionEnds = []
+  ends.forEach((end) => end())
 }
 
 export const installFakeViewTransitions = () => {
   Object.defineProperty(document, "startViewTransition", {
     value: ({ update }: { readonly update: () => void }) => {
+      // Starting a transition skips the one still running, as in Chromium.
+      endRunningTransitions()
       const updateCallbackDone = Promise.resolve().then(update)
-      const end = animationEnd()
+      const end = isHolding
+        ? new Promise<void>((resolve) => runningTransitionEnds.push(resolve))
+        : Promise.resolve()
       return { updateCallbackDone, finished: updateCallbackDone.then(() => end) }
     },
   })
 }
 
 // Every transition started after this call keeps playing until the returned
-// function ends them.
+// function ends it, or the next transition skips it.
 export const holdViewTransitions = () => {
-  const held: Array<() => void> = []
-  heldTransitionEnds = held
+  isHolding = true
   return () => {
-    heldTransitionEnds = null
-    held.forEach((end) => end())
+    isHolding = false
+    endRunningTransitions()
   }
 }
 
 // A test that holds transitions must not leave the next one holding them.
 export const resetFakeViewTransitions = () => {
-  heldTransitionEnds = null
+  isHolding = false
+  runningTransitionEnds = []
 }

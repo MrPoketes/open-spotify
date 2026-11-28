@@ -53,11 +53,15 @@ export function useFullScreen() {
   // it instead of dropping to the start of the page.
   const fullScreenButtonRef = useRef<HTMLButtonElement>(null)
   const shouldRestoreFocus = useRef(false)
+  // Reopening the view while it leaves skips the leaving animation, and the
+  // window must then stay in full screen for the reopened view.
+  const isViewRequested = useRef(false)
 
   // Chromium skips a view transition when the window changes size during it,
   // so the window fills the screen before the view grows, and leaves full
   // screen only once the view has shrunk back into the bar.
   const enter = useCallback(() => {
+    isViewRequested.current = true
     runtime.runFork(
       fillScreen.pipe(Effect.andThen(switchView(() => setFullScreen(true), "enter-full-screen"))),
     )
@@ -65,9 +69,12 @@ export function useFullScreen() {
 
   const leave = useCallback(() => {
     shouldRestoreFocus.current = true
+    isViewRequested.current = false
     runtime.runFork(
       switchView(() => setFullScreen(false), "leave-full-screen").pipe(
-        Effect.andThen(leaveFullScreen),
+        Effect.andThen(
+          Effect.suspend(() => (isViewRequested.current ? Effect.void : leaveFullScreen)),
+        ),
       ),
     )
   }, [runtime])

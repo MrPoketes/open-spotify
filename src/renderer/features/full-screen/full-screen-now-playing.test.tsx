@@ -71,6 +71,24 @@ describe("FullScreenNowPlaying", () => {
     await waitFor(() => expect(document.fullscreenElement).toBeNull())
   })
 
+  // Reopening skips the leaving animation, and the full screen it was about
+  // to leave now belongs to the reopened view.
+  it("stays in full screen when the view is reopened while it is leaving", async () => {
+    await renderAppShell()
+    const view = await enterFullScreen()
+    const endTransitions = holdViewTransitions()
+    await userEvent.click(within(view).getByRole("button", { name: "Exit full screen" }))
+    await waitFor(() => expect(fullScreenView()).not.toBeInTheDocument())
+
+    await userEvent.keyboard("f")
+    await screen.findByRole("region", { name: "Now playing, full screen" })
+    endTransitions()
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)))
+
+    expect(document.fullscreenElement).toBe(document.documentElement)
+    expect(fullScreenView()).toBeInTheDocument()
+  })
+
   it("leaves full screen on Escape", async () => {
     await renderAppShell()
     await enterFullScreen()
