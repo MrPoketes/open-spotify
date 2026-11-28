@@ -6,7 +6,7 @@ import { builtInThemes } from "../../../shared/built-in-themes"
 import { hexColorOf } from "../../../shared/hex-color-channels"
 import { appShellRuntimeWith, renderAppShell } from "../shell/render-app-shell"
 import { playbackStateChangedBy } from "../spotify/spotify-api-fake"
-import { coverUrl, fakeEpisode, fakePlayingTrack } from "../spotify/spotify-fixtures"
+import { coverUrl, fakeEpisode, fakePlayingTrack, fakeTrack } from "../spotify/spotify-fixtures"
 import { PlayableItem } from "../spotify/spotify-playable-item"
 import { applyTheme } from "../themes/apply-theme"
 import { artworkColorsFrom } from "./artwork-color-fake"
@@ -135,13 +135,22 @@ describe("FullScreenNowPlaying", () => {
     await waitFor(() => expect(view).toHaveStyle({ backgroundColor: navy }))
   })
 
-  it("uses the theme's surface color when the artwork's color can't be read", async () => {
+  // The previous track's color must not stay behind a cover it never came
+  // from.
+  it("turns to the theme's surface color when the next artwork's color can't be read", async () => {
     applyDarkTheme()
-    await renderAppShell({ runtime: appShellRuntimeWith({ artworkColors: artworkColorsFrom({}) }) })
-
+    await renderAppShell({
+      runtime: appShellRuntimeWith({
+        artworkColors: artworkColorsFrom({ [coverUrl("album-0")]: navy }),
+      }),
+    })
     const view = await enterFullScreen()
+    await waitFor(() => expect(view).toHaveStyle({ backgroundColor: navy }))
 
-    expect(view.style.backgroundColor).toBe("")
+    await userEvent.click(within(view).getByRole("button", { name: "Next" }))
+    await within(view).findByRole("heading", { name: fakeTrack(1).name })
+
+    await waitFor(() => expect(view.style.backgroundColor).toBe(""))
   })
 
   it("colors the background from an episode's artwork", async () => {

@@ -69,6 +69,8 @@ export function FullScreenNowPlaying({
   const playerState = usePlayerState()
   const item = playingItem(playerState)
   const artwork = item === null ? [] : playableItemArtwork(item)
+  // Spotify lists the smallest image last, and one color reads the same from
+  // any size.
   const background = useArtworkBackground(artwork.at(-1)?.url)
   const isPointerIdle = usePointerIdle()
   const viewRef = useRef<HTMLElement>(null)
