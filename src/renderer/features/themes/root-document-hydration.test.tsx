@@ -30,7 +30,6 @@ const createTestRouter = async () => {
   const router = createRouter({
     routeTree,
     history: createMemoryHistory({ initialEntries: ["/"] }),
-    defaultPendingComponent: () => null,
   })
   await router.load()
   return router
