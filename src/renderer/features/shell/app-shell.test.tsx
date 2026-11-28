@@ -6,7 +6,14 @@ import { describe, expect, it, onTestFinished } from "vitest"
 import { loadSavedSetting } from "../../lib/saved-setting"
 import { ContextPlayButton } from "../playback/context-play-button"
 import { NoActiveDevice } from "../spotify/spotify-api"
-import { appShellRuntimeWith, openQueue, renderAppShell, sidebarDivider } from "./render-app-shell"
+import {
+  appShellRuntimeWith,
+  finishQueueSlide,
+  openQueue,
+  queuePane,
+  renderAppShell,
+  sidebarDivider,
+} from "./render-app-shell"
 
 const queueDivider = () => screen.getByRole("separator", { name: "Resize queue" })
 
@@ -75,7 +82,7 @@ const resizablePanes = [
       await openQueue()
       return view
     },
-    pane: () => screen.getByRole("complementary", { name: "Queue" }),
+    pane: queuePane,
   },
 ] as const
 
@@ -208,8 +215,7 @@ describe("AppShell", () => {
 
     await openQueue()
 
-    const queuePane = screen.getByRole("complementary", { name: "Queue" })
-    expect(queuePane).toHaveFocus()
+    expect(queuePane()).toHaveFocus()
     expect(screen.getByRole("button", { name: "Queue" })).toHaveAttribute("aria-pressed", "true")
   })
 
@@ -220,6 +226,7 @@ describe("AppShell", () => {
     queueDivider().focus()
     await userEvent.keyboard("{End}")
     await userEvent.click(screen.getByRole("button", { name: "Close queue" }))
+    finishQueueSlide()
     await openQueue()
 
     expect(queueDivider()).toHaveAttribute("aria-valuenow", "400")
@@ -231,12 +238,12 @@ describe("AppShell", () => {
     await renderAppShell()
 
     await userEvent.keyboard("{Alt>}{Shift>}Q{/Shift}{/Alt}")
-    const queuePane = screen.getByRole("complementary", { name: "Queue" })
-    expect(queuePane).toHaveFocus()
+    expect(queuePane()).toHaveFocus()
     await userEvent.keyboard("{Alt>}{Shift>}Q{/Shift}{/Alt}")
 
-    expect(screen.queryByRole("complementary", { name: "Queue" })).not.toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Queue" })).toHaveFocus()
+    finishQueueSlide()
+    expect(screen.queryByRole("complementary", { name: "Queue" })).not.toBeInTheDocument()
   })
 
   // Playback is remote control (decision 0002), so playing from a page with

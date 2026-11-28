@@ -6,7 +6,7 @@ import {
   Outlet,
   RouterProvider,
 } from "@tanstack/react-router"
-import { render, screen } from "@testing-library/react"
+import { act, render, screen } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
 import type { Layer, ManagedRuntime } from "effect"
 import type { ReactNode } from "react"
@@ -111,6 +111,19 @@ export const renderAppShell = async ({
 
 export const openQueue = async () => {
   await userEvent.click(await screen.findByRole("button", { name: "Queue" }))
+}
+
+export const queuePane = () => screen.getByRole("complementary", { name: "Queue" })
+
+// jsdom runs no CSS transitions, so the test ends the queue pane's slide
+// itself: the width transition of the slot around the pane, which hears it
+// bubble up from the pane.
+export const finishQueueSlide = () => {
+  act(() => {
+    queuePane().dispatchEvent(
+      new TransitionEvent("transitionend", { propertyName: "width", bubbles: true }),
+    )
+  })
 }
 
 export const sidebarDivider = () => screen.getByRole("separator", { name: "Resize sidebar" })
