@@ -44,6 +44,28 @@ function useFocusToggleAfterChange(
   }, [sidebarRef])
 }
 
+// A change that reverses one still under way skips the fade it would wait
+// for, so text never shows while the width changes.
+const nextCollapse = (
+  current: SidebarCollapse,
+  shouldCollapse: boolean,
+  motion: CollapseMotion,
+): SidebarCollapse => {
+  if (motion === "instant") {
+    return { isCollapsed: shouldCollapse, isRailShown: shouldCollapse, isAnimating: false }
+  }
+  if (shouldCollapse) {
+    // An expand still widening has not faded its labels in yet, so the rail
+    // can come straight back.
+    const isExpanding = current.isAnimating && !current.isCollapsed
+    return { isCollapsed: true, isRailShown: isExpanding, isAnimating: true }
+  }
+  // A collapse undone before the rail showed never narrowed the sidebar, so
+  // its labels come straight back instead of waiting for a widening that does
+  // not happen.
+  return { isCollapsed: false, isRailShown: false, isAnimating: current.isRailShown }
+}
+
 // The keyframe names are set in app.css. Every fading part of the sidebar
 // reports its own end, so a step that already happened returns the same
 // state, which re-renders nothing. A collapse undone before its labels
@@ -73,15 +95,7 @@ export function useSidebarCollapse(
   const setCollapsed = useCallback(
     (shouldCollapse: boolean, motion: CollapseMotion) => {
       noteFocus()
-      const isAnimating = motion === "animated"
-      setCollapse((current) => ({
-        isCollapsed: shouldCollapse,
-        isRailShown: shouldCollapse && !isAnimating,
-        // A collapse undone before the rail showed never narrowed the
-        // sidebar, so its labels come straight back instead of waiting for
-        // a widening that does not happen.
-        isAnimating: isAnimating && (shouldCollapse || current.isRailShown),
-      }))
+      setCollapse((current) => nextCollapse(current, shouldCollapse, motion))
       runtime.runFork(saveSetting("sidebarCollapsed", shouldCollapse))
     },
     [runtime, noteFocus],

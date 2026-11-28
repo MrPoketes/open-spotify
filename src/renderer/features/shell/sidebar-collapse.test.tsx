@@ -15,12 +15,10 @@ const dragSidebarDivider = async (distance: number) => {
   ])
 }
 
-// jsdom runs no CSS animations, so the test ends the labels' fade itself.
-const finishLabelsFadingOut = () => {
+// jsdom runs no CSS animations, so the test ends the sidebar's fades itself.
+const finishSidebarFade = (animationName: "sidebar-fade-out" | "sidebar-fade-in") => {
   act(() => {
-    sidebar().dispatchEvent(
-      new AnimationEvent("animationend", { animationName: "sidebar-fade-out", bubbles: true }),
-    )
+    sidebar().dispatchEvent(new AnimationEvent("animationend", { animationName, bubbles: true }))
   })
 }
 
@@ -29,7 +27,7 @@ describe("the sidebar's icon rail", () => {
     await renderAppShell({ savedSidebarWidth: 300 })
 
     await userEvent.click(screen.getByRole("button", { name: "Collapse sidebar" }))
-    finishLabelsFadingOut()
+    finishSidebarFade("sidebar-fade-out")
     expect(sidebar()).toHaveStyle({ width: "72px" })
     const expandButton = screen.getByRole("button", { name: "Expand sidebar" })
     expect(expandButton).toHaveFocus()
@@ -48,7 +46,7 @@ describe("the sidebar's icon rail", () => {
     expect(sidebar()).toHaveStyle({ width: "300px" })
     expect(screen.getByRole("button", { name: "Folder options" })).toBeInTheDocument()
 
-    finishLabelsFadingOut()
+    finishSidebarFade("sidebar-fade-out")
     expect(sidebar()).toHaveStyle({ width: "72px" })
     expect(screen.queryByRole("button", { name: "Folder options" })).not.toBeInTheDocument()
   })
@@ -58,7 +56,30 @@ describe("the sidebar's icon rail", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Collapse sidebar" }))
     await userEvent.click(screen.getByRole("button", { name: "Expand sidebar" }))
-    finishLabelsFadingOut()
+    finishSidebarFade("sidebar-fade-out")
+
+    expect(sidebar()).toHaveStyle({ width: "300px" })
+    expect(screen.getByRole("button", { name: "Folder options" })).toBeInTheDocument()
+  })
+
+  // The labels of an expand still widening have not faded in, so fading
+  // them out first would flash them back on while the width changes.
+  it("goes straight back to the rail when collapsed again while still widening", async () => {
+    await renderAppShell({ savedSidebarWidth: 300, savedSidebarCollapsed: true })
+
+    await userEvent.click(screen.getByRole("button", { name: "Expand sidebar" }))
+    await userEvent.click(screen.getByRole("button", { name: "Collapse sidebar" }))
+
+    expect(sidebar()).toHaveStyle({ width: "72px" })
+    expect(screen.queryByRole("button", { name: "Folder options" })).not.toBeInTheDocument()
+  })
+
+  it("fades its labels out again before narrowing once an expand has finished", async () => {
+    await renderAppShell({ savedSidebarWidth: 300, savedSidebarCollapsed: true })
+
+    await userEvent.click(screen.getByRole("button", { name: "Expand sidebar" }))
+    finishSidebarFade("sidebar-fade-in")
+    await userEvent.click(screen.getByRole("button", { name: "Collapse sidebar" }))
 
     expect(sidebar()).toHaveStyle({ width: "300px" })
     expect(screen.getByRole("button", { name: "Folder options" })).toBeInTheDocument()
@@ -68,7 +89,7 @@ describe("the sidebar's icon rail", () => {
     await renderAppShell({ savedSidebarWidth: 300 })
 
     await userEvent.keyboard("{Control>}b{/Control}")
-    finishLabelsFadingOut()
+    finishSidebarFade("sidebar-fade-out")
     expect(sidebar()).toHaveStyle({ width: "72px" })
 
     await userEvent.keyboard("{Control>}b{/Control}")
@@ -91,7 +112,7 @@ describe("the sidebar's icon rail", () => {
     const queueButton = screen.getByRole("button", { name: "Queue" })
     queueButton.focus()
     await userEvent.keyboard("{Control>}b{/Control}")
-    finishLabelsFadingOut()
+    finishSidebarFade("sidebar-fade-out")
 
     expect(sidebar()).toHaveStyle({ width: "72px" })
     expect(queueButton).toHaveFocus()
