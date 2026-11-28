@@ -5,47 +5,18 @@ import {
   createRouter,
   Outlet,
   RouterProvider,
-  useSearch,
 } from "@tanstack/react-router"
 import { render, screen, waitFor, within } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
-import { Effect, Schema } from "effect"
 import { describe, expect, it } from "vitest"
 import { fakeMainProcess } from "../../lib/fake-main-process"
 import { fakeRendererRuntime } from "../../lib/fake-renderer-runtime"
 import { RendererRuntimeContext } from "../../lib/renderer-runtime"
-import { SearchPage } from "../search/search-page"
-import { SearchParams } from "../search/search-params"
-import { spotifyApiFakeWith } from "../spotify/spotify-api-fake"
-import type { SearchType } from "../spotify/spotify-search"
+import { recordingSpotify } from "../search/recording-spotify-search"
+import { searchTestRoute } from "../search/search-test-route"
 import { FakeMainView } from "../track-list/fake-main-view"
 import { BrowsePage } from "./browse-page"
 import { genreTiles, moodTiles } from "./browse-tiles"
-
-interface SearchRequest {
-  readonly query: string
-  readonly types: ReadonlyArray<SearchType>
-  readonly offset: number
-}
-
-// The fake Spotify API, recording every search it runs. It matches names, so
-// it answers a genre search as if every artist and track were in the genre.
-const recordingSpotify = () => {
-  const searches: Array<SearchRequest> = []
-  const layer = spotifyApiFakeWith((spotify) => ({
-    search: (query, types, offset) =>
-      Effect.suspend(() => {
-        searches.push({ query, types, offset })
-        return spotify.search(query.startsWith("genre:") ? "" : query, types, offset)
-      }),
-  }))
-  return { searches, layer }
-}
-
-const SearchRoute = () => {
-  const { q, genre } = useSearch({ strict: false })
-  return <SearchPage query={q ?? ""} genre={genre} />
-}
 
 const renderBrowse = async () => {
   const spotify = recordingSpotify()
@@ -61,12 +32,7 @@ const renderBrowse = async () => {
     path: "/browse",
     component: BrowsePage,
   })
-  const searchRoute = createRoute({
-    getParentRoute: () => rootRoute,
-    path: "/search",
-    validateSearch: Schema.toStandardSchemaV1(SearchParams),
-    component: SearchRoute,
-  })
+  const searchRoute = searchTestRoute(rootRoute)
   const router = createRouter({
     routeTree: rootRoute.addChildren([browseRoute, searchRoute]),
     history: createMemoryHistory({ initialEntries: ["/browse"] }),
@@ -103,6 +69,11 @@ describe("Browse", () => {
     await userEvent.click(screen.getByRole("link", { name: "Hip-Hop" }))
 
     expect(await screen.findByRole("heading", { name: "Results for “Hip-Hop”" })).toBeVisible()
+    expect(
+      screen.getByText(
+        "Artists and tracks in the hip-hop genre, and albums and playlists that mention it.",
+      ),
+    ).toBeVisible()
     expect(router.state.location.search).toEqual({ q: "Hip-Hop", genre: "hip-hop" })
     expect(spotify.searches).toEqual([
       { query: 'genre:"hip-hop"', types: ["track", "artist"], offset: 0 },

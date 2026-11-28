@@ -4,16 +4,7 @@ import { PageSection } from "../../ui/page-section"
 import { pageTitleClassName } from "../../ui/page-title-class-name"
 import { RovingList } from "../../ui/roving-list"
 import type { RovingRowProps } from "../../ui/use-roving-focus"
-import { genreTiles, moodTiles, type BrowseTile, type TileColor } from "./browse-tiles"
-
-const tileBackgrounds: Record<TileColor, string> = {
-  "tile-1": "bg-tile-1",
-  "tile-2": "bg-tile-2",
-  "tile-3": "bg-tile-3",
-  "tile-4": "bg-tile-4",
-  "tile-5": "bg-tile-5",
-  "tile-6": "bg-tile-6",
-}
+import { genreTiles, moodTiles, type BrowseTile } from "./browse-tiles"
 
 // A record's grooves and center label, printed on the tile like a sleeve's
 // artwork. It slides a little out of the corner on hover, like a record
@@ -39,7 +30,7 @@ interface TileLinkProps {
 }
 
 function TileLink({ tile, rovingProps }: TileLinkProps) {
-  const tileBackground = tileBackgrounds[tile.tileColor]
+  const tileBackground = tile.background
   return (
     <Link
       {...rovingProps}

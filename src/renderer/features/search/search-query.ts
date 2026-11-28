@@ -3,7 +3,7 @@ import type { SearchType } from "../spotify/spotify-search"
 // Spotify's genre filter applies only to artists and tracks.
 export const genreFilteredTypes: ReadonlyArray<SearchType> = ["track", "artist"]
 
-export const queryNamedTypes: ReadonlyArray<SearchType> = ["album", "playlist"]
+export const typesSearchedByName: ReadonlyArray<SearchType> = ["album", "playlist"]
 
 export const genreQuery = (genre: string) => `genre:"${genre}"`
 

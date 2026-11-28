@@ -5,60 +5,20 @@ import {
   createRouter,
   Outlet,
   RouterProvider,
-  useSearch,
 } from "@tanstack/react-router"
 import { act, render, screen, waitFor, within } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
-import { Effect, Latch, Schema } from "effect"
+import { Effect } from "effect"
 import { describe, expect, it } from "vitest"
 import { SessionExpired } from "../../../shared/spotify-auth-replies"
 import { fakeMainProcess } from "../../lib/fake-main-process"
 import { fakeRendererRuntime } from "../../lib/fake-renderer-runtime"
 import { RendererRuntimeContext } from "../../lib/renderer-runtime"
-import { failingFirstTime } from "../spotify/failing-first-time"
 import { spotifyApiFakeWith } from "../spotify/spotify-api-fake"
-import type { SearchResults, SearchType } from "../spotify/spotify-search"
 import { FakeMainView } from "../track-list/fake-main-view"
+import { recordingSpotify } from "./recording-spotify-search"
 import { SearchField } from "./search-field"
-import { SearchPage } from "./search-page"
-import { SearchParams } from "./search-params"
-
-interface SearchRequest {
-  readonly query: string
-  readonly types: ReadonlyArray<SearchType>
-  readonly offset: number
-}
-
-const endTracks = (results: SearchResults): SearchResults => ({
-  ...results,
-  tracks: { ...results.tracks, next: null },
-})
-
-// The fake Spotify API, recording every search it runs. Searches for
-// slowQuery wait until the test releases them, the first search at
-// failFirstAtOffset fails, and the page of tracks at lastTracksPageAt is the
-// last one.
-const recordingSpotify = ({
-  slowQuery = "",
-  failFirstAtOffset = -1,
-  lastTracksPageAt = -1,
-} = {}) => {
-  const searches: Array<SearchRequest> = []
-  const slowSearchLatch = Latch.makeUnsafe(false)
-  const failFirst = failingFirstTime()
-  const layer = spotifyApiFakeWith((spotify) => ({
-    search: (query, types, offset) => {
-      const search = Effect.suspend(() => {
-        searches.push({ query, types, offset })
-        return spotify.search(query, types, offset)
-      })
-      const delayed = query === slowQuery ? slowSearchLatch.whenOpen(search) : search
-      const answer = offset === lastTracksPageAt ? delayed.pipe(Effect.map(endTracks)) : delayed
-      return offset === failFirstAtOffset ? failFirst(answer) : answer
-    },
-  }))
-  return { searches, releaseSlowSearch: () => Latch.openUnsafe(slowSearchLatch), layer }
-}
+import { searchTestRoute } from "./search-test-route"
 
 const spotifyExpiringOnLaterSearchPages = () => ({
   ...recordingSpotify(),
@@ -67,11 +27,6 @@ const spotifyExpiringOnLaterSearchPages = () => ({
       offset === 0 ? spotify.search(query, types, offset) : Effect.fail(new SessionExpired()),
   })),
 })
-
-const SearchRoute = () => {
-  const { q, genre } = useSearch({ strict: false })
-  return <SearchPage query={q ?? ""} genre={genre} />
-}
 
 const rootRoute = createRootRoute({
   component: () => (
@@ -83,12 +38,7 @@ const rootRoute = createRootRoute({
     </>
   ),
 })
-const searchRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: "/search",
-  validateSearch: Schema.toStandardSchemaV1(SearchParams),
-  component: SearchRoute,
-})
+const searchRoute = searchTestRoute(rootRoute)
 const albumRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/album/$albumId",

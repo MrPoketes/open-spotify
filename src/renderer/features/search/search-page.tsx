@@ -1,3 +1,4 @@
+import { useSearch } from "@tanstack/react-router"
 import { Effect } from "effect"
 import { use } from "react"
 import { useLoad } from "../../lib/use-load"
@@ -11,7 +12,7 @@ import { ShortcutKeyCaps } from "../shortcuts/shortcut-key-caps"
 import { SpotifyApi } from "../spotify/spotify-api"
 import { SpotifyLoadFailure } from "../spotify/spotify-load-failure"
 import type { SearchResults, SearchType } from "../spotify/spotify-search"
-import { genreFilteredTypes, genreQuery, queryNamedTypes } from "./search-query"
+import { genreFilteredTypes, genreQuery, typesSearchedByName } from "./search-query"
 import { SearchResultSections } from "./search-result-sections"
 
 const everySearchType: ReadonlyArray<SearchType> = ["track", "artist", "album", "playlist"]
@@ -27,7 +28,7 @@ const loadFirstPages = Effect.fn("loadFirstPages")(function* (
   const [inGenre, named] = yield* Effect.all(
     [
       spotify.search(genreQuery(genre), genreFilteredTypes, 0),
-      spotify.search(query, queryNamedTypes, 0),
+      spotify.search(query, typesSearchedByName, 0),
     ],
     { concurrency: "unbounded" },
   )
@@ -108,7 +109,10 @@ function SearchPrompt() {
   )
 }
 
-export function SearchPage({ query, genre }: SearchPageProps) {
+// Reads its query from the URL without naming a route, so tests can mount it
+// under routes of their own.
+export function SearchPage() {
+  const { q: query = "", genre } = useSearch({ strict: false })
   if (query === "") {
     return <SearchPrompt />
   }

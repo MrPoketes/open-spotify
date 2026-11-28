@@ -5,10 +5,5 @@ import { SearchParams } from "../../features/search/search-params"
 
 export const Route = createFileRoute("/_app/search")({
   validateSearch: Schema.toStandardSchemaV1(SearchParams),
-  component: SearchRoute,
+  component: SearchPage,
 })
-
-function SearchRoute() {
-  const { q, genre } = Route.useSearch()
-  return <SearchPage query={q ?? ""} genre={genre} />
-}
