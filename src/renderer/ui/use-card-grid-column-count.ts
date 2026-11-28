@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState } from "react"
+import { useElementWidth } from "./use-element-width"
 
 // CardGrid's columns are repeat(auto-fill, minmax(160px, 1fr)) with gap-6,
 // which fits this many cards on a row of the given width.
@@ -11,19 +11,6 @@ const columnCountFor = (gridWidth: number) =>
 // How many cards fit on one row of a grid. It changes as the pane holding the
 // grid is resized.
 export function useCardGridColumnCount() {
-  const [grid, setGrid] = useState<HTMLElement | null>(null)
-  const [columnCount, setColumnCount] = useState(1)
-
-  useLayoutEffect(() => {
-    if (grid === null) {
-      return undefined
-    }
-    const measure = () => setColumnCount(columnCountFor(grid.clientWidth))
-    measure()
-    const observer = new ResizeObserver(measure)
-    observer.observe(grid)
-    return () => observer.disconnect()
-  }, [grid])
-
-  return { gridRef: setGrid, columnCount }
+  const { elementRef: gridRef, width } = useElementWidth()
+  return { gridRef, columnCount: columnCountFor(width) }
 }

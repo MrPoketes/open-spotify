@@ -1,6 +1,7 @@
 import { act, screen, waitFor } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
-import { describe, expect, it } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "vitest"
+import { resizeObservedElements } from "../../lib/fake-resize-observer"
 import { loadSavedSetting } from "../../lib/saved-setting"
 import { appShellRuntimeWith, renderAppShell, sidebarDivider } from "./render-app-shell"
 
@@ -21,7 +22,16 @@ const finishSidebarFade = (animationName: "sidebar-labels-fade-out" | "sidebar-l
   })
 }
 
+// jsdom does no layout, so a test says how wide the rail measures: 72 px is
+// its width at the default theme spacing. Every element measures the same,
+// and the shell has nothing else that measures itself.
+const measureRailAt = (railWidth: number) => {
+  vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(railWidth)
+}
+
 describe("the sidebar's icon rail", () => {
+  beforeEach(() => measureRailAt(72))
+
   it("collapses the sidebar to the rail and back with its button, which keeps focus", async () => {
     await renderAppShell({ savedSidebarWidth: 300 })
 
@@ -169,5 +179,29 @@ describe("the sidebar's icon rail", () => {
 
     expect(sidebar()).toHaveStyle({ width: "72px" })
     expect(screen.getByRole("button", { name: "Expand sidebar" })).toBeInTheDocument()
+  })
+
+  // The rail's padding follows the theme's spacing step, so a roomier theme
+  // needs a wider rail, or the artwork would overflow it.
+  it("widens the rail to the width it measures at the theme's spacing", async () => {
+    measureRailAt(104)
+    await renderAppShell({ savedSidebarWidth: 300, savedSidebarCollapsed: true })
+
+    expect(sidebar()).toHaveStyle({ width: "104px" })
+    expect(sidebarDivider()).toHaveAttribute("aria-valuemin", "104")
+
+    measureRailAt(120)
+    resizeObservedElements()
+    expect(sidebar()).toHaveStyle({ width: "120px" })
+    expect(sidebarDivider()).toHaveAttribute("aria-valuemin", "120")
+  })
+
+  it("opens a wider rail at the width the divider is dragged to", async () => {
+    measureRailAt(104)
+    await renderAppShell({ savedSidebarWidth: 300, savedSidebarCollapsed: true })
+
+    await dragSidebarDivider(200)
+
+    expect(sidebar()).toHaveStyle({ width: "304px" })
   })
 })
