@@ -272,6 +272,18 @@ describe("Search", () => {
     expect(searchField()).toHaveValue("")
   })
 
+  it("shows the query again when the user goes back to search from another page", async () => {
+    const { router } = await renderSearch()
+    await typeSearch("glass")
+    await userEvent.click(await screen.findByRole("link", { name: /^Glass Harbour/ }))
+    await screen.findByRole("heading", { name: "Album" })
+
+    router.history.back()
+
+    expect(await screen.findByRole("heading", { name: "Results for “glass”" })).toBeInTheDocument()
+    expect(searchField()).toHaveValue("glass")
+  })
+
   it("stays on another page when the field is cleared there before its search is sent", async () => {
     const { router } = await renderSearch()
 
