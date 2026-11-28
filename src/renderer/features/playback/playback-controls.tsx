@@ -18,7 +18,7 @@ export function PlaybackControls({ playerState }: PlaybackControlsProps) {
   const { isPlaying, shuffle, repeat, failure } = playback
 
   return (
-    <div className="relative flex w-56 flex-col items-center gap-1 @6xl:w-72">
+    <div className="flex w-56 flex-col items-center gap-1 justify-self-center @6xl:w-72">
       <div className="flex items-center gap-3">
         <PlayerControlButton
           label="Shuffle"
@@ -59,7 +59,7 @@ export function PlaybackControls({ playerState }: PlaybackControlsProps) {
         onSeek={playback.seek.run}
         onSeekBy={playback.seekBy.run}
       />
-      {failure !== null && <NowPlayingBarAlert align="center">{failure}</NowPlayingBarAlert>}
+      {failure !== null && <NowPlayingBarAlert>{failure}</NowPlayingBarAlert>}
     </div>
   )
 }

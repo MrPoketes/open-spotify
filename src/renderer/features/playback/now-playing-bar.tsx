@@ -57,14 +57,15 @@ export function NowPlayingBar({
   return (
     // The pill is the container its layout responds to (docs/design.md,
     // Now-playing bar): until it is wide enough to center the playback
-    // controls, they sit beside what plays instead.
+    // controls, they sit beside what plays, and a narrow pill leaves out what
+    // plays. It is also the positioned box its alerts float above.
     <section
       aria-label="Now playing"
       className="@container h-(--now-playing-bar-height) rounded-pill border border-border bg-surface shadow-overlay over-main-view-bottom"
     >
       <ArtworkWash placement="nowPlaying" sources={playingArtwork(playerState)} />
-      <div className="grid h-full grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-4 pr-6 pl-4 @6xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
-        <div className="min-w-0">
+      <div className="grid h-full grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 @lg:grid-cols-[minmax(0,1fr)_auto_auto] @lg:pr-6 @6xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+        <div className="hidden min-w-0 @lg:block">
           <NowPlayingSummary
             playerState={playerState}
             onChooseDevice={() => onDevicePickerOpenChange(true)}

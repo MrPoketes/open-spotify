@@ -87,7 +87,7 @@ lands, it keeps its earlier styling inside the new shell, and its section below 
   `shadow-raised`, running down to the window's bottom margin. The gaps between them double as
   resize handles.
 - The now-playing bar floats over the bottom of the main view, 16 px in from its bottom and sides,
-  so it never covers the sidebar or the queue pane (see Now-playing bar and device picker). Page
+  so it stays clear of the sidebar and the queue pane (see Now-playing bar and device picker). Page
   content scrolls behind it, and the main view's bottom padding (the bar's height plus twice that
   16 px gap) lets the last row scroll clear of it. Both lengths are steps of the `spacing` token
   (`--now-playing-bar-height` and `--main-view-content-bottom` in `app.css`).
@@ -548,14 +548,19 @@ and the message says so.
 The bar is a pill that floats over the bottom of the main view, centered on it, 16 px above its
 bottom edge and at least 16 px in from its sides: `surface` with a `border` hairline, lifted with
 `shadow-overlay`, 72 px tall, with `rounded-pill` ends. It is at most 1200 px wide, so it does not
-stretch across a wide window, and at least 600 px: when the main view is narrower than that, the
-pill overlaps the panes beside it rather than squeeze its controls. It is placed against the main
+stretch across a wide window, and shrinks with the main view down to 384 px, its narrowest layout.
+Only a main view narrower than that (the window at its smallest with both panes wide) lets the pill
+overlap the panes beside it. It is placed against the main
 view with CSS anchor positioning (`over-main-view-bottom` in `app.css`), so the main view's
 clipping never cuts off the device picker above it, and the bar's controls come after the queue
 pane in the tab order. Its lengths are steps of the `spacing` token.
 
 The bar responds to its own width (a container query), so the track info and the secondary
-controls give way before the playback controls do. The tab order is the same at every width.
+controls give way before the playback controls do, which stay whole at every width. What remains keeps
+its tab order at every width.
+The breakpoints are fixed widths while the bar's own lengths follow the `spacing` token, so a theme
+with a smaller spacing step reaches each layout at a narrower window; CSS container queries cannot
+read a custom property.
 
 - From 1152 px, the playback controls are centered, with what plays and the controls on the right
   sharing the room either side, and the seek bar widens from 224 to 288 px.
@@ -565,6 +570,9 @@ controls give way before the playback controls do. The tab order is the same at 
   the volume slider shortens from 96 to 64 px.
 - Below 768 px, the "No device is playing" message gives way to its "Choose a device" button.
 - Below 672 px, what plays is shown by its cover alone.
+- Below 512 px, what plays (or the "Choose a device" button) leaves the bar, the playback controls
+  center in the room it leaves, and the volume slider gives way to Mute; the volume keys still
+  change the volume (see Keyboard shortcuts and media keys).
 
 The bar has three columns: what is playing on the left, the playback controls in the middle,
 and the queue button and device picker on the right. The left column leads with the cover, as a
@@ -604,7 +612,7 @@ way and for one second after Spotify accepts it, because Spotify can report the 
 moment; after that, the polled state wins again. If Spotify rejects the command, the control
 goes back and a `text-xs` `danger` alert says what failed. The pill has a fixed height, so the
 alert floats 12 px above it as an Overlay note (`surface-overlay`, `shadow-overlay`,
-`rounded-large`) centered over the controls, and rises in like a menu
+`rounded-large`), centered on the pill, and rises in like a menu
 (`src/renderer/features/playback/now-playing-bar-alert.tsx`). A control that cannot be used (no active device,
 a device that other apps cannot control, or an action Spotify disallows right now) is
 `aria-disabled` at 50 % opacity and keeps its focus, and its tooltip and accessible description
@@ -625,7 +633,7 @@ labelled "Volume" and read as "60%". The arrow keys step it by 1 %, and Shift wi
 slider has rested for 250 ms, so a drag or a held arrow key sends one request. The change then
 behaves like any other control's: it holds for a second after Spotify accepts it, and a rejected
 change goes back with a `text-xs` `danger` alert that floats
-above the bar's right end like the controls' alert, so the controls beside it stay put. Mute (`Volume2`)
+above the bar in the same place as the controls' alert, so the controls beside it stay put. Mute (`Volume2`)
 turns the volume down to zero and becomes Unmute (`VolumeX`), which restores the last volume
 above zero, or 50 % when Spotify has reported none since the app opened. Both are unavailable
 whenever the playback controls are, and also when the device does not let Spotify change its
@@ -1096,8 +1104,8 @@ app leaves the overlay.
 ### Status message
 
 What an action from a context menu or a page's play controls did is said in a small Overlay
-message (`surface-overlay`, `shadow-overlay`, `rounded-large`, `text-sm`), centered in the window
-16 px above the now-playing bar, in `danger` text for a failure. It fades in like a menu and goes away after five
+message (`surface-overlay`, `shadow-overlay`, `rounded-large`, `text-sm`), centered 16 px above
+the now-playing bar and anchored to it (`above-now-playing-bar` in `app.css`), in `danger` text for a failure. It fades in like a menu and goes away after five
 seconds. It sits in an `output` (`role="status"`) that stays on the page, so screen readers
 announce every message (`useShowStatusMessage` in `src/renderer/ui`).
 

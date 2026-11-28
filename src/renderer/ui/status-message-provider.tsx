@@ -29,7 +29,7 @@ export function StatusMessageProvider({ children }: { readonly children: ReactNo
   return (
     <StatusMessageContext value={showMessage}>
       {children}
-      <output className="pointer-events-none fixed inset-x-0 bottom-28 z-30 flex justify-center">
+      <output className="pointer-events-none z-30 above-now-playing-bar">
         {message === null ? null : (
           <p
             key={messageCount}

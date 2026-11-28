@@ -35,14 +35,15 @@ export function VolumeControl({ playerState }: VolumeControlProps) {
   usePlaybackShortcut("volumeDown", volumeShortcut(-shortcutStepPercent))
 
   return (
-    <div className="relative flex shrink-0 items-center gap-1">
+    <div className="flex shrink-0 items-center gap-1">
       <PlayerControlButton
         label={isMuted ? "Unmute" : "Mute"}
         icon={isMuted ? VolumeX : Volume2}
         unavailableReason={unavailableReason}
         onPress={volumeControl.toggleMute}
       />
-      <div className="flex w-16 @4xl:w-24">
+      {/* A narrow bar keeps only Mute; the volume keys still work. */}
+      <div className="hidden w-16 @lg:flex @4xl:w-24">
         <Slider
           label="Volume"
           valueText={`${volume}%`}
@@ -53,7 +54,7 @@ export function VolumeControl({ playerState }: VolumeControlProps) {
           onValueChange={volumeControl.changeVolume}
         />
       </div>
-      {failure !== null && <NowPlayingBarAlert align="end">{failure}</NowPlayingBarAlert>}
+      {failure !== null && <NowPlayingBarAlert>{failure}</NowPlayingBarAlert>}
     </div>
   )
 }

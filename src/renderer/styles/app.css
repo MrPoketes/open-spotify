@@ -189,11 +189,11 @@
 /*
  * The now-playing bar floats over the bottom of the main view, centered on it
  * and inset from its edges, so it stays clear of the sidebar and the queue
- * pane at any pane width. It is placed against the main view as an anchor
- * rather than inside it: the main view clips to its rounded corners, which
- * would cut off the device picker, and the bar keeps its place after the queue
- * pane in the tab order. Below its narrowest layout, it overlaps the panes
- * rather than squeeze its controls.
+ * pane. It is placed against the main view as an anchor rather than inside
+ * it: the main view clips to its rounded corners, which would cut off the
+ * device picker, and the bar keeps its place after the queue pane in the tab
+ * order. Only a main view narrower than the bar's narrowest layout, with the
+ * window at its smallest and both panes wide, lets it overlap the panes.
  */
 @utility main-view-anchor {
   anchor-name: --main-view;
@@ -205,8 +205,17 @@
   bottom: calc(anchor(bottom) + var(--now-playing-bar-inset));
   justify-self: anchor-center;
   width: clamp(
-    calc(var(--theme-spacing) * 150),
+    calc(var(--theme-spacing) * 96),
     calc(anchor-size(width) - var(--now-playing-bar-inset) * 2),
     calc(var(--theme-spacing) * 300)
   );
+  anchor-name: --now-playing-bar;
+}
+
+/* The status message follows the bar wherever the panes put it. */
+@utility above-now-playing-bar {
+  position: fixed;
+  position-anchor: --now-playing-bar;
+  bottom: calc(anchor(top) + var(--theme-spacing) * 4);
+  justify-self: anchor-center;
 }
