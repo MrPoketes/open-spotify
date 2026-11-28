@@ -213,7 +213,7 @@ names are set like the credits on a sleeve's back: `text-xs`, 600, `uppercase`, 
 | `rounded-full`   | —       | Avatars, icon buttons, toggle groups, play buttons |
 
 Artists use round artwork; everything else uses square artwork with a radius. This tells the
-two apart at a glance.
+two apart at a glance. The artwork in a Browse tile's corner is the one exception (see Browse page).
 
 ### Elevation
 
@@ -236,7 +236,8 @@ the theme decides what that looks like. The default dark theme is warm black wit
 text and the icon's coral as the accent; the light theme is the same sleeve printed on paper.
 `accent` marks only what plays, primary actions, and progress. A pressed toggle turns to
 `foreground`, and a hover state takes the next surface up. The six tile colors (`tile-1` to
-`tile-6`) fill only the Browse page's genre and mood tiles, which have no artwork to carry color.
+`tile-6`) fill only the Browse page's genre and mood tiles, whose small corner artwork is too
+little to carry color.
 
 ### Artwork wash
 
@@ -1109,7 +1110,7 @@ The `Compass` link beside the search field opens `/browse`, titled "Browse all" 
 a `muted` line under it: "Each tile searches Spotify for its genre or mood." Spotify removed its own
 browse categories for development-mode apps in February 2026, so the tiles are a fixed list of our
 own (`src/renderer/features/browse/browse-tiles.ts`), in two page sections 48 px apart: Genres and
-Moods. The page has no artwork, so no artwork wash; the tiles carry the color.
+Moods. The page is about no one item, so no artwork wash; the tiles carry the color.
 
 - Each section is a card grid of tiles, one tab stop with roving focus, named after the section.
 - A tile is a link: a 4:3 block filled with one of the six tile colors, `rounded-medium`, with
@@ -1119,10 +1120,25 @@ Moods. The page has no artwork, so no artwork wash; the tiles carry the color.
   the color after that down, so no tile matches the one beside or below it at any width. Six
   colors cannot give each tile a fixed color without that happening at some column count, so a
   tile may change color when the grid gains or loses a column.
-- Its bottom-right corner is printed with a record, cut off by the tile's edge: three `foreground`
-  circles at low opacity, the grooves' outer and inner hairlines and the center label, with a
-  spindle hole in the tile's color. It is decorative (`aria-hidden`). On hover the record slides
-  4 px out of the corner (120 ms), like a record drawn from its sleeve.
+- Its bottom-right corner shows the artwork of the search the tile opens, since Spotify's category
+  icons went with the browse categories: a genre's first artist with a picture, or else, and for
+  every mood, the first playlist named after the tile with a cover
+  (`src/renderer/features/browse/tile-artwork-search.ts`). The artwork is two fifths of the tile
+  wide, square with `rounded-small` corners and `shadow-raised`, turned 25° and cut off by the
+  tile's edge, like a sleeve on a pile. It stays square for an artist too: it decorates the tile
+  and links to no one, so the round artist shape would only blur the two apart. The name sits
+  above it. On hover it slides 4 px out of the corner and turns to 20° (120 ms).
+- Until the artwork has loaded, and for good if its search or image fails, the corner is printed
+  with a record, cut off by the tile's edge: three `foreground` circles at low opacity, the
+  grooves' outer and inner hairlines and the center label, with a spindle hole in the tile's
+  color. On hover the record slides 4 px out of the corner (120 ms), like a record drawn from its
+  sleeve. The artwork replaces it at once, without a fade, since nothing animates on load. A tile
+  never shows an error. Both are decorative: the artwork has `alt=""` and the record is
+  `aria-hidden`, so the tile's name is its accessible name.
+- A tile searches for its artwork only once it is on screen. The searches are shared for the
+  session (the app shell provides them, so they end at log out): coming back to Browse searches
+  again only for tiles whose search failed. At most four run at once, since every user of a
+  development-mode Client ID shares one rate limit and a wide window shows two dozen tiles.
 - A genre tile opens a genre search (see Search). A mood tile searches for its name, which finds
   the playlists people named after the mood, since Spotify has no mood filter.
 

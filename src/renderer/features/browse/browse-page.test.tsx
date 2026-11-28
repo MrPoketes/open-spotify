@@ -1,57 +1,15 @@
-import {
-  createMemoryHistory,
-  createRootRoute,
-  createRoute,
-  createRouter,
-  Outlet,
-  RouterProvider,
-} from "@tanstack/react-router"
-import { render, screen, waitFor, within } from "@testing-library/react"
+import { screen, waitFor, within } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
-import { describe, expect, it } from "vitest"
+import { beforeEach, describe, expect, it } from "vitest"
 import { fakeElementWidth } from "../../lib/fake-element-width"
-import { fakeMainProcess } from "../../lib/fake-main-process"
-import { fakeRendererRuntime } from "../../lib/fake-renderer-runtime"
-import { RendererRuntimeContext } from "../../lib/renderer-runtime"
+import { installFakeIntersectionObserver } from "../../lib/fake-intersection-observer"
 import { recordingSpotify } from "../search/recording-spotify-search"
-import { SearchField } from "../search/search-field"
-import { searchTestRoute } from "../search/search-test-route"
-import { FakeMainView } from "../track-list/fake-main-view"
-import { BrowsePage } from "./browse-page"
 import { genreTiles, moodTiles } from "./browse-tiles"
+import { renderBrowse } from "./render-browse"
 
-const renderBrowse = async () => {
-  const spotify = recordingSpotify()
-  const rootRoute = createRootRoute({
-    component: () => (
-      <>
-        <FakeMainView>
-          <Outlet />
-        </FakeMainView>
-        <SearchField />
-      </>
-    ),
-  })
-  const browseRoute = createRoute({
-    getParentRoute: () => rootRoute,
-    path: "/browse",
-    component: BrowsePage,
-  })
-  const searchRoute = searchTestRoute(rootRoute)
-  const router = createRouter({
-    routeTree: rootRoute.addChildren([browseRoute, searchRoute]),
-    history: createMemoryHistory({ initialEntries: ["/browse"] }),
-  })
-  render(
-    <RendererRuntimeContext
-      value={fakeRendererRuntime({ mainProcess: fakeMainProcess(), spotifyApi: spotify.layer })}
-    >
-      <RouterProvider router={router} />
-    </RendererRuntimeContext>,
-  )
-  await screen.findByRole("heading", { name: "Browse all" })
-  return { router, spotify }
-}
+// The tiles' artwork searches start only once a test scrolls the tiles into
+// view, so the searches these tests record are the ones a tile opens.
+beforeEach(installFakeIntersectionObserver)
 
 const linkNames = (listName: string) =>
   within(screen.getByRole("list", { name: listName }))
@@ -91,7 +49,7 @@ const gridWidths = [
 
 describe("Browse", () => {
   it("shows a tile for every genre and every mood, each in its own grid", async () => {
-    await renderBrowse()
+    await renderBrowse(recordingSpotify().layer)
 
     expect(linkNames("Genres")).toEqual(genreTiles.map(({ name }) => name))
     expect(linkNames("Moods")).toEqual(moodTiles.map(({ name }) => name))
@@ -101,7 +59,7 @@ describe("Browse", () => {
     "gives no tile the color of the tile beside or below it at $columnCount columns",
     async ({ columnCount, gridWidth }) => {
       fakeElementWidth(gridWidth)
-      await renderBrowse()
+      await renderBrowse(recordingSpotify().layer)
 
       const backgrounds = tileBackgrounds("Genres")
       const neighbours = neighbouringPairs(backgrounds, columnCount)
@@ -111,7 +69,8 @@ describe("Browse", () => {
   )
 
   it("searches artists and tracks in the genre and albums and playlists by name when a genre tile is pressed", async () => {
-    const { router, spotify } = await renderBrowse()
+    const spotify = recordingSpotify()
+    const router = await renderBrowse(spotify.layer)
 
     await userEvent.click(screen.getByRole("link", { name: "Hip-Hop" }))
 
@@ -129,7 +88,7 @@ describe("Browse", () => {
   })
 
   it("puts a tile's search into the search field", async () => {
-    await renderBrowse()
+    await renderBrowse(recordingSpotify().layer)
 
     await userEvent.click(screen.getByRole("link", { name: "Hip-Hop" }))
 
@@ -138,7 +97,8 @@ describe("Browse", () => {
   })
 
   it("loads more artists in the genre on a genre tile's search", async () => {
-    const { spotify } = await renderBrowse()
+    const spotify = recordingSpotify()
+    await renderBrowse(spotify.layer)
     await userEvent.click(screen.getByRole("link", { name: "Hip-Hop" }))
 
     await userEvent.click(await screen.findByRole("button", { name: "Load more artists" }))
@@ -152,7 +112,8 @@ describe("Browse", () => {
   })
 
   it("moves between tiles with the arrow keys and searches by a mood's name when its tile is pressed", async () => {
-    const { spotify } = await renderBrowse()
+    const spotify = recordingSpotify()
+    await renderBrowse(spotify.layer)
 
     await userEvent.tab()
     await userEvent.tab()

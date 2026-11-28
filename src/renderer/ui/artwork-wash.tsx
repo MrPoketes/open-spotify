@@ -1,4 +1,4 @@
-import type { ArtworkSource } from "./artwork"
+import type { ArtworkSource } from "./artwork-source-set"
 
 const placementClassNames = {
   // Bleeds through the main view's padding to the edges of the sheet (px-8 in

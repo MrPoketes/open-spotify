@@ -1,6 +1,6 @@
 import { Folder as FolderIcon, type LucideIcon } from "lucide-react"
 import type { FolderEntry } from "../../../shared/folders"
-import type { ArtworkSource } from "../../ui/artwork"
+import type { ArtworkSource } from "../../ui/artwork-source-set"
 import { formatCount } from "../../ui/format-count"
 import { spotifyItemKinds, type SpotifyItemKind } from "../spotify/spotify-item-kinds"
 

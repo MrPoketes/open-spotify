@@ -6,45 +6,8 @@ import { RovingList } from "../../ui/roving-list"
 import { useCardGridColumnCount } from "../../ui/use-card-grid-column-count"
 import type { RovingRowProps } from "../../ui/use-roving-focus"
 import { genreTiles, moodTiles, type BrowseTile } from "./browse-tiles"
-
-// Whole class names, so Tailwind finds them in the source.
-const tileBackgrounds = [
-  "bg-tile-1",
-  "bg-tile-2",
-  "bg-tile-3",
-  "bg-tile-4",
-  "bg-tile-5",
-  "bg-tile-6",
-] as const
-
-type TileBackground = (typeof tileBackgrounds)[number]
-
-// The next color across and the color after that down, so no tile shares its
-// color with the tile beside or below it at any grid width. No fixed color per
-// tile can do that: six colors run out at some column count.
-const tileBackgroundAt = (index: number, columnCount: number): TileBackground => {
-  const column = index % columnCount
-  const row = Math.floor(index / columnCount)
-  return tileBackgrounds[(column + 2 * row) % tileBackgrounds.length] ?? "bg-tile-1"
-}
-
-// A record's grooves and center label, printed on the tile like a sleeve's
-// artwork. It slides a little out of the corner on hover, like a record
-// drawn from its sleeve.
-function RecordPrint({ background }: { readonly background: TileBackground }) {
-  return (
-    <span
-      aria-hidden
-      className="absolute -right-5 -bottom-5 grid size-24 place-items-center rounded-full border border-foreground/25 transition-transform duration-120 ease-out group-hover:-translate-x-1 group-hover:-translate-y-1"
-    >
-      <span className="grid size-16 place-items-center rounded-full border border-foreground/20">
-        <span className="grid size-9 place-items-center rounded-full bg-foreground/20">
-          <span className={`size-1.5 rounded-full ${background}`} />
-        </span>
-      </span>
-    </span>
-  )
-}
+import { TileArtwork } from "./tile-artwork"
+import { tileBackgroundAt, type TileBackground } from "./tile-backgrounds"
 
 interface ColoredTile {
   readonly tile: BrowseTile
@@ -63,8 +26,9 @@ function TileLink({ tile, background, rovingProps }: TileLinkProps) {
       search={tile.search}
       className={`group relative flex aspect-4/3 overflow-hidden rounded-medium p-4 ${background}`}
     >
-      <span className="font-display text-xl font-bold tracking-tight">{tile.name}</span>
-      <RecordPrint background={background} />
+      <TileArtwork tile={tile} background={background} />
+      {/* After the artwork, so the name stays above it. */}
+      <span className="relative font-display text-xl font-bold tracking-tight">{tile.name}</span>
     </Link>
   )
 }
