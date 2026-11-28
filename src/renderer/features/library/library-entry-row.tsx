@@ -1,7 +1,7 @@
 import { useDraggable } from "@dnd-kit/core"
 import { Link } from "@tanstack/react-router"
 import { Pin, PinOff } from "lucide-react"
-import { use, type KeyboardEvent } from "react"
+import { use, type KeyboardEvent, type ReactElement, type ReactNode } from "react"
 import { ArtworkSummary, SummaryArtworkTile } from "../../ui/artwork-summary"
 import { ContextMenu } from "../../ui/context-menu"
 import { rowActionClassName } from "../../ui/row-action-class-name"
@@ -32,21 +32,10 @@ interface LibraryEntryRowProps {
 export function LibraryEntryRow({ entry, pinned, rovingProps, actions }: LibraryEntryRowProps) {
   const isRail = use(SidebarRailContext) !== null
   const focusAfterPin = actions.focusAfterChange(entry.uri)
-  const addToFolder = useAddToFolder()
   const pinShortcut = useRowShortcut("togglePin")
   // Liked Songs is not an item Spotify can link to, so no folder can hold it,
   // and it has no other action for a menu.
   const canGoInFolder = entry.kind !== "liked-songs"
-  const entryMenu = canGoInFolder
-    ? { label: `Actions for ${entry.name}`, items: [addToFolder(entry)] }
-    : null
-  // The folder tree decodes the item from the drag data when the row is
-  // dropped on a folder.
-  const { setNodeRef, listeners, isDragging } = useDraggable({
-    id: entry.uri,
-    data: toSpotifyItem(entry),
-    disabled: !canGoInFolder,
-  })
 
   const togglePinWithKey = (event: KeyboardEvent) => {
     if (!pinShortcut.isPressed(event)) return
@@ -55,12 +44,8 @@ export function LibraryEntryRow({ entry, pinned, rovingProps, actions }: Library
   }
 
   return (
-    <div
-      ref={setNodeRef}
-      {...listeners}
-      className={`group flex items-center ${sidebarRowClassNames.surface} ${isDragging ? "opacity-50" : ""}`}
-    >
-      <ContextMenu menu={entryMenu}>
+    <DraggableLibraryRow entry={entry} disabled={!canGoInFolder}>
+      <LibraryEntryMenu entry={entry} enabled={canGoInFolder}>
         <Tooltip label={entry.name} details={entry.details} side="right" disabled={!isRail}>
           <Link
             {...entry.page}
@@ -85,7 +70,7 @@ export function LibraryEntryRow({ entry, pinned, rovingProps, actions }: Library
             )}
           </Link>
         </Tooltip>
-      </ContextMenu>
+      </LibraryEntryMenu>
       {isRail ? null : (
         <PinButton
           entry={entry}
@@ -94,8 +79,53 @@ export function LibraryEntryRow({ entry, pinned, rovingProps, actions }: Library
           onToggle={() => actions.togglePin(entry)}
         />
       )}
+    </DraggableLibraryRow>
+  )
+}
+
+interface DraggableLibraryRowProps {
+  readonly entry: LibraryEntry
+  readonly disabled: boolean
+  readonly children: ReactNode
+}
+
+// dnd-kit notifies every useDraggable consumer when a drag starts, crosses a
+// drop target, or ends. Keeping the hook here lets React skip re-rendering the
+// row's menu, tooltips, link, and pin button across the whole library.
+function DraggableLibraryRow({ entry, disabled, children }: DraggableLibraryRowProps) {
+  // The folder tree decodes the item from the drag data when the row is
+  // dropped on a folder.
+  const { setNodeRef, listeners, isDragging } = useDraggable({
+    id: entry.uri,
+    data: toSpotifyItem(entry),
+    disabled,
+  })
+
+  return (
+    <div
+      ref={setNodeRef}
+      {...listeners}
+      className={`group flex items-center ${sidebarRowClassNames.surface} ${isDragging ? "opacity-50" : ""}`}
+    >
+      {children}
     </div>
   )
+}
+
+interface LibraryEntryMenuProps {
+  readonly entry: LibraryEntry
+  readonly enabled: boolean
+  readonly children: ReactElement
+}
+
+// Reads the folder tree here instead of in LibraryEntryRow so folder changes
+// do not re-render every row's draggable wrapper and pin button.
+function LibraryEntryMenu({ entry, enabled, children }: LibraryEntryMenuProps) {
+  const addToFolder = useAddToFolder()
+  const entryMenu = enabled
+    ? { label: `Actions for ${entry.name}`, items: [addToFolder(entry)] }
+    : null
+  return <ContextMenu menu={entryMenu}>{children}</ContextMenu>
 }
 
 interface PinButtonProps {
