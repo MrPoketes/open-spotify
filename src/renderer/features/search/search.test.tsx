@@ -262,6 +262,16 @@ describe("Search", () => {
     expect(spotify.searches.at(-1)).toEqual({ query: "glass", types: allTypes, offset: 0 })
   })
 
+  it("empties the field when the user leaves search for another page", async () => {
+    await renderSearch()
+    await typeSearch("glass")
+
+    await userEvent.click(await screen.findByRole("link", { name: /^Glass Harbour/ }))
+
+    await screen.findByRole("heading", { name: "Album" })
+    expect(searchField()).toHaveValue("")
+  })
+
   it("shows the query of the search returned to with Back after the field was cleared elsewhere", async () => {
     const { router } = await renderSearch()
     await typeSearch("glass")
@@ -331,6 +341,21 @@ describe("Search", () => {
     await userEvent.keyboard("{Escape}")
 
     expect(searchField()).toHaveValue("")
+    expect(
+      await screen.findByText("Search for tracks, artists, albums, and playlists."),
+    ).toBeInTheDocument()
+  })
+
+  it("clears the field and the results when the clear button is pressed", async () => {
+    await renderSearch()
+    expect(screen.queryByRole("button", { name: "Clear search" })).toBeNull()
+    await typeSearch("glass")
+    await screen.findByRole("link", { name: /^Glass Harbour/ })
+
+    await userEvent.click(screen.getByRole("button", { name: "Clear search" }))
+
+    expect(searchField()).toHaveValue("")
+    expect(searchField()).toHaveFocus()
     expect(
       await screen.findByText("Search for tracks, artists, albums, and playlists."),
     ).toBeInTheDocument()

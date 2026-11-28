@@ -14,6 +14,7 @@ import { fakeMainProcess } from "../../lib/fake-main-process"
 import { fakeRendererRuntime } from "../../lib/fake-renderer-runtime"
 import { RendererRuntimeContext } from "../../lib/renderer-runtime"
 import { recordingSpotify } from "../search/recording-spotify-search"
+import { SearchField } from "../search/search-field"
 import { searchTestRoute } from "../search/search-test-route"
 import { FakeMainView } from "../track-list/fake-main-view"
 import { BrowsePage } from "./browse-page"
@@ -23,9 +24,12 @@ const renderBrowse = async () => {
   const spotify = recordingSpotify()
   const rootRoute = createRootRoute({
     component: () => (
-      <FakeMainView>
-        <Outlet />
-      </FakeMainView>
+      <>
+        <FakeMainView>
+          <Outlet />
+        </FakeMainView>
+        <SearchField />
+      </>
     ),
   })
   const browseRoute = createRoute({
@@ -122,6 +126,15 @@ describe("Browse", () => {
       { query: 'genre:"hip-hop"', types: ["track", "artist"], offset: 0 },
       { query: "Hip-Hop", types: ["album", "playlist"], offset: 0 },
     ])
+  })
+
+  it("puts a tile's search into the search field", async () => {
+    await renderBrowse()
+
+    await userEvent.click(screen.getByRole("link", { name: "Hip-Hop" }))
+
+    await screen.findByRole("heading", { name: "Results for “Hip-Hop”" })
+    expect(screen.getByRole("searchbox", { name: "Search" })).toHaveValue("Hip-Hop")
   })
 
   it("loads more artists in the genre on a genre tile's search", async () => {
