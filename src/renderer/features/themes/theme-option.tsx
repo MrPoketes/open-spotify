@@ -2,6 +2,7 @@ import { Check, Trash2 } from "lucide-react"
 import type { KeyboardEvent } from "react"
 import type { Theme } from "../../../shared/theme"
 import { cn } from "../../ui/class-names"
+import { hoverRowClassName } from "../../ui/hover-row-class-name"
 import { rowActionClassName } from "../../ui/row-action-class-name"
 import { Tooltip } from "../../ui/tooltip"
 import type { RovingRowProps } from "../../ui/use-roving-focus"
@@ -49,7 +50,7 @@ export function ThemeOption(props: ThemeOptionProps) {
     <div
       onMouseEnter={onHover}
       onMouseLeave={onUnhover}
-      className="group flex items-center rounded-small transition-colors duration-120 ease-out hover:bg-surface-raised"
+      className={`group flex items-center ${hoverRowClassName}`}
     >
       <button
         type="button"

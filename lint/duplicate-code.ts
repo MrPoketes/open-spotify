@@ -1,9 +1,15 @@
 import {
   analyzeSourceFile,
-  type ClassListOccurrence,
+  flattenClassLists,
   type CodeToken,
   type FileAnalysis,
+  type IndexedClassList,
 } from "./duplicate-code-tokens.ts"
+import {
+  findRepeatedClassRuns,
+  minRepeatedTailwindClasses,
+  sharedClasses,
+} from "./repeated-tailwind-classes.ts"
 
 // Thresholds tuned so real copies from PR #25 (spotifyApiWith at 44 exact
 // tokens, useLibraryEntries at 100 renamed tokens, AccentButton at 13 classes)
@@ -33,11 +39,6 @@ interface CloneSpan {
   endB: number
   readonly startLineB: number
   endLineB: number
-}
-
-interface IndexedClassList {
-  readonly file: string
-  readonly classList: ClassListOccurrence
 }
 
 type WindowEncoder = (window: ReadonlyArray<CodeToken>) => string
@@ -202,19 +203,11 @@ const spansOverlap = (first: CloneSpan, second: CloneSpan) =>
   first.startLineB <= second.endLineB &&
   second.startLineB <= first.endLineB
 
-const countSharedClasses = (left: ReadonlySet<string>, right: ReadonlySet<string>) =>
-  [...left].filter((className) => right.has(className)).length
-
-const flattenClassLists = (analyses: ReadonlyMap<string, FileAnalysis>) =>
-  [...analyses].flatMap(([file, { classLists }]) =>
-    classLists.map((classList): IndexedClassList => ({ file, classList })),
-  )
-
 function duplicateClassMessage(left: IndexedClassList, right: IndexedClassList): string | null {
   if (left.file === right.file) {
     return null
   }
-  const shared = countSharedClasses(left.classList.classes, right.classList.classes)
+  const shared = sharedClasses(left.classList.classes, right.classList.classes).size
   const isExact =
     shared === left.classList.classes.size &&
     shared === right.classList.classes.size &&
@@ -246,13 +239,13 @@ const formatClone = (label: string, span: CloneSpan) =>
   `${label} (${span.endA - span.startA} tokens): ${span.fileA}:${span.startLineA}-${span.endLineA} and ${span.fileB}:${span.startLineB}-${span.endLineB}`
 
 // Takes sources keyed by their path from the repository root, with forward
-// slashes, and lists duplicated code blocks and long Tailwind class strings
-// across distinct files.
+// slashes, and lists duplicated code blocks, long Tailwind class strings
+// across distinct files, and short runs of classes repeated in three files.
 export function findDuplicateCode(sources: ReadonlyMap<string, string>): ReadonlyArray<string> {
   const analyses = new Map(
     [...sources].map(([file, source]) => [
       file,
-      analyzeSourceFile(file, source, minExactTailwindClasses),
+      analyzeSourceFile(file, source, minRepeatedTailwindClasses),
     ]),
   )
 
@@ -271,5 +264,6 @@ export function findDuplicateCode(sources: ReadonlyMap<string, string>): Readonl
     ...exactClones.map((clone) => formatClone("Duplicate code", clone)),
     ...renamedClones.map((clone) => formatClone("Duplicate code with renamed identifiers", clone)),
     ...findDuplicateClassLists(analyses),
+    ...findRepeatedClassRuns(analyses),
   ].toSorted()
 }

@@ -6,6 +6,7 @@ import { Artwork } from "../../ui/artwork"
 import type { ArtworkSource } from "../../ui/artwork-source-set"
 import { ContextMenu } from "../../ui/context-menu"
 import { creditsLabelClassName } from "../../ui/credits-label-class-name"
+import { hoverRowClassName } from "../../ui/hover-row-class-name"
 import { Skeleton } from "../../ui/skeleton"
 import { ArtistLinks } from "../artist/artist-links"
 import { formatArtistNames } from "../spotify/format-artist-names"
@@ -130,7 +131,7 @@ const rowAttributes = ({
   } satisfies CSSProperties,
   // The highlight is also bold, so it does not rest on color alone.
   // A double-click plays the row, so it must not select its text as well.
-  className: `${trackColumns(layout)} rounded-small text-sm select-none transition-colors duration-120 ease-out hover:bg-surface-raised focus-visible:bg-surface-raised ${isHighlighted ? "bg-surface-raised font-semibold" : ""}`,
+  className: `${trackColumns(layout)} ${hoverRowClassName} text-sm select-none focus-visible:bg-surface-raised ${isHighlighted ? "bg-surface-raised font-semibold" : ""}`,
 })
 
 const accessibleName = (index: number, entry: TrackListEntry | undefined) => {
@@ -159,7 +160,7 @@ function AlbumCell({ album, tabIndex }: AlbumCellProps) {
         to="/album/$albumId"
         params={{ albumId: album.id }}
         tabIndex={tabIndex}
-        className="transition-colors duration-120 ease-out hover:text-foreground hover:underline"
+        className="feedback-transition hover:text-foreground hover:underline"
       >
         {album.name}
       </Link>

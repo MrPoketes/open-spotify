@@ -124,7 +124,7 @@ export function PaneDivider({
       onPointerDown={startDrag}
       onKeyDown={resizeWithKeyboard}
       onDoubleClick={() => resizeTo(defaultWidth)}
-      className="w-2 shrink-0 cursor-col-resize touch-none rounded-full transition-colors duration-120 ease-out hover:bg-border"
+      className="w-2 shrink-0 cursor-col-resize touch-none rounded-full feedback-transition hover:bg-border"
     />
   )
 }

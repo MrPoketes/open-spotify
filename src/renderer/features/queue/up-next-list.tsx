@@ -1,5 +1,6 @@
 import { Play } from "lucide-react"
 import { useLayoutEffect, useRef, useState } from "react"
+import { hoverRowClassName } from "../../ui/hover-row-class-name"
 import { useRovingFocus } from "../../ui/use-roving-focus"
 import { PlayableItemSummary } from "../playback/playable-item-summary"
 import { withOccurrences } from "../playback/queued-item"
@@ -66,7 +67,7 @@ export function UpNextList({ items }: UpNextListProps) {
                 {...rowProps(index)}
                 onKeyDown={onKeyDown}
                 onClick={() => play(item, occurrence, index)}
-                className="group/row flex w-full items-center gap-3 rounded-small px-2 py-1 text-left transition-colors duration-120 ease-out hover:bg-surface-raised"
+                className={`group/row flex w-full items-center gap-3 px-2 py-1 text-left ${hoverRowClassName}`}
               >
                 <QueuePosition>
                   <span className="group-hover/row:hidden group-focus-visible/row:hidden">

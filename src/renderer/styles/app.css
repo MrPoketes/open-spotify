@@ -259,6 +259,18 @@
 }
 
 /*
+ * Hover and press feedback from docs/design.md (Motion): 120 ms. Controls that
+ * change color as the pointer moves over them or presses them use this, so the
+ * timing is the same everywhere.
+ */
+@utility feedback-transition {
+  transition-property:
+    color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+  transition-duration: 120ms;
+  transition-timing-function: var(--ease-out);
+}
+
+/*
  * The panes beside the main view change width with one motion: the sidebar as
  * it collapses to its icon rail or expands, and the queue pane as it opens or
  * closes. The main view takes the rest of the row, so it resizes with every

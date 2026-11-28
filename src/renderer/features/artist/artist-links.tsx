@@ -22,7 +22,7 @@ export function ArtistLinks({ artists, tabIndex }: ArtistLinksProps) {
           to="/artist/$artistId"
           params={{ artistId: artist.id }}
           tabIndex={tabIndex}
-          className="transition-colors duration-120 ease-out hover:text-foreground hover:underline"
+          className="feedback-transition hover:text-foreground hover:underline"
         >
           {artist.name}
         </Link>

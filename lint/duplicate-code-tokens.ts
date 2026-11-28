@@ -8,7 +8,7 @@ export interface CodeToken {
   readonly line: number
 }
 
-export interface ClassListOccurrence {
+interface ClassListOccurrence {
   readonly line: number
   readonly classes: ReadonlySet<string>
 }
@@ -17,6 +17,16 @@ export interface FileAnalysis {
   readonly tokens: ReadonlyArray<CodeToken>
   readonly classLists: ReadonlyArray<ClassListOccurrence>
 }
+
+export interface IndexedClassList {
+  readonly file: string
+  readonly classList: ClassListOccurrence
+}
+
+export const flattenClassLists = (analyses: ReadonlyMap<string, FileAnalysis>) =>
+  [...analyses].flatMap(([file, { classLists }]) =>
+    classLists.map((classList): IndexedClassList => ({ file, classList })),
+  )
 
 interface WalkContext {
   readonly lineStarts: ReadonlyArray<number>
