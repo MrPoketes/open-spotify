@@ -1,7 +1,8 @@
+import type { RouterHistory } from "@tanstack/react-router"
 import { screen, waitFor } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
 import { Effect } from "effect"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, onTestFinished } from "vitest"
 import { loadSavedSetting } from "../../lib/saved-setting"
 import { ContextPlayButton } from "../playback/context-play-button"
 import { NoActiveDevice } from "../spotify/spotify-api"
@@ -9,6 +10,39 @@ import { appShellRuntimeWith, openQueue, renderAppShell } from "./render-app-she
 
 const sidebarDivider = () => screen.getByRole("separator", { name: "Resize sidebar" })
 const queueDivider = () => screen.getByRole("separator", { name: "Resize queue" })
+
+const visitThreePages = async () => {
+  const view = await renderAppShell()
+  await userEvent.click(screen.getByRole("link", { name: "Settings" }))
+  await screen.findByRole("heading", { name: "Settings" })
+  return view
+}
+
+// Stands in for Chromium, which goes back or forward by itself when a side
+// button's mouseup is not cancelled, unlike jsdom.
+const navigateOnSideButtonsLikeChromium = (history: RouterHistory) => {
+  const followSideButton = (event: MouseEvent) => {
+    if (event.defaultPrevented) {
+      return
+    }
+    if (event.button === 3) {
+      history.back()
+    }
+    if (event.button === 4) {
+      history.forward()
+    }
+  }
+  window.addEventListener("mouseup", followSideButton)
+  onTestFinished(() => window.removeEventListener("mouseup", followSideButton))
+}
+
+// user-event's default pointer map has no side buttons.
+const pressMouseSideButton = async (button: "back" | "forward") => {
+  const user = userEvent.setup({
+    pointerMap: [{ name: "MouseSide", pointerType: "mouse", button }],
+  })
+  await user.pointer({ keys: "[MouseSide]", target: document.body })
+}
 
 // The sidebar sits left of its divider and the queue pane right of its own,
 // so `growDirection` is the way the pointer moves to widen the pane.
@@ -337,15 +371,27 @@ describe("AppShell", () => {
     ).toBeInTheDocument()
   })
 
-  it("goes back when the mouse's back button is released", async () => {
-    await renderAppShell()
+  it("goes back exactly one page when the mouse's back button is released", async () => {
+    const { router } = await visitThreePages()
+    navigateOnSideButtonsLikeChromium(router.history)
 
-    // user-event's default pointer map has no side buttons.
-    const user = userEvent.setup({
-      pointerMap: [{ name: "MouseBack", pointerType: "mouse", button: "back" }],
-    })
-    await user.pointer({ keys: "[MouseBack]", target: document.body })
+    await pressMouseSideButton("back")
 
-    expect(await screen.findByRole("heading", { name: "Home" })).toBeInTheDocument()
+    expect(await screen.findByRole("heading", { name: "Album" })).toBeInTheDocument()
+    expect(router.history.location.pathname).toBe("/album")
+  })
+
+  it("goes forward exactly one page when the mouse's forward button is released", async () => {
+    const { router } = await visitThreePages()
+    await userEvent.click(screen.getByRole("button", { name: "Go back" }))
+    await screen.findByRole("heading", { name: "Album" })
+    await userEvent.click(screen.getByRole("button", { name: "Go back" }))
+    await screen.findByRole("heading", { name: "Home" })
+    navigateOnSideButtonsLikeChromium(router.history)
+
+    await pressMouseSideButton("forward")
+
+    expect(await screen.findByRole("heading", { name: "Album" })).toBeInTheDocument()
+    expect(router.history.location.pathname).toBe("/album")
   })
 })

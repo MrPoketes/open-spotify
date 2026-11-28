@@ -12,11 +12,15 @@ export function useHistoryShortcuts() {
   useKeyboardShortcut("goForward", () => router.history.forward())
 
   useEffect(() => {
+    // Chromium itself goes back or forward when a side button's mouseup is not
+    // cancelled, so without preventDefault one press would move two pages.
     const goWithMouse = (event: MouseEvent) => {
       if (event.button === backButton) {
+        event.preventDefault()
         router.history.back()
       }
       if (event.button === forwardButton) {
+        event.preventDefault()
         router.history.forward()
       }
     }
