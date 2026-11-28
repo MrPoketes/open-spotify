@@ -1,7 +1,7 @@
-// jsdom has no View Transitions API. This one applies the update after the
-// current task, as Chromium does once it has captured the old state, and
-// finishes at once. A test can hold transitions mid-animation to check what
-// waits for them.
+// jsdom has no View Transitions API. This one applies the update a moment
+// later, as Chromium does once it has captured the old state, and finishes at
+// once. A test can hold transitions mid-animation to check what waits for
+// them.
 let isHolding = false
 let runningTransitionEnds: Array<() => void> = []
 

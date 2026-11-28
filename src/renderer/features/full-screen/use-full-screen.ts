@@ -36,10 +36,10 @@ const leaveFullScreen = Effect.suspend(() =>
 // a view transition, styled in app.css (docs/design.md, Full-screen now
 // playing). React must commit inside the update, or the browser would capture
 // the old state as the new one.
-const switchView = (showView: () => void, type: "enter-full-screen" | "leave-full-screen") =>
+const switchView = (changeView: () => void, type: "enter-full-screen" | "leave-full-screen") =>
   Effect.tryPromise({
     try: () =>
-      document.startViewTransition({ update: () => flushSync(showView), types: [type] }).finished,
+      document.startViewTransition({ update: () => flushSync(changeView), types: [type] }).finished,
     catch: (cause) => new ViewSwitchError({ cause }),
   }).pipe(Effect.catch((error) => Effect.logWarning("The full-screen view didn't switch", error)))
 
@@ -53,15 +53,16 @@ export function useFullScreen() {
   // it instead of dropping to the start of the page.
   const fullScreenButtonRef = useRef<HTMLButtonElement>(null)
   const shouldRestoreFocus = useRef(false)
-  // Reopening the view while it leaves skips the leaving animation, and the
-  // window must then stay in full screen for the reopened view.
-  const isViewRequested = useRef(false)
+  // Counts the times the view was asked to open or close. A leave that is
+  // overtaken, such as by reopening the view while it shrinks, skips its
+  // animation, and the window stays in full screen for the latest request.
+  const viewRequestCount = useRef(0)
 
   // Chromium skips a view transition when the window changes size during it,
   // so the window fills the screen before the view grows, and leaves full
   // screen only once the view has shrunk back into the bar.
   const enter = useCallback(() => {
-    isViewRequested.current = true
+    viewRequestCount.current += 1
     runtime.runFork(
       fillScreen.pipe(Effect.andThen(switchView(() => setFullScreen(true), "enter-full-screen"))),
     )
@@ -69,11 +70,14 @@ export function useFullScreen() {
 
   const leave = useCallback(() => {
     shouldRestoreFocus.current = true
-    isViewRequested.current = false
+    viewRequestCount.current += 1
+    const leaveRequest = viewRequestCount.current
     runtime.runFork(
       switchView(() => setFullScreen(false), "leave-full-screen").pipe(
         Effect.andThen(
-          Effect.suspend(() => (isViewRequested.current ? Effect.void : leaveFullScreen)),
+          Effect.suspend(() =>
+            viewRequestCount.current === leaveRequest ? leaveFullScreen : Effect.void,
+          ),
         ),
       ),
     )
