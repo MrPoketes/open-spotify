@@ -4,7 +4,7 @@ import { pageTitleClassName } from "./page-title-class-name"
 interface PageTitleProps {
   readonly title: ReactNode
   // Muted lines under the title, such as what the page shows.
-  readonly children: ReactNode
+  readonly children?: ReactNode
 }
 
 // The title a page without a page header opens with, and any lines under it.
