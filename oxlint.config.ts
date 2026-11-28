@@ -90,6 +90,7 @@ export default defineConfig({
     "open-spotify/no-fixed-style-lengths": "error",
     "open-spotify/no-inline-modifier-check": "error",
     "open-spotify/no-junk-drawer-modules": "error",
+    "open-spotify/no-layout-size-fakes": "error",
     "open-spotify/no-raw-invisible-characters": "error",
     "open-spotify/no-raw-sql": "error",
     "open-spotify/no-renderer-runtime-import": "error",

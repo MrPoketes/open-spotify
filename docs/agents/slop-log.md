@@ -5,6 +5,7 @@ the permanent fix (a lint rule or an `AGENTS.md` rule). Newest first.
 
 | Date       | Pattern                                                                                           | Fix                                                                         |
 | ---------- | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| 2026-11-28 | Three one-line copies of a `clientWidth` spy faking jsdom layout, too short for the copy check    | Custom rule `open-spotify/no-layout-size-fakes`                             |
 | 2026-11-28 | Abbreviated names (`db` as a parameter in 26 places and in an `AGENTS.md` example, PR #152)       | Custom rule `open-spotify/no-abbreviated-names`                             |
 | 2026-11-28 | Native `title` attributes on interactive controls, drawn by the OS outside the theme (PR #172)    | Custom rule `open-spotify/no-title-on-interactive-elements`                 |
 | 2026-11-28 | Pixel constants in `style` props that the theme's spacing token cannot scale (PR #159)            | `AGENTS.md` styling rule and `open-spotify/no-fixed-style-lengths`          |
