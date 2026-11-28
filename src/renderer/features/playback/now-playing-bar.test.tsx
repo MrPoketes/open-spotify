@@ -63,7 +63,7 @@ describe("NowPlayingBar", () => {
 
   // The bar rearranges itself as the window narrows; the keyboard order must
   // stay the same at every width.
-  it("reaches the seek bar, queue, device picker, and volume with Tab in that order", async () => {
+  it("reaches the seek bar, queue, device picker, mute, and volume with Tab in that order", async () => {
     await renderNowPlayingBar()
     const repeat = await screen.findByRole("button", { name: "Repeat" })
     const controlsAfterRepeat = [

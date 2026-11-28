@@ -86,8 +86,9 @@ lands, it keeps its earlier styling inside the new shell, and its section below 
   The main view and the right pane are sheets: `surface`, `radius-large` corners,
   `shadow-raised`, running down to the window's bottom margin. The gaps between them double as
   resize handles.
-- The now-playing bar floats over the bottom of the main view, 16 px in from its bottom and sides,
-  so it stays clear of the sidebar and the queue pane at their default widths in any window (see
+- The now-playing bar floats over the bottom of the main view, 16 px above its bottom and 16 px in
+  from its sides (less only when the main view is narrower than the bar's narrowest layout plus
+  those gaps), so it stays clear of the sidebar and the queue pane at their default widths in any window (see
   Now-playing bar and device picker). Page
   content scrolls behind it, and the main view's bottom padding (the bar's height plus twice that
   16 px gap) lets the last row scroll clear of it. Both lengths are steps of the `spacing` token
@@ -547,7 +548,7 @@ and the message says so.
 ### Now-playing bar and device picker
 
 The bar is a pill that floats over the bottom of the main view, centered on it, 16 px above its
-bottom edge and at least 16 px in from its sides: `surface` with a `border` hairline, lifted with
+bottom edge and 16 px in from its sides, except where its 264 px minimum leaves less room: `surface` with a `border` hairline, lifted with
 `shadow-overlay`, 72 px tall, with `rounded-pill` ends. It is at most 1200 px wide, so it does not
 stretch across a wide window, and shrinks with the main view down to 264 px, its narrowest layout.
 That fits beside the sidebar and the queue pane at their default widths (280 and 320 px) in the

@@ -61,19 +61,19 @@ read it under the same name without the `theme-` prefix.
 A color token works with every Tailwind color utility: `bg-<suffix>`, `text-<suffix>`,
 `border-<suffix>`, `fill-<suffix>`, and so on. For example, `color-muted` drives `text-muted`.
 
-| Token                   | Class suffix      | Purpose                                                         |
-| ----------------------- | ----------------- | --------------------------------------------------------------- |
-| `color-canvas`          | `canvas`          | The window, under the sidebar and the now-playing bar           |
-| `color-surface`         | `surface`         | The sheets: the main view and the right pane                    |
-| `color-surface-raised`  | `surface-raised`  | Inputs, tiles, toggle groups, hovered rows and cards            |
-| `color-surface-overlay` | `surface-overlay` | Menus, dialogs, the command palette, toasts                     |
-| `color-border`          | `border`          | Decorative dividers only; never the only edge of a control      |
-| `color-foreground`      | `foreground`      | Primary text and icons; the default text color                  |
-| `color-muted`           | `muted`           | Secondary text: artists, metadata, placeholders, inactive icons |
-| `color-accent`          | `accent`          | Primary actions, the playing track, progress                    |
-| `color-on-accent`       | `on-accent`       | Text and icons drawn on top of `accent`                         |
-| `color-focus`           | `focus`           | The keyboard focus ring around every focused control            |
-| `color-danger`          | `danger`          | Errors and destructive actions                                  |
+| Token                   | Class suffix      | Purpose                                                            |
+| ----------------------- | ----------------- | ------------------------------------------------------------------ |
+| `color-canvas`          | `canvas`          | The window, under the sidebar                                      |
+| `color-surface`         | `surface`         | The sheets (the main view and the right pane); the now-playing bar |
+| `color-surface-raised`  | `surface-raised`  | Inputs, tiles, toggle groups, hovered rows and cards               |
+| `color-surface-overlay` | `surface-overlay` | Menus, dialogs, the command palette, toasts                        |
+| `color-border`          | `border`          | Decorative dividers only; never the only edge of a control         |
+| `color-foreground`      | `foreground`      | Primary text and icons; the default text color                     |
+| `color-muted`           | `muted`           | Secondary text: artists, metadata, placeholders, inactive icons    |
+| `color-accent`          | `accent`          | Primary actions, the playing track, progress                       |
+| `color-on-accent`       | `on-accent`       | Text and icons drawn on top of `accent`                            |
+| `color-focus`           | `focus`           | The keyboard focus ring around every focused control               |
+| `color-danger`          | `danger`          | Errors and destructive actions                                     |
 
 ### Typography
 
@@ -99,10 +99,10 @@ A color token works with every Tailwind color utility: `bg-<suffix>`, `text-<suf
 
 ### Shadows
 
-| Token            | Class            | Purpose                                               |
-| ---------------- | ---------------- | ----------------------------------------------------- |
-| `shadow-raised`  | `shadow-raised`  | The sheets, and covers lifted off them                |
-| `shadow-overlay` | `shadow-overlay` | Overlays: menus, dialogs, the command palette, toasts |
+| Token            | Class            | Purpose                                                                     |
+| ---------------- | ---------------- | --------------------------------------------------------------------------- |
+| `shadow-raised`  | `shadow-raised`  | The sheets, and covers lifted off them                                      |
+| `shadow-overlay` | `shadow-overlay` | Overlays (menus, dialogs, the command palette, toasts); the now-playing bar |
 
 ### Artwork
 
