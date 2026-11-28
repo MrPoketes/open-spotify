@@ -24,11 +24,10 @@ interface SidebarProps {
   readonly savedCollapsed: boolean
 }
 
-// The steps and their timing are the sidebar utilities in app.css. Changes
-// the divider makes do not animate, so dragging it still follows the pointer
-// directly.
-const resizeClassName = ({ isAnimating }: SidebarCollapse) =>
-  isAnimating ? "sidebar-resizing" : ""
+// The steps and their timing are the pane and sidebar utilities in app.css.
+// Changes the divider makes do not animate, so dragging it still follows the
+// pointer directly.
+const resizeClassName = ({ isAnimating }: SidebarCollapse) => (isAnimating ? "pane-resizing" : "")
 
 const fadeClassName = ({ isCollapsed, isRailShown, isAnimating }: SidebarCollapse) => {
   if (isRailShown) return isAnimating ? "sidebar-rail-in" : ""

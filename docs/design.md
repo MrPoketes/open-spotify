@@ -840,6 +840,16 @@ sidebar's (see Accessibility), and the width is remembered. Its header holds the
 and a close button. Opening the pane moves focus into it, and closing it while focus is inside
 returns focus to the queue button.
 
+Opening slides the pane in from the window's right edge as it fades in (200 ms, `ease-out`), and
+the main view narrows with it, since it takes the rest of the row; closing is the reverse. The
+pane and its divider sit in a slot that widens from nothing to the pane's width while the pane
+stays pinned to its right edge, so the queue's text never reflows and its rows do not
+re-render while it slides. The slide uses the sidebar's width motion (`pane-resizing` and
+`queue-pane-sliding` in `app.css`). Pressing the queue button again mid-way turns the slide
+around from where it is. A closing pane takes no focus, and it leaves the page once it has slid
+out. Changes made with the divider are instant, so it still follows the pointer directly. The
+now-playing pill stays centered on the main view throughout, since it is anchored to it.
+
 The pane shows a "Now playing" section with the playing item and a "Next up" list, each under a
 credits label (see Type), 24 px apart. Both are numbered like a tracklist: a 20 px column of
 `text-xs` `muted` `tabular-nums` positions before library-row layouts (40 px artwork, the title,
@@ -1387,6 +1397,10 @@ Motion confirms an action; it never decorates.
   (see Toggle groups).
 - Collapsing and expanding the sidebar: its width changes over 200 ms, with its labels fading
   out first or in after over 120 ms (see Sidebar rail).
+- Opening and closing the queue pane: it slides the whole way in from the window's right edge
+  and fades over 200 ms, with the same width motion as the sidebar (see Queue pane). Panes
+  that change the main view's width are the one exception to the 8 px limit, since the main
+  view's edge moves with them.
 - Nothing animates on page load, and nothing loops except loading skeletons, which pulse.
 - Entering and leaving the full-screen view: the cover moves between the now-playing bar and the
   view over 280 ms, `ease-out`, with the title and the controls fading over 120 ms after it lands

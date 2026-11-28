@@ -253,17 +253,40 @@
 }
 
 /*
- * The sidebar collapses to its icon rail in two steps, so its text never wraps
- * or overflows while its width changes (src/renderer/features/shell/sidebar.tsx).
- * Collapsing fades the labels out, then narrows the sidebar as the rail's
- * artwork fades in. Expanding widens it, then fades the labels in. The main
- * view takes the rest of the row, so it resizes with every frame. Pane timing
- * from docs/design.md (Motion): 200 ms for the width, 120 ms for the labels.
+ * The panes beside the main view change width with one motion: the sidebar as
+ * it collapses to its icon rail or expands, and the queue pane as it opens or
+ * closes. The main view takes the rest of the row, so it resizes with every
+ * frame. Each pane adds this only while it animates, so dragging its divider
+ * still follows the pointer directly. Pane timing from docs/design.md
+ * (Motion): 200 ms.
+ *
+ * The sidebar changes in two steps, so its text never wraps or overflows while
+ * its width changes (src/renderer/features/shell/sidebar.tsx). Collapsing fades
+ * the labels out (120 ms), then narrows the sidebar as the rail's artwork
+ * fades in. Expanding widens it, then fades the labels in.
  */
-@utility sidebar-resizing {
-  transition-property: width, translate;
+@utility pane-resizing {
+  transition-property: width, translate, opacity;
   transition-duration: 200ms;
   transition-timing-function: var(--ease-out);
+}
+
+/*
+ * The queue pane slides in from the right edge as it fades in
+ * (src/renderer/features/queue/queue-pane.tsx). Its slot widens from nothing
+ * to the pane's own width, `auto`, which `interpolate-size` lets the width
+ * transition reach, and the pane is pinned to the slot's right edge. The clip
+ * hides the part of the pane still outside the slot but keeps its shadow
+ * above, below, and to the right. Closing narrows the slot back to nothing.
+ */
+@utility queue-pane-sliding {
+  interpolate-size: allow-keywords;
+  clip-path: inset(-100vmax -100vmax -100vmax 0);
+
+  @starting-style {
+    width: 0;
+    opacity: 0;
+  }
 }
 
 /*

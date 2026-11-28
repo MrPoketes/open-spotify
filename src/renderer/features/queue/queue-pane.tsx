@@ -21,12 +21,25 @@ import type { PlayerQueue } from "../spotify/spotify-player-queue"
 import { makeQueueContents } from "./queue-contents"
 import { QueuePosition } from "./queue-position"
 import { UpNextList } from "./up-next-list"
+import { useQueuePaneSlide, type QueuePaneSlide } from "./use-queue-pane-slide"
 
 interface QueuePaneProps {
   readonly ref: RefObject<HTMLElement | null>
   readonly isOpen: boolean
   readonly savedWidth: number
   readonly onClose: () => void
+}
+
+// The pane slides in from the right edge of its slot as the slot widens,
+// and the main view narrows with it (the utilities in app.css). Once the
+// pane is open its slot is as wide as the pane, so dragging the divider is
+// not animated. A closing pane is inert, so Tab never moves into it. The slot
+// is a flex item, which is never narrower than its contents unless it has
+// `min-w-0`, so without it the slot would hold the pane's full width.
+const slotClassName = (slide: QueuePaneSlide) => {
+  if (slide === "open") return ""
+  if (slide === "closing") return "pane-resizing queue-pane-sliding w-0 opacity-0"
+  return "pane-resizing queue-pane-sliding"
 }
 
 // The width lives here, not in the shell, so that resizing re-renders only
@@ -36,12 +49,16 @@ export function QueuePane({ ref, isOpen, savedWidth, onClose }: QueuePaneProps) 
   const runtime = use(RendererRuntimeContext)
   const [width, setWidth] = useState(savedWidth)
   const headingId = useId()
+  const { slide, finishSlide } = useQueuePaneSlide(isOpen)
 
-  if (!isOpen) {
+  if (slide === "closed") {
     return null
   }
   return (
-    <>
+    <div
+      className={`flex min-w-0 shrink-0 justify-end ${slotClassName(slide)}`}
+      onTransitionEnd={finishSlide}
+    >
       <PaneDivider
         label="Resize queue"
         paneSide="right"
@@ -54,6 +71,7 @@ export function QueuePane({ ref, isOpen, savedWidth, onClose }: QueuePaneProps) 
       />
       <aside
         ref={ref}
+        inert={slide === "closing"}
         aria-labelledby={headingId}
         tabIndex={-1}
         style={{ width }}
@@ -69,7 +87,7 @@ export function QueuePane({ ref, isOpen, savedWidth, onClose }: QueuePaneProps) 
           <QueueBody />
         </div>
       </aside>
-    </>
+    </div>
   )
 }
 
