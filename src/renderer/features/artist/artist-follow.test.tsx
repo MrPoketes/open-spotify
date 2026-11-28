@@ -1,7 +1,8 @@
-import { screen, within } from "@testing-library/react"
+import { screen, waitFor, within } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
 import { Effect, Stream } from "effect"
 import { beforeEach, describe, expect, it } from "vitest"
+import { SessionExpired } from "../../../shared/spotify-auth-replies"
 import { fakeElementWidth } from "../../lib/fake-element-width"
 import { installFakeIntersectionObserver } from "../../lib/fake-intersection-observer"
 import { fakeMainProcess } from "../../lib/fake-main-process"
@@ -30,7 +31,6 @@ const followingNorthboundStatic: SpotifyOverrides = () => ({
 })
 
 const notFollowingNorthboundStatic: SpotifyOverrides = () => ({
-  followedArtists: Stream.empty,
   isFollowingArtist: () => Effect.succeed(false),
 })
 
@@ -41,7 +41,7 @@ const rejectingFollows: SpotifyOverrides = (spotify) => ({
 })
 
 const renderArtistPageWithLibrary = async (overrides: SpotifyOverrides) => {
-  await renderScreen(
+  const router = await renderScreen(
     <StatusMessageProvider>
       <FollowedArtistChangesProvider>
         <FoldersProvider>
@@ -55,14 +55,14 @@ const renderArtistPageWithLibrary = async (overrides: SpotifyOverrides) => {
     fakeMainProcess(),
     spotifyApiFakeWithEmptyLibrary(overrides),
   )
-  return userEvent.setup()
+  return { user: userEvent.setup(), router }
 }
 
 const libraryArtistsSection = () => screen.queryByRole("region", { name: "Artists" })
 
 describe("Following an artist", () => {
   it("follows the artist from Follow, and adds them to the library's Artists section", async () => {
-    const user = await renderArtistPageWithLibrary(notFollowingNorthboundStatic)
+    const { user } = await renderArtistPageWithLibrary(notFollowingNorthboundStatic)
 
     await user.click(await screen.findByRole("button", { name: "Follow" }))
 
@@ -72,7 +72,7 @@ describe("Following an artist", () => {
   })
 
   it("unfollows the artist from Following, and takes them out of the library", async () => {
-    const user = await renderArtistPageWithLibrary(followingNorthboundStatic)
+    const { user } = await renderArtistPageWithLibrary(followingNorthboundStatic)
     expect(await screen.findByRole("region", { name: "Artists" })).toBeInTheDocument()
 
     await user.click(await screen.findByRole("button", { name: "Following" }))
@@ -82,7 +82,7 @@ describe("Following an artist", () => {
   })
 
   it("unfollows the artist from the More options menu", async () => {
-    const user = await renderArtistPageWithLibrary(followingNorthboundStatic)
+    const { user } = await renderArtistPageWithLibrary(followingNorthboundStatic)
     await screen.findByRole("button", { name: "Following" })
 
     await user.click(screen.getByRole("button", { name: "More options" }))
@@ -92,7 +92,7 @@ describe("Following an artist", () => {
   })
 
   it("goes back to Follow and says so when Spotify rejects the follow", async () => {
-    const user = await renderArtistPageWithLibrary(rejectingFollows)
+    const { user } = await renderArtistPageWithLibrary(rejectingFollows)
 
     await user.click(await screen.findByRole("button", { name: "Follow" }))
 
@@ -102,7 +102,7 @@ describe("Following an artist", () => {
   })
 
   it("copies the link to the artist from the More options menu", async () => {
-    const user = await renderArtistPageWithLibrary(followingNorthboundStatic)
+    const { user } = await renderArtistPageWithLibrary(followingNorthboundStatic)
     await screen.findByRole("button", { name: "Following" })
 
     await user.click(screen.getByRole("button", { name: "More options" }))
@@ -112,5 +112,41 @@ describe("Following an artist", () => {
     expect(await navigator.clipboard.readText()).toBe(
       "https://open.spotify.com/artist/fake-artist-0",
     )
+  })
+
+  // The library endpoints' reference pages leave artists out, so Spotify may
+  // refuse to answer; the rest of the page must still work.
+  it("offers neither Follow nor Unfollow, and still shows the artist, when Spotify cannot say which applies", async () => {
+    const { user } = await renderArtistPageWithLibrary(() => ({
+      isFollowingArtist: () =>
+        Effect.fail(new SpotifyResponseError({ status: 500, message: "Server error" })),
+    }))
+
+    expect(await screen.findByRole("heading", { name: "Albums" })).toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: "More options" }))
+    const menu = await screen.findByRole("menu")
+
+    expect(within(menu).queryByRole("menuitem", { name: /follow/i })).toBeNull()
+    expect(screen.queryByRole("button", { name: /^Follow/ })).toBeNull()
+  })
+
+  it("goes to the login screen when the session expired before Spotify said whether the user follows the artist", async () => {
+    const { router } = await renderArtistPageWithLibrary(() => ({
+      isFollowingArtist: () => Effect.fail(new SessionExpired()),
+    }))
+
+    await waitFor(() => expect(router.state.location.pathname).toBe("/login"))
+  })
+
+  it("goes to the login screen when following failed because the session expired", async () => {
+    const { user, router } = await renderArtistPageWithLibrary((spotify) => ({
+      ...notFollowingNorthboundStatic(spotify),
+      followArtist: () => Effect.fail(new SessionExpired()),
+    }))
+
+    await user.click(await screen.findByRole("button", { name: "Follow" }))
+
+    await waitFor(() => expect(router.state.location.pathname).toBe("/login"))
+    expect(screen.queryByText("Couldn't follow Northbound Static.")).toBeNull()
   })
 })

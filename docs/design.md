@@ -191,7 +191,7 @@ these sizes:
 | `text-xl`   | 20 px | Section headings; the full-screen view's artists                           |
 | `text-3xl`  | 30 px | Titles of login, onboarding, and not-found pages                           |
 | `text-5xl`  | 48 px | Home's greeting; titles of search, Settings, page headers, full screen     |
-| `text-7xl`  | 72 px | An artist's name over their picture, in a main view 768 px wide or more    |
+| `text-7xl`  | 72 px | An artist's name over their picture, on a page 768 px wide or more         |
 
 Weights: 400 for body, 500 for resting toggle options, 600 for emphasis, buttons, and active
 items, 700 for headings. Headings from `text-xl` up use `font-display` (lint enforces it) and
@@ -991,7 +991,7 @@ running off the edges, with the name set over it
   takes its own background. Every color is a theme token; the picture is the only thing outside
   the theme.
 - **The name.** Bottom-left over the picture, in the page title's style at `text-5xl`, and
-  `text-7xl` once the main view is 768 px wide or more. The details line under it is the shared
+  `text-7xl` once the page's content is 768 px wide or more. The details line under it is the shared
   one: "Artist", then the genres when Spotify lists any. Spotify no longer gives
   development-mode apps an artist's followers, so there is no follower count.
 - **Parallax.** As the main view scrolls its first 440 px, the picture moves down by 176 px, so

@@ -168,9 +168,9 @@ interface PageHeaderLoadingProps {
 export function PageHeaderLoading({ message, hasBackdrop = false }: PageHeaderLoadingProps) {
   if (hasBackdrop) {
     return (
-      <div className="flex min-h-88 flex-col justify-end gap-4">
+      <div className="@container flex min-h-88 flex-col justify-end gap-4">
         <output className="sr-only">{message}</output>
-        <Skeleton className="h-18 w-1/2" />
+        <Skeleton className="h-12 w-1/2 @3xl:h-18" />
         <Skeleton className="h-4 w-1/4 rounded-small" />
       </div>
     )

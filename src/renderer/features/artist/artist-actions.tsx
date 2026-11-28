@@ -1,8 +1,10 @@
+import { Navigate } from "@tanstack/react-router"
 import { Effect } from "effect"
 import { Shuffle } from "lucide-react"
 import { Button } from "../../ui/button"
 import { IconButton } from "../../ui/icon-button"
 import { Skeleton } from "../../ui/skeleton"
+import { loginDestinationFor } from "../login/login-destination"
 import { ContextPlayButton } from "../playback/context-play-button"
 import { usePlayerCommandFromPage } from "../playback/use-player-command-from-page"
 import type { Artist } from "../spotify/spotify-artist"
@@ -36,7 +38,8 @@ function FollowButton({ follow }: { readonly follow: ArtistFollow }) {
     return <Skeleton className="h-9 w-24" />
   }
   if (follow.status === "unknown") {
-    return null
+    const loginDestination = loginDestinationFor(follow.error)
+    return loginDestination === null ? null : <Navigate {...loginDestination} />
   }
   return (
     <Button variant="outline" onClick={follow.toggle}>

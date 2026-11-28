@@ -13,8 +13,9 @@ import type { Artist } from "../spotify/spotify-artist"
 export type ArtistFollow =
   | { readonly status: "loading" }
   // Spotify did not say whether the user follows the artist, so the page
-  // offers neither Follow nor Unfollow rather than guess.
-  | { readonly status: "unknown" }
+  // offers neither Follow nor Unfollow rather than guess. A lost session goes
+  // to login instead.
+  | { readonly status: "unknown"; readonly error: SpotifyApiError }
   | { readonly status: "known"; readonly isFollowing: boolean; readonly toggle: () => void }
 
 const loadIsFollowing = Effect.fn("loadIsFollowing")(function* (artistUri: string) {
@@ -46,7 +47,7 @@ export function useArtistFollow(artist: Artist): ArtistFollow {
     return { status: "loading" }
   }
   if (following.state.status === "failed") {
-    return { status: "unknown" }
+    return { status: "unknown", error: following.state.error }
   }
 
   const displayFollowing = (isFollowing: boolean) => {

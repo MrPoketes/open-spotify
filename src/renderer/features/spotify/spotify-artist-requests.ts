@@ -24,7 +24,7 @@ const libraryUrl = (path: "" | "/contains", artistUri: string) =>
 const LibraryContains = Schema.Tuple([Schema.Boolean])
 
 // An artist, their discography, and whether the user follows them, fetched
-// with SpotifyApi's getJson and changed with its send.
+// with SpotifyApi's getJson and changed with its sendCommand.
 export const artistRequests = <E>(
   getJson: <A>(url: string, responseSchema: Schema.Decoder<A>) => Effect.Effect<A, E>,
   sendCommand: (request: HttpClientRequest.HttpClientRequest) => Effect.Effect<void, E>,
