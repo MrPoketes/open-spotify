@@ -186,4 +186,21 @@ describe("TrackList", () => {
 
     expect(listRenders).toBe(0)
   })
+
+  // Re-measuring the virtualiser at the starting density on mount would render
+  // every visible row twice before anything changes.
+  it("does not re-measure rows at the starting density on mount", async () => {
+    let listRenders = 0
+    await renderTrackList("comfortable", {
+      layout: "playlist",
+      trackCount: 20,
+      spotifyApi: spotifyApiFakeWith(() => ({ getPlaybackState: Effect.succeedNone })),
+      onRender: () => (listRenders += 1),
+    })
+    await screen.findByRole("row", { name: "Track 1 by Mira Kaelin" })
+
+    // One initial commit before the tbody ref attaches, then one commit once
+    // the virtualiser reads the main view's size.
+    expect(listRenders).toBe(2)
+  })
 })

@@ -76,6 +76,13 @@ const addTrackItems = (
   ]
 }
 
+// Pure check matching trackMenuItems so closed rows can skip menu hooks and
+// still keep local files from opening an empty menu.
+export const hasTrackMenuItems = ({ trackId, artists, album }: TrackListEntry) =>
+  trackId !== null ||
+  (album !== null && album.id !== null) ||
+  artists.some((artist) => artist.id !== null)
+
 // Only the actions that lead somewhere: a track on an album page has no
 // album to go to, and a local file has no Spotify link.
 export function trackMenuItems(

@@ -25,7 +25,7 @@ export function useActionAfterMenuCloses(opener: RefObject<HTMLElement | null>) 
   const runChosenAction = () => {
     const action = chosenAction.current
     if (action === null) {
-      return isFocusLeftWithMenu()
+      return isFocusLeftWithMenu() ? opener.current : false
     }
     chosenAction.current = null
     opener.current?.focus({ preventScroll: true })

@@ -1,22 +1,33 @@
 import { Effect } from "effect"
-import { useCallback } from "react"
+import { useCallback, useMemo } from "react"
 import { maximumPageSize, SpotifyApi } from "../spotify/spotify-api"
 import type { Playlist, PlaylistItem, PlaylistItemsPage } from "../spotify/spotify-playlist"
 import { formatListDuration } from "../track-list/format-duration"
 import { PageFailedAlert } from "../track-list/page-failed-alert"
 import { TrackList } from "../track-list/track-list"
+import type { TrackListEntry } from "../track-list/track-row"
 import { usePagedItems } from "../track-list/use-paged-items"
 import { PlaylistHeader } from "./playlist-header"
 import { playlistTrackEntry } from "./playlist-track-entry"
 
+interface LoadedPlaylistTrack {
+  readonly durationMs: number
+  readonly entry: TrackListEntry
+}
+
 // A removed track counts as loaded, with no length.
-const loadedDurationsMs = (items: ReadonlyArray<PlaylistItem | undefined>) =>
-  items.filter((item) => item !== undefined).map(({ item }) => item?.durationMs ?? 0)
+const toLoadedTrack = (playlistItem: PlaylistItem): LoadedPlaylistTrack => ({
+  durationMs: playlistItem.item?.durationMs ?? 0,
+  entry: playlistTrackEntry(playlistItem),
+})
+
+const loadedDurationsMs = (items: ReadonlyArray<LoadedPlaylistTrack | undefined>) =>
+  items.filter((item) => item !== undefined).map(({ durationMs }) => durationMs)
 
 const loadItemsPage = Effect.fn("loadItemsPage")(function* (playlistId: string, offset: number) {
   const spotify = yield* SpotifyApi
   const page = yield* spotify.getPlaylistItemsPage(playlistId, offset)
-  return page.items
+  return page.items.map(toLoadedTrack)
 })
 
 interface PlaylistTracksProps {
@@ -26,13 +37,13 @@ interface PlaylistTracksProps {
 
 export function PlaylistTracks({ playlist, firstPage }: PlaylistTracksProps) {
   const playlistId = playlist.id
+  const firstPageTracks = useMemo(() => firstPage.items.map(toLoadedTrack), [firstPage.items])
   const loadPage = useCallback((offset: number) => loadItemsPage(playlistId, offset), [playlistId])
-  const tracks = usePagedItems({ firstPage: firstPage.items, pageSize: maximumPageSize, loadPage })
-
-  const trackAt = (index: number) => {
-    const playlistItem = tracks.items[index]
-    return playlistItem === undefined ? undefined : playlistTrackEntry(playlistItem)
-  }
+  const tracks = usePagedItems({
+    firstPage: firstPageTracks,
+    pageSize: maximumPageSize,
+    loadPage,
+  })
 
   return (
     <div className="flex flex-col gap-8">
@@ -44,7 +55,7 @@ export function PlaylistTracks({ playlist, firstPage }: PlaylistTracksProps) {
         label="Tracks"
         layout="playlist"
         trackCount={firstPage.total}
-        trackAt={trackAt}
+        trackAt={(index) => tracks.items[index]?.entry}
         playbackStartAt={(index) => ({ contextUri: playlist.uri, offset: { position: index } })}
         onRowsRendered={tracks.loadRange}
       />

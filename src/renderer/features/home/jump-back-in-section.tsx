@@ -1,3 +1,4 @@
+import { memo } from "react"
 import { useLoad, type LoadState } from "../../lib/use-load"
 import { CardGrid } from "../../ui/card-grid"
 import { LoadingSkeleton } from "../../ui/loading-skeleton"
@@ -45,7 +46,9 @@ interface JumpBackInSectionProps {
 
 // Cards for the albums, playlists, and artists the user recently played from.
 // Each one is looked up once the play history has loaded.
-export function JumpBackInSection({ recentlyPlayed }: JumpBackInSectionProps) {
+export const JumpBackInSection = memo(function JumpBackInSection({
+  recentlyPlayed,
+}: JumpBackInSectionProps) {
   if (recentlyPlayed.status === "loading") {
     return (
       <PageSection title={title}>
@@ -60,4 +63,4 @@ export function JumpBackInSection({ recentlyPlayed }: JumpBackInSectionProps) {
   }
   const contexts = recentPageContexts(recentlyPlayed.value)
   return contexts.length === 0 ? null : <JumpBackInCards contexts={contexts} />
-}
+})

@@ -1,4 +1,12 @@
-import { useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react"
+import {
+  useCallback,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type RefObject,
+} from "react"
+import { useLatestRef } from "../../lib/use-latest-ref"
 import { targetRowForKey } from "../../ui/use-roving-focus"
 
 interface RowFocusOptions {
@@ -20,6 +28,7 @@ export function useRowFocus({
 }: RowFocusOptions) {
   const [focusedIndex, setFocusedIndex] = useState(initialFocusedIndex ?? 0)
   const focusPending = useRef(initialFocusedIndex !== undefined)
+  const latest = useLatestRef({ focusedIndex, rowCount, scrollToIndex })
 
   // Focus moves in the commit that mounts the row. The row that had focus may
   // have just scrolled out of the DOM, and a passive effect would leave focus
@@ -37,21 +46,29 @@ export function useRowFocus({
   })
 
   // Focuses the row at a position, or the last row if the list is shorter.
-  const focusRow = (index: number) => {
-    const targetRow = Math.min(index, rowCount - 1)
-    focusPending.current = true
-    setFocusedIndex(targetRow)
-    scrollToIndex(targetRow)
-  }
+  const focusRow = useCallback(
+    (index: number) => {
+      const targetRow = Math.min(index, latest.current.rowCount - 1)
+      focusPending.current = true
+      setFocusedIndex(targetRow)
+      latest.current.scrollToIndex(targetRow)
+    },
+    [latest],
+  )
 
-  const onKeyDown = (event: KeyboardEvent) => {
-    const targetRow = targetRowForKey(event, focusedIndex, rowCount)
-    if (targetRow === undefined) {
-      return
-    }
-    event.preventDefault()
-    focusRow(targetRow)
-  }
+  // Kept stable across focus changes so memoised rows do not re-render when
+  // another row takes focus.
+  const onKeyDown = useCallback(
+    (event: KeyboardEvent) => {
+      const targetRow = targetRowForKey(event, latest.current.focusedIndex, latest.current.rowCount)
+      if (targetRow === undefined) {
+        return
+      }
+      event.preventDefault()
+      focusRow(targetRow)
+    },
+    [focusRow, latest],
+  )
 
   return { focusedIndex, setFocusedIndex, onKeyDown, focusRow }
 }

@@ -1,19 +1,17 @@
 import { Link } from "@tanstack/react-router"
 import { Clock, Volume2 } from "lucide-react"
-import { useId, type CSSProperties, type KeyboardEvent } from "react"
+import { memo, useId, type CSSProperties, type KeyboardEvent } from "react"
 import type { TrackListDensity } from "../../../shared/track-list-density"
 import { Artwork, type ArtworkSource } from "../../ui/artwork"
 import { ContextMenu } from "../../ui/context-menu"
 import { creditsLabelClassName } from "../../ui/credits-label-class-name"
 import { Skeleton } from "../../ui/skeleton"
 import { ArtistLinks } from "../artist/artist-links"
-import { useAddToFolder } from "../folders/use-add-to-folder"
 import { formatArtistNames } from "../spotify/format-artist-names"
 import type { SimplifiedArtist } from "../spotify/spotify-artist"
 import { spotifyItemKinds } from "../spotify/spotify-item-kinds"
-import { useEditablePlaylists } from "../track-actions/editable-playlists"
-import { trackMenuItems } from "../track-actions/track-menu-items"
-import { useTrackActions } from "../track-actions/use-track-actions"
+import { TrackContextMenuItems } from "../track-actions/track-context-menu-items"
+import { hasTrackMenuItems } from "../track-actions/track-menu-items"
 import { formatTrackDuration } from "./format-duration"
 import { trackRowHeight } from "./track-row-height"
 
@@ -99,25 +97,25 @@ export function TrackListHeader({ layout }: { readonly layout: TrackListLayout }
   )
 }
 
-// The place a row takes in the virtualised list: where it sits, whether it is
-// the tab stop, and how it reports focus and keys.
-interface TrackRowSlot {
+interface RowStyleOptions {
   readonly index: number
   readonly tabIndex: 0 | -1
   readonly isHighlighted: boolean
-  // The row holds the track that the active device plays or has paused.
-  readonly isCurrentItem: boolean
   readonly offset: number
+  readonly layout: TrackListLayout
+  readonly density: TrackListDensity
   readonly onFocus: () => void
-  readonly onKeyDown: (event: KeyboardEvent) => void
-  readonly onPlay: () => void
 }
 
-const rowAttributes = (
-  { index, tabIndex, isHighlighted, offset, onFocus }: TrackRowSlot,
-  layout: TrackListLayout,
-  density: TrackListDensity,
-) => ({
+const rowAttributes = ({
+  index,
+  tabIndex,
+  isHighlighted,
+  offset,
+  layout,
+  density,
+  onFocus,
+}: RowStyleOptions) => ({
   "aria-rowindex": index + 2,
   "data-index": index,
   "aria-current": isHighlighted ? ("true" as const) : undefined,
@@ -196,15 +194,11 @@ interface TrackCellsProps {
   readonly entry: TrackListEntry
   readonly layout: TrackListLayout
   readonly density: TrackListDensity
-  readonly slot: TrackRowSlot
+  readonly tabIndex: 0 | -1
+  readonly isCurrentItem: boolean
 }
 
-function TrackCells({
-  entry,
-  layout,
-  density,
-  slot: { tabIndex, isCurrentItem },
-}: TrackCellsProps) {
+function TrackCells({ entry, layout, density, tabIndex, isCurrentItem }: TrackCellsProps) {
   return (
     <>
       <td className="flex min-w-0 items-center gap-3">
@@ -262,37 +256,62 @@ interface TrackRowProps {
   readonly entry: TrackListEntry | undefined
   readonly layout: TrackListLayout
   readonly density: TrackListDensity
-  readonly slot: TrackRowSlot
+  readonly index: number
+  readonly tabIndex: 0 | -1
+  readonly isHighlighted: boolean
+  // The row holds the track that the active device plays or has paused.
+  readonly isCurrentItem: boolean
+  readonly offset: number
+  readonly onFocusRow: (index: number) => void
+  readonly onKeyDown: (event: KeyboardEvent) => void
+  readonly onPlayRow: (index: number) => void
 }
 
 // A placeholder and the track that replaces it are the same element, so a
 // row keeps keyboard focus when its page arrives. Each disc of an album is
-// its own list, so a row's position is also its track number.
-export function TrackRow({ entry, layout, density, slot }: TrackRowProps) {
-  const trackActions = useTrackActions()
-  const editablePlaylists = useEditablePlaylists()
-  const addToFolder = useAddToFolder()
+// its own list, so a row's position is also its track number. Memoised so
+// focusing, playing, or loading one row does not re-render every other row.
+export const TrackRow = memo(function TrackRow({
+  entry,
+  layout,
+  density,
+  index,
+  tabIndex,
+  isHighlighted,
+  isCurrentItem,
+  offset,
+  onFocusRow,
+  onKeyDown,
+  onPlayRow,
+}: TrackRowProps) {
   const playingTextId = useId()
   // A row that is still loading has no actions yet, and a row whose actions
   // would all lead nowhere, such as a local file's, opens no menu.
   const trackMenu =
-    entry === undefined
-      ? null
-      : {
+    entry !== undefined && hasTrackMenuItems(entry)
+      ? {
           label: `Actions for ${entry.title}`,
-          items: trackMenuItems(entry, trackActions, {
-            editablePlaylists: editablePlaylists.state,
-            addToFolder,
-          }),
+          renderItems: (onChoose: (action: () => void) => void) => (
+            <TrackContextMenuItems entry={entry} onChoose={onChoose} />
+          ),
         }
+      : null
 
   return (
     <ContextMenu menu={trackMenu}>
       <tr
-        {...rowAttributes(slot, layout, density)}
-        aria-label={accessibleName(slot.index, entry)}
-        aria-describedby={slot.isCurrentItem ? playingTextId : undefined}
-        onDoubleClick={entry === undefined ? undefined : slot.onPlay}
+        {...rowAttributes({
+          index,
+          tabIndex,
+          isHighlighted,
+          offset,
+          layout,
+          density,
+          onFocus: () => onFocusRow(index),
+        })}
+        aria-label={accessibleName(index, entry)}
+        aria-describedby={isCurrentItem ? playingTextId : undefined}
+        onDoubleClick={entry === undefined ? undefined : () => onPlayRow(index)}
         onKeyDown={(event) => {
           // Enter on a link in the row follows the link instead.
           if (
@@ -300,22 +319,24 @@ export function TrackRow({ entry, layout, density, slot }: TrackRowProps) {
             event.target === event.currentTarget &&
             entry !== undefined
           ) {
-            slot.onPlay()
+            onPlayRow(index)
           }
-          slot.onKeyDown(event)
+          onKeyDown(event)
         }}
       >
-        <PositionCell
-          index={slot.index}
-          isCurrentItem={slot.isCurrentItem}
-          playingTextId={playingTextId}
-        />
+        <PositionCell index={index} isCurrentItem={isCurrentItem} playingTextId={playingTextId} />
         {entry === undefined ? (
           <PlaceholderCells layout={layout} density={density} />
         ) : (
-          <TrackCells entry={entry} layout={layout} density={density} slot={slot} />
+          <TrackCells
+            entry={entry}
+            layout={layout}
+            density={density}
+            tabIndex={tabIndex}
+            isCurrentItem={isCurrentItem}
+          />
         )}
       </tr>
     </ContextMenu>
   )
-}
+})

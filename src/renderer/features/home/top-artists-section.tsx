@@ -1,3 +1,4 @@
+import { memo } from "react"
 import { CardGrid } from "../../ui/card-grid"
 import { artistCard } from "../artist/artist-card"
 import { useWithFolderMenu } from "../folders/use-with-folder-menu"
@@ -5,7 +6,11 @@ import type { Artist } from "../spotify/spotify-artist"
 import { TopItemsSection } from "./top-items-section"
 import type { TopItems } from "./use-top-items"
 
-export function TopArtistsSection({ topArtists }: { readonly topArtists: TopItems<Artist> }) {
+export const TopArtistsSection = memo(function TopArtistsSection({
+  topArtists,
+}: {
+  readonly topArtists: TopItems<Artist>
+}) {
   const withFolderMenu = useWithFolderMenu()
   return (
     <TopItemsSection
@@ -19,4 +24,4 @@ export function TopArtistsSection({ topArtists }: { readonly topArtists: TopItem
       )}
     />
   )
-}
+})

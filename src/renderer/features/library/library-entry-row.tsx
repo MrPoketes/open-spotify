@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router"
 import { Pin, PinOff } from "lucide-react"
 import { use, type KeyboardEvent, type ReactElement, type ReactNode } from "react"
 import { ArtworkSummary, SummaryArtworkTile } from "../../ui/artwork-summary"
-import { ContextMenu } from "../../ui/context-menu"
+import { ContextMenu, type ContextMenuTriggerProps } from "../../ui/context-menu"
 import { rowActionClassName } from "../../ui/row-action-class-name"
 import { sidebarRowClassNames } from "../../ui/sidebar-row-class-names"
 import { Tooltip } from "../../ui/tooltip"
@@ -115,7 +115,7 @@ function DraggableLibraryRow({ entry, disabled, children }: DraggableLibraryRowP
 interface LibraryEntryMenuProps {
   readonly entry: LibraryEntry
   readonly enabled: boolean
-  readonly children: ReactElement
+  readonly children: ReactElement<ContextMenuTriggerProps>
 }
 
 // Reads the folder tree here instead of in LibraryEntryRow so folder changes

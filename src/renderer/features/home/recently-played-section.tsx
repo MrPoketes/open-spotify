@@ -1,3 +1,4 @@
+import { memo } from "react"
 import type { LoadState } from "../../lib/use-load"
 import { PageSection } from "../../ui/page-section"
 import type { SpotifyApiError } from "../spotify/spotify-api"
@@ -16,7 +17,10 @@ interface RecentlyPlayedSectionProps {
   readonly onRetry: () => void
 }
 
-export function RecentlyPlayedSection({ recentlyPlayed, onRetry }: RecentlyPlayedSectionProps) {
+export const RecentlyPlayedSection = memo(function RecentlyPlayedSection({
+  recentlyPlayed,
+  onRetry,
+}: RecentlyPlayedSectionProps) {
   if (recentlyPlayed.status === "loaded" && recentlyPlayed.value.length === 0) {
     return null
   }
@@ -40,4 +44,4 @@ export function RecentlyPlayedSection({ recentlyPlayed, onRetry }: RecentlyPlaye
       </LoadedContent>
     </PageSection>
   )
-}
+})

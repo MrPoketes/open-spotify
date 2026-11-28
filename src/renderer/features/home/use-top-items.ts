@@ -1,5 +1,5 @@
 import type { Effect } from "effect"
-import { useState } from "react"
+import { useCallback, useMemo, useState } from "react"
 import type { RendererServices } from "../../lib/renderer-runtime"
 import { loadOnce, type LoadState } from "../../lib/use-load"
 import { useStreamValue } from "../../lib/use-stream-value"
@@ -23,19 +23,24 @@ export function useTopItems<A>(
   ) => Effect.Effect<ReadonlyArray<A>, SpotifyApiError, RendererServices>,
   failureMessage: string,
 ): TopItems<A> {
-  const startLoad = (timeRange: TimeRange) => ({
-    timeRange,
-    states: loadOnce(loadTopItems(timeRange), failureMessage),
-  })
+  const startLoad = useCallback(
+    (timeRange: TimeRange) => ({
+      timeRange,
+      states: loadOnce(loadTopItems(timeRange), failureMessage),
+    }),
+    [loadTopItems, failureMessage],
+  )
   const [load, setLoad] = useState(() => startLoad(defaultTimeRange))
   const state = useStreamValue(load.states, { status: "loading" } as const)
-  const showTimeRange = (timeRange: TimeRange) => setLoad(startLoad(timeRange))
-  return {
-    timeRange: load.timeRange,
-    state,
-    showTimeRange,
-    retry: () => showTimeRange(load.timeRange),
-  }
+  const showTimeRange = useCallback(
+    (timeRange: TimeRange) => setLoad(startLoad(timeRange)),
+    [startLoad],
+  )
+  const retry = useCallback(() => setLoad((current) => startLoad(current.timeRange)), [startLoad])
+  return useMemo(
+    () => ({ timeRange: load.timeRange, state, showTimeRange, retry }),
+    [load.timeRange, state, showTimeRange, retry],
+  )
 }
 
 // A section is hidden when it has nothing to show by default. Once the user

@@ -4,25 +4,33 @@ import { cn } from "./class-names"
 import { leaveShortcutsToTheWindow } from "./leave-shortcuts-to-the-window"
 import { menuRowClassName } from "./menu-row-class-name"
 
-// shadcn/ui's Dropdown Menu, restyled to docs/design.md (Menus). Base UI
-// builds its Context Menu from the same Menu parts, so context menus use
-// these too (see context-menu.tsx).
+// shadcn/ui's Dropdown Menu, restyled to docs/design.md (Menus). Both menu
+// buttons and context menus mount Base UI's Menu with these parts (see
+// context-menu.tsx).
 
 type DropdownMenuContentProps = MenuPrimitive.Popup.Props &
-  Pick<MenuPrimitive.Positioner.Props, "align" | "side">
+  Pick<MenuPrimitive.Positioner.Props, "align" | "side" | "anchor" | "positionMethod">
 
 // The gap between a menu and its button is a margin, rather than Base UI's
 // offset in pixels, so it follows the theme's spacing step.
 export function DropdownMenuContent({
   align,
   side,
+  anchor,
+  positionMethod,
   className,
   onKeyDown,
   ...props
 }: DropdownMenuContentProps) {
   return (
     <MenuPrimitive.Portal>
-      <MenuPrimitive.Positioner align={align} side={side} className="isolate z-50">
+      <MenuPrimitive.Positioner
+        align={align}
+        side={side}
+        anchor={anchor}
+        positionMethod={positionMethod}
+        className="isolate z-50"
+      >
         <MenuPrimitive.Popup
           data-slot="dropdown-menu-content"
           onKeyDown={(event) => {

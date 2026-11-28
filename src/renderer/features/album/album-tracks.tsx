@@ -1,3 +1,4 @@
+import { useMemo } from "react"
 import { PageSection } from "../../ui/page-section"
 import type { AlbumTrack } from "../spotify/spotify-album"
 import type { Image } from "../spotify/spotify-image"
@@ -67,7 +68,7 @@ function DiscTracks({ album, disc, label, highlightedTrackId }: DiscTracksProps)
 }
 
 export function AlbumTracks({ album, tracks, highlightedTrackId }: AlbumTracksProps) {
-  const discs = discsOf(tracks, album.images)
+  const discs = useMemo(() => discsOf(tracks, album.images), [tracks, album.images])
   const [firstDisc] = discs
   if (firstDisc === undefined) {
     return null
