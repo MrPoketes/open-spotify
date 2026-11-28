@@ -59,11 +59,12 @@ function AppShellLayout({
       <ThisComputerProvider savedPlayOnThisComputer={savedPlayOnThisComputer}>
         <LibraryPlaylistsProvider>
           <FoldersProvider>
-            <div className="flex h-screen flex-col gap-1 p-2 pb-0">
+            <div className="flex h-screen flex-col p-2">
               <div className="flex min-h-0 flex-1">
                 <Sidebar savedWidth={savedSidebarWidth} savedCollapsed={savedSidebarCollapsed} />
-                {/* The top bar floats over the main view, so a page's artwork wash shows behind it. */}
-                <div className="relative isolate flex min-w-0 flex-1 flex-col overflow-hidden rounded-large bg-surface shadow-raised main-view-timeline-scope">
+                {/* The top bar floats over the main view, so a page's artwork wash shows
+                    behind it, and the now-playing bar floats over its bottom. */}
+                <div className="relative isolate flex min-w-0 flex-1 flex-col overflow-hidden rounded-large bg-surface shadow-raised main-view-anchor main-view-timeline-scope">
                   <TopBar />
                   <main className="min-h-0 flex-1 scroll-pt-(--top-bar-height) overflow-y-auto px-8 pt-(--main-view-content-top) pb-(--main-view-content-bottom) main-view-scroll-timeline">
                     <TrackListDensityProvider savedDensity={savedTrackListDensity}>

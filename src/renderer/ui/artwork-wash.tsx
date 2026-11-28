@@ -6,9 +6,9 @@ const placementClassNames = {
   // below, and scrolls away with the page. Its parent must start at the top of
   // the page.
   page: "-inset-x-8 -top-(--main-view-content-top) h-96 mask-b-from-0%",
-  // Sits behind what plays at the start of the now-playing bar, and fades into
-  // the canvas to the right and above it.
-  nowPlaying: "inset-y-0 left-0 w-1/3 mask-r-from-0% mask-t-from-50%",
+  // Sits behind what plays at the rounded start of the now-playing bar, and
+  // fades into the bar to the right and above it.
+  nowPlaying: "inset-y-0 left-0 w-1/3 rounded-l-pill mask-r-from-0% mask-t-from-50%",
 }
 
 interface ArtworkWashProps {

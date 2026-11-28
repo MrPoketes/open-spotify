@@ -46,7 +46,8 @@ export function ArtworkSummary({ artwork, title, details, size = "row" }: Artwor
   return (
     <div className="flex min-w-0 items-center gap-3">
       <SummaryArtworkTile artwork={artwork} size={size} />
-      <div className={cn("flex min-w-0 flex-col", isLead && "gap-0.5")}>
+      {/* A narrow now-playing bar shows the cover alone (docs/design.md). */}
+      <div className={cn("flex min-w-0 flex-col", isLead && "hidden gap-0.5 @2xl:flex")}>
         <span className={cn("truncate text-sm", isLead && "font-semibold")}>{title}</span>
         <span className="truncate text-xs text-muted">{details}</span>
       </div>

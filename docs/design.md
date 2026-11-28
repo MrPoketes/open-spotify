@@ -50,8 +50,9 @@ with the precision of the liner notes on the back, small, aligned, and numbered.
 direction, and what else was weighed, is in
 [decision 0008](decisions/0008-liner-notes-design-direction-on-shadcn.md).
 
-- **One lit sheet.** The main view is the only raised surface. The sidebar and the now-playing
-  bar sit on the bare `canvas`, so the eye goes to the content.
+- **One lit sheet.** The main view is the only raised surface. The sidebar sits on the bare
+  `canvas`, so the eye goes to the content, and the now-playing bar floats over the sheet's
+  bottom edge as a pill, like a record's center label over its grooves.
 - **Warm black and paper white.** The default theme's neutrals are warm, like a sleeve's card and
   print, with the coral of the app icon as the one accent.
 - **Artwork carries the color.** Covers lift off the sheet with `shadow-raised`, and the artwork
@@ -73,16 +74,25 @@ lands, it keeps its earlier styling inside the new shell, and its section below 
 │  on canvas   │ │  main view: the raised sheet    │ │ │  pane    │ │
 │              │ │  content padding: 32 px         │ │ │ (sheet)  │ │
 │  200–420 px  │ │  fluid                          │ │ │ 280–400  │ │
-│  default 280 │ ╰─────────────────────────────────╯ │ ╰──────────╯ │
-├──────────────┴─────────────────────────────────────┴──────────────┤
-│ now-playing bar on canvas, 80 px                                  │
-└───────────────────────────────────────────────────────────────────┘
+│  default 280 │ │   ╭─────────────────────────╮   │ │ │          │ │
+│              │ │   │ now-playing pill, 72 px │   │ │ │          │ │
+│              │ │   ╰─────────────────────────╯   │ │ │          │ │
+│              │ ╰─────────────────────────────────╯ │ ╰──────────╯ │
+└──────────────┴─────────────────────────────────────┴──────────────┘
 ```
 
 - The sidebar collapses to a 72 px icon rail (see Sidebar rail).
-- The window is `canvas` with an 8 px margin. The sidebar and the now-playing bar sit on it with
-  no panel of their own. The main view and the right pane are sheets: `surface`, `radius-large`
-  corners, `shadow-raised`. The gaps between them double as resize handles.
+- The window is `canvas` with an 8 px margin. The sidebar sits on it with no panel of its own.
+  The main view and the right pane are sheets: `surface`, `radius-large` corners,
+  `shadow-raised`, running down to the window's bottom margin. The gaps between them double as
+  resize handles.
+- The now-playing bar floats over the bottom of the main view, 16 px above its bottom and 16 px in
+  from its sides (less only when the main view is narrower than the bar's narrowest layout plus
+  those gaps), so it stays clear of the sidebar and the queue pane at their default widths in any window (see
+  Now-playing bar and device picker). Page
+  content scrolls behind it, and the main view's bottom padding (the bar's height plus twice that
+  16 px gap) lets the last row scroll clear of it. Both lengths are steps of the `spacing` token
+  (`--now-playing-bar-height` and `--main-view-content-bottom` in `app.css`).
 - The top bar is 56 px tall and floats over the top of the main view. Its left end holds Home,
   Back, and Forward, then the search field (at most 448 px wide); a gear link to Settings sits at
   its right end. It is transparent while the view is scrolled to the top, so the artwork wash
@@ -196,6 +206,7 @@ names are set like the credits on a sleeve's back: `text-xs`, 600, `uppercase`, 
 | `rounded-small`  | 6 px    | List rows, small buttons, small artwork            |
 | `rounded-medium` | 10 px   | Buttons, inputs, tiles, artwork in grids           |
 | `rounded-large`  | 16 px   | Sheets, cards, dialogs, menus, the command palette |
+| `rounded-pill`   | 9999 px | The ends of the floating now-playing bar           |
 | `rounded-full`   | —       | Avatars, icon buttons, toggle groups, play buttons |
 
 Artists use round artwork; everything else uses square artwork with a radius. This tells the
@@ -205,8 +216,9 @@ two apart at a glance.
 
 | Level   | Surface           | Shadow           | Use                                                 |
 | ------- | ----------------- | ---------------- | --------------------------------------------------- |
-| Ground  | `canvas`          | none             | The window, the sidebar, the now-playing bar        |
+| Ground  | `canvas`          | none             | The window, the sidebar                             |
 | Sheet   | `surface`         | `shadow-raised`  | The main view and the right pane                    |
+| Float   | `surface`         | `shadow-overlay` | The now-playing bar, with a `border` hairline       |
 | Raised  | `surface-raised`  | none             | Inputs, tiles, hovered rows and cards               |
 | Artwork | the image         | `shadow-raised`  | Covers in grids, headers, and the bar; play buttons |
 | Overlay | `surface-overlay` | `shadow-overlay` | Menus, dialogs, the command palette, toasts         |
@@ -233,8 +245,9 @@ that sets it to 0 turns the wash off. It is decorative and hidden from screen re
 smallest image Spotify lists is enough, since it is blurred. Home takes it from the cover of the
 track played last, search from the cover of its top track (see Search), and every page with a page
 header from its cover (see Page header); a page without artwork, such as Liked Songs or a folder, shows none. The now-playing bar has a smaller one:
-the playing cover's wash fills the left third of the bar, behind what plays, and fades out into the
-`canvas` to the right and above, so the bar takes on the music's color without becoming a panel.
+the playing cover's wash fills the left third of the bar inside its rounded end, behind what plays,
+and fades out into the bar's `surface` to the right and above, so the bar takes on the music's
+color.
 
 ### Icons
 
@@ -534,11 +547,45 @@ and the message says so.
 
 ### Now-playing bar and device picker
 
-The bar has three columns: what is playing on the left, the playback controls in the middle,
-and the queue button and device picker on the right. The left column leads with the cover, as a
-sleeve does: 56 px artwork with `rounded-small` corners, lifted with `shadow-raised`, then the
-title in `text-sm` 600 and the artists in `text-xs` `muted` ("Show episode" for an episode),
-over the bar's artwork wash (see Artwork wash). A track's title links to its album page and each
+The bar is a pill that floats over the bottom of the main view, centered on it, 16 px above its
+bottom edge and 16 px in from its sides, except where its 264 px minimum leaves less room: `surface` with a `border` hairline, lifted with
+`shadow-overlay`, 72 px tall, with `rounded-pill` ends. It is at most 1200 px wide, so it does not
+stretch across a wide window, and shrinks with the main view down to 264 px, its narrowest layout.
+That fits beside the sidebar and the queue pane at their default widths (280 and 320 px) in the
+smallest window (940 px). Only panes dragged wider than that leave a main view too narrow for it
+(their widths together more than the window's width less 312 px), and then the pill overlaps them
+rather than drop its last controls. It is placed against the main
+view with CSS anchor positioning (`over-main-view-bottom` in `app.css`), so the main view's
+clipping never cuts off the device picker above it, and the bar's controls come after the queue
+pane in the tab order. Its lengths are steps of the `spacing` token.
+
+The bar responds to its own width (a container query), so the track info and the secondary
+controls give way before the playback controls do, which stay whole at every width. What remains keeps
+its tab order at every width.
+The breakpoints are fixed widths while the bar's own lengths follow the `spacing` token, so a theme
+with a smaller spacing step reaches each layout at a narrower window; CSS container queries cannot
+read a custom property.
+
+- From 1152 px, the playback controls are centered, with what plays and the controls on the right
+  sharing the room either side, and the seek bar widens from 224 to 288 px.
+- Below 1152 px, the playback controls sit beside what plays, and what plays gives up its room
+  first: its title and artists truncate while the controls on the right keep their size.
+- Below 896 px, the device picker shows its icon alone (its tooltip still names the device), and
+  the volume slider shortens from 96 to 64 px.
+- Below 768 px, the "No device is playing" message gives way to its "Choose a device" button.
+- Below 672 px, what plays is shown by its cover alone.
+- Below 512 px, what plays (or the "Choose a device" button) leaves the bar, the playback controls
+  center in the room it leaves, and the volume slider gives way to Mute; the volume keys still
+  change the volume (see Keyboard shortcuts and media keys).
+- Below 384 px, shuffle and repeat give way, the seek bar drops its times (the slider's value
+  still reads them), and the gaps tighten, leaving previous, play or pause, next, the seek bar, the
+  queue button, the device picker, and Mute.
+
+From 512 px the bar has three columns: what is playing on the left, the playback controls in the
+middle, and the queue button and device picker on the right; below 512 px only the last two. The
+left column leads with the cover, as a sleeve does: 56 px artwork with `rounded-small` corners,
+lifted with `shadow-raised`, then the title in `text-sm` 600 and the artists in `text-xs` `muted`
+("Show episode" for an episode), over the bar's artwork wash (see Artwork wash). A track's title links to its album page and each
 artist name to that artist's page; an episode's title links to its show page. A local file has no
 Spotify pages, so its title and artists are plain text.
 
@@ -570,7 +617,10 @@ the press, not from the last poll.
 A control updates as soon as it is pressed. It keeps that state while the command is on its
 way and for one second after Spotify accepts it, because Spotify can report the old state for a
 moment; after that, the polled state wins again. If Spotify rejects the command, the control
-goes back and a `text-xs` `danger` alert under the controls says what failed. A control that cannot be used (no active device,
+goes back and a `text-xs` `danger` alert says what failed. The pill has a fixed height, so the
+alert floats 12 px above it as an Overlay note (`surface-overlay`, `shadow-overlay`,
+`rounded-large`), centered on the pill, and rises in like a menu
+(`src/renderer/features/playback/now-playing-bar-alert.tsx`). A control that cannot be used (no active device,
 a device that other apps cannot control, or an action Spotify disallows right now) is
 `aria-disabled` at 50 % opacity and keeps its focus, and its tooltip and accessible description
 say why (see Tooltips).
@@ -578,7 +628,9 @@ say why (see Tooltips).
 The bar's right end holds the queue button (`ListMusic`, a toggle drawn like shuffle) and always
 the device picker button, labelled with the playing device ("Playing on Kitchen Speaker") or
 "No active device": a small ghost Button shaped as a pill, with a 16 px `MonitorSpeaker` icon,
-that stays `surface-raised` while the picker is open. With no active device, the bar's left side
+that stays `surface-raised` while the picker is open. Its tooltip names the device, since the
+name truncates and a narrow bar shows the icon alone; it stays closed while the picker is open.
+With no active device, the bar's left side
 says that audio plays in the Spotify app or on another device, next to a "Choose a device" button
 that opens the picker.
 
@@ -587,8 +639,8 @@ labelled "Volume" and read as "60%". The arrow keys step it by 1 %, and Shift wi
 `PageUp`, and `PageDown` by 10 %. Moving it shows the new volume at once and sends it once the
 slider has rested for 250 ms, so a drag or a held arrow key sends one request. The change then
 behaves like any other control's: it holds for a second after Spotify accepts it, and a rejected
-change goes back with a `text-xs` `danger` alert under the
-slider, which overlays the bar's bottom edge so the controls beside it stay put. Mute (`Volume2`)
+change goes back with a `text-xs` `danger` alert that floats
+above the bar in the same place as the controls' alert, so the controls beside it stay put. Mute (`Volume2`)
 turns the volume down to zero and becomes Unmute (`VolumeX`), which restores the last volume
 above zero, or 50 % when Spotify has reported none since the app opened. Both are unavailable
 whenever the playback controls are, and also when the device does not let Spotify change its
@@ -1059,8 +1111,8 @@ app leaves the overlay.
 ### Status message
 
 What an action from a context menu or a page's play controls did is said in a small Overlay
-message (`surface-overlay`, `shadow-overlay`, `rounded-large`, `text-sm`) centered 16 px above the
-now-playing bar, in `danger` text for a failure. It fades in like a menu and goes away after five
+message (`surface-overlay`, `shadow-overlay`, `rounded-large`, `text-sm`), centered 16 px above
+the now-playing bar and anchored to it (`above-now-playing-bar` in `app.css`), in `danger` text for a failure. It fades in like a menu and goes away after five
 seconds. It sits in an `output` (`role="status"`) that stays on the page, so screen readers
 announce every message (`useShowStatusMessage` in `src/renderer/ui`).
 

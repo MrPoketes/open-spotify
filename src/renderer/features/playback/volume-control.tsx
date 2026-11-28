@@ -1,6 +1,7 @@
 import { Volume2, VolumeX } from "lucide-react"
 import { clamp } from "../../lib/clamp"
 import { Slider } from "../../ui/slider"
+import { NowPlayingBarAlert } from "./now-playing-bar-alert"
 import { PlayerControlButton } from "./player-control-button"
 import { usePlaybackShortcut } from "./use-playback-shortcut"
 import type { PlayerStateOrLoading } from "./use-player-state"
@@ -34,16 +35,15 @@ export function VolumeControl({ playerState }: VolumeControlProps) {
   usePlaybackShortcut("volumeDown", volumeShortcut(-shortcutStepPercent))
 
   return (
-    // The alert hangs below the controls, so it does not push the queue
-    // button and the device picker aside when it appears.
-    <div className="relative flex items-center gap-1">
+    <div className="flex shrink-0 items-center gap-1">
       <PlayerControlButton
         label={isMuted ? "Unmute" : "Mute"}
         icon={isMuted ? VolumeX : Volume2}
         unavailableReason={unavailableReason}
         onPress={volumeControl.toggleMute}
       />
-      <div className="flex w-24">
+      {/* A narrow bar keeps only Mute; the volume keys still work. */}
+      <div className="hidden w-16 @lg:flex @4xl:w-24">
         <Slider
           label="Volume"
           valueText={`${volume}%`}
@@ -54,14 +54,7 @@ export function VolumeControl({ playerState }: VolumeControlProps) {
           onValueChange={volumeControl.changeVolume}
         />
       </div>
-      {failure !== null && (
-        <p
-          role="alert"
-          className="absolute top-full right-0 mt-1 text-xs whitespace-nowrap text-danger"
-        >
-          {failure}
-        </p>
-      )}
+      {failure !== null && <NowPlayingBarAlert>{failure}</NowPlayingBarAlert>}
     </div>
   )
 }

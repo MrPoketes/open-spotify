@@ -4,6 +4,7 @@ import { buttonVariants } from "../../ui/button-variants"
 import { cn } from "../../ui/class-names"
 import { creditsLabelClassName } from "../../ui/credits-label-class-name"
 import { overlayPanelClassName } from "../../ui/overlay-panel-class-name"
+import { Tooltip } from "../../ui/tooltip"
 import { DeviceList } from "./device-list"
 
 interface DevicePickerProps {
@@ -29,19 +30,26 @@ export function DevicePicker({ deviceLabel, isOpen, onOpenChange }: DevicePicker
   const close = useCallback(() => onOpenChange(false), [onOpenChange])
 
   return (
-    <div ref={pickerRef} className="relative">
-      <button
-        ref={buttonRef}
-        type="button"
-        aria-haspopup="dialog"
-        aria-expanded={isOpen}
-        aria-label={`Choose a device. ${deviceLabel}`}
-        onClick={() => onOpenChange(!isOpen)}
-        className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "max-w-60 rounded-full")}
-      >
-        <MonitorSpeaker aria-hidden size={16} />
-        <span className="truncate">{deviceLabel}</span>
-      </button>
+    // The label truncates as the bar narrows, and a narrow bar shows the icon
+    // alone, so the tooltip names the device until the picker opens over it.
+    <div ref={pickerRef} className="relative max-w-60 min-w-0">
+      <Tooltip label={deviceLabel} disabled={isOpen}>
+        <button
+          ref={buttonRef}
+          type="button"
+          aria-haspopup="dialog"
+          aria-expanded={isOpen}
+          aria-label={`Choose a device. ${deviceLabel}`}
+          onClick={() => onOpenChange(!isOpen)}
+          className={cn(
+            buttonVariants({ variant: "ghost", size: "sm" }),
+            "max-w-full rounded-full @max-4xl:px-2",
+          )}
+        >
+          <MonitorSpeaker aria-hidden size={16} />
+          <span className="hidden truncate @4xl:block">{deviceLabel}</span>
+        </button>
+      </Tooltip>
       {isOpen && (
         <DevicePickerPanel
           pickerRef={pickerRef}

@@ -13,6 +13,7 @@ import { fakeEpisode, fakeLocalTrack, fakePlayingTrack } from "../spotify/spotif
 import { PlayableItem } from "../spotify/spotify-playable-item"
 import { deviceButton, openPicker, pickerButton } from "./device-picker-queries"
 import { NowPlayingBar } from "./now-playing-bar"
+import { seekBar } from "./seek-bar-queries"
 
 const noActiveDevice = { getPlaybackState: Effect.succeedNone }
 
@@ -48,6 +49,36 @@ describe("NowPlayingBar", () => {
     expect(await screen.findByText(fakePlayingTrack.name)).toBeInTheDocument()
     expect(screen.getByText("Northbound Static")).toBeInTheDocument()
     expect(await pickerButton("Playing on Mira's Laptop")).toBeInTheDocument()
+  })
+
+  // A narrow bar shows the device picker as an icon alone, so the tooltip is
+  // where a pointer user reads which device plays.
+  it("names the playing device in the picker button's tooltip", async () => {
+    await renderNowPlayingBar()
+
+    await userEvent.hover(await pickerButton("Playing on Mira's Laptop"))
+
+    expect(await screen.findByRole("tooltip")).toHaveTextContent("Playing on Mira's Laptop")
+  })
+
+  // The bar rearranges itself as the window narrows; the keyboard order must
+  // stay the same at every width.
+  it("reaches the seek bar, queue, device picker, mute, and volume with Tab in that order", async () => {
+    await renderNowPlayingBar()
+    const repeat = await screen.findByRole("button", { name: "Repeat" })
+    const controlsAfterRepeat = [
+      await seekBar(),
+      screen.getByRole("button", { name: "Queue" }),
+      await pickerButton("Playing on Mira's Laptop"),
+      screen.getByRole("button", { name: "Mute" }),
+      screen.getByRole("slider", { name: "Volume" }),
+    ]
+
+    repeat.focus()
+    for (const control of controlsAfterRepeat) {
+      await userEvent.tab()
+      expect(control).toHaveFocus()
+    }
   })
 
   it("links the track title to its album and each artist to their page", async () => {
