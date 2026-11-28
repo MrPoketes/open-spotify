@@ -16,11 +16,23 @@ export class FakeResizeObserver {
     observedElements.set(this.#callback, elements.add(element))
   }
   unobserve(element: Element) {
-    observedElements.get(this.#callback)?.delete(element)
+    const elements = observedElements.get(this.#callback)
+    if (!elements) {
+      return
+    }
+    elements.delete(element)
+    if (elements.size === 0) {
+      observedElements.delete(this.#callback)
+    }
   }
   disconnect() {
     observedElements.delete(this.#callback)
   }
+}
+
+// An observer left behind by a test must not fire in the next one.
+export const resetFakeResizeObserver = () => {
+  observedElements.clear()
 }
 
 export const resizeObservedElements = () => {

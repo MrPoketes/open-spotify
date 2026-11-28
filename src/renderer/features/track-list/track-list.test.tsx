@@ -63,6 +63,9 @@ const renderTrackList = async (
 // than inside it.
 function PolledProgress() {
   const playerState = usePlayerState()
+  if (playerState.status === "noActiveDevice") {
+    return <p>No active device</p>
+  }
   if (playerState.status !== "active") {
     return null
   }
@@ -198,6 +201,10 @@ describe("TrackList", () => {
       onRender: () => (listRenders += 1),
     })
     await screen.findByRole("row", { name: "Track 1 by Mira Kaelin" })
+    // Wait for the initial playback poll to reach the screen so a regression
+    // that re-renders on an unchanged playing item fails every run instead of
+    // racing with the assertion.
+    await screen.findByText("No active device")
 
     // One initial commit before the tbody ref attaches, then one commit once
     // the virtualiser reads the main view's size.
