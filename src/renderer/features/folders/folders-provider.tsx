@@ -9,8 +9,6 @@ import { NewFolderDialog } from "./new-folder-dialog"
 export function FoldersProvider({ children }: { readonly children: ReactNode }) {
   const folderTree = useLoad(loadFolderTree, "The folders failed to load")
   const [onFolderName, setOnFolderName] = useState<((name: string) => void) | null>(null)
-  // Every library row reads this, so a new function on each render would
-  // re-render them all whenever the app shell renders.
   const askForFolderName = useCallback(
     (onName: (name: string) => void) => setOnFolderName(() => onName),
     [],

@@ -4,7 +4,7 @@ import { Button } from "../../ui/button"
 import { CardGrid, type GridCard } from "../../ui/card-grid"
 import { PageSection } from "../../ui/page-section"
 import { useCardGridColumnCount } from "../../ui/use-card-grid-column-count"
-import { useWithFolderMenu } from "../folders/use-with-folder-menu"
+import { withFolderMenu } from "../folders/folder-menu"
 import { NextPageFooter } from "../spotify/next-page-footer"
 import type { ArtistAlbum, ArtistAlbumsPage } from "../spotify/spotify-album"
 import { SpotifyApi } from "../spotify/spotify-api"
@@ -41,7 +41,6 @@ export function DiscographySection({
   const gridId = useId()
   const [isExpanded, setIsExpanded] = useState(false)
   const { gridRef, columnCount } = useCardGridColumnCount()
-  const withFolderMenu = useWithFolderMenu()
   const loadPage = Effect.fn("DiscographySection.loadPage")(function* (offset: number) {
     const spotify = yield* SpotifyApi
     return yield* spotify.getArtistAlbumsPage(artistId, albumGroup, offset)

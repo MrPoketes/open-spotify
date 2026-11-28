@@ -3,6 +3,7 @@ import { userEvent } from "@testing-library/user-event"
 import { Settings } from "lucide-react"
 import { describe, expect, it, onTestFinished, vi } from "vitest"
 import { MenuButton } from "./menu-button"
+import { MenuItems } from "./menu-items"
 
 const actions = [
   { label: "First", onSelect: () => {} },
@@ -163,6 +164,41 @@ describe("MenuButton", () => {
     await openWithClick()
     await userEvent.click(screen.getByText("Elsewhere"))
 
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument()
+  })
+
+  // Page header menu buttons hold deferred items such as Add to folder so they
+  // do not subscribe to the folder tree while closed.
+  it("defers building a deferred menu item until the menu opens", async () => {
+    let builds = 0
+    const selected: Array<string> = []
+    render(
+      <MenuButton
+        label="Options"
+        icon={Settings}
+        items={[
+          {
+            id: "deferred",
+            render: (onChoose) => {
+              builds += 1
+              return (
+                <MenuItems
+                  items={[{ label: "Deferred action", onSelect: () => selected.push("chosen") }]}
+                  onChoose={onChoose}
+                />
+              )
+            },
+          },
+        ]}
+      />,
+    )
+    expect(builds).toBe(0)
+
+    await openWithClick()
+    expect(builds).toBeGreaterThan(0)
+    await userEvent.click(screen.getByRole("menuitem", { name: "Deferred action" }))
+
+    expect(selected).toEqual(["chosen"])
     expect(screen.queryByRole("menu")).not.toBeInTheDocument()
   })
 })

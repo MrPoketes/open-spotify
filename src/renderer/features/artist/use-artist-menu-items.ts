@@ -1,7 +1,7 @@
 import { writeClipboardText } from "../../lib/write-clipboard-text"
 import type { MenuItem } from "../../ui/menu-items"
 import { useRunAnnounced } from "../../ui/use-run-announced"
-import { useAddToFolder } from "../folders/use-add-to-folder"
+import { addToFolderMenuItem } from "../folders/folder-menu"
 import type { Artist } from "../spotify/spotify-artist"
 import { spotifyWebLink } from "../spotify/spotify-web-link"
 import type { ArtistFollow } from "./use-artist-follow"
@@ -9,7 +9,6 @@ import type { ArtistFollow } from "./use-artist-follow"
 // Spotify's own artist menu also has Don't play this artist, Go to artist
 // radio, and Report, which the Web API offers no way to do.
 export function useArtistMenuItems(artist: Artist, follow: ArtistFollow): ReadonlyArray<MenuItem> {
-  const addToFolder = useAddToFolder()
   const runAnnounced = useRunAnnounced()
   const artistLink = spotifyWebLink("artist", artist.id)
 
@@ -19,7 +18,7 @@ export function useArtistMenuItems(artist: Artist, follow: ArtistFollow): Readon
       : []
   return [
     ...followItems,
-    addToFolder(artist),
+    addToFolderMenuItem(artist),
     {
       label: "Copy link to artist",
       onSelect: () =>

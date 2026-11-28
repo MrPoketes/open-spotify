@@ -1,7 +1,7 @@
 import { formatCount } from "../../ui/format-count"
 import { PageHeader } from "../../ui/page-header"
 import { ArtistLinks } from "../artist/artist-links"
-import { useAddToFolder } from "../folders/use-add-to-folder"
+import { addToFolderMenuItem } from "../folders/folder-menu"
 import { ContextPlayButton } from "../playback/context-play-button"
 import type { Album } from "../spotify/spotify-album"
 import { spotifyItemKinds } from "../spotify/spotify-item-kinds"
@@ -13,7 +13,6 @@ interface AlbumHeaderProps {
 }
 
 export function AlbumHeader({ album, totalDurationMs }: AlbumHeaderProps) {
-  const addToFolder = useAddToFolder()
   const details = [
     // Release dates start with the year, whatever their precision.
     album.releaseDate.slice(0, 4),
@@ -26,7 +25,7 @@ export function AlbumHeader({ album, totalDurationMs }: AlbumHeaderProps) {
       kind={spotifyItemKinds.album.label}
       title={album.name}
       cover={{ sources: album.images, placeholderIcon: spotifyItemKinds.album.icon }}
-      menuItems={[addToFolder(album)]}
+      menuItems={[addToFolderMenuItem(album)]}
       byline={<ArtistLinks artists={album.artists} />}
       details={details}
       playButton={<ContextPlayButton contextUri={album.uri} contextName={album.name} />}

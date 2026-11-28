@@ -1,14 +1,15 @@
 import { useDraggable } from "@dnd-kit/core"
 import { Link } from "@tanstack/react-router"
 import { Pin, PinOff } from "lucide-react"
-import { use, type KeyboardEvent, type ReactElement, type ReactNode } from "react"
+import { use, type KeyboardEvent, type ReactNode } from "react"
 import { ArtworkSummary, SummaryArtworkTile } from "../../ui/artwork-summary"
-import { ContextMenu, type ContextMenuTriggerProps } from "../../ui/context-menu"
+import { ContextMenu } from "../../ui/context-menu"
 import { rowActionClassName } from "../../ui/row-action-class-name"
 import { sidebarRowClassNames } from "../../ui/sidebar-row-class-names"
 import { Tooltip } from "../../ui/tooltip"
 import type { RovingRowProps } from "../../ui/use-roving-focus"
-import { toSpotifyItem, useAddToFolder } from "../folders/use-add-to-folder"
+import { addToFolderMenuItem } from "../folders/folder-menu"
+import { toSpotifyItem } from "../folders/to-spotify-item"
 import { SidebarRailContext } from "../shell/sidebar-rail-context"
 import { useRowShortcut } from "../shortcuts/use-row-shortcut"
 import type { LibraryEntry } from "./library-entries"
@@ -36,6 +37,9 @@ export function LibraryEntryRow({ entry, pinned, rovingProps, actions }: Library
   // Liked Songs is not an item Spotify can link to, so no folder can hold it,
   // and it has no other action for a menu.
   const canGoInFolder = entry.kind !== "liked-songs"
+  const entryMenu = canGoInFolder
+    ? { label: `Actions for ${entry.name}`, items: [addToFolderMenuItem(entry)] }
+    : null
 
   const togglePinWithKey = (event: KeyboardEvent) => {
     if (!pinShortcut.isPressed(event)) return
@@ -45,7 +49,7 @@ export function LibraryEntryRow({ entry, pinned, rovingProps, actions }: Library
 
   return (
     <DraggableLibraryRow entry={entry} disabled={!canGoInFolder}>
-      <LibraryEntryMenu entry={entry} enabled={canGoInFolder}>
+      <ContextMenu menu={entryMenu}>
         <Tooltip label={entry.name} details={entry.details} side="right" disabled={!isRail}>
           <Link
             {...entry.page}
@@ -70,7 +74,7 @@ export function LibraryEntryRow({ entry, pinned, rovingProps, actions }: Library
             )}
           </Link>
         </Tooltip>
-      </LibraryEntryMenu>
+      </ContextMenu>
       {isRail ? null : (
         <PinButton
           entry={entry}
@@ -110,22 +114,6 @@ function DraggableLibraryRow({ entry, disabled, children }: DraggableLibraryRowP
       {children}
     </div>
   )
-}
-
-interface LibraryEntryMenuProps {
-  readonly entry: LibraryEntry
-  readonly enabled: boolean
-  readonly children: ReactElement<ContextMenuTriggerProps>
-}
-
-// Reads the folder tree here instead of in LibraryEntryRow so folder changes
-// do not re-render every row's draggable wrapper and pin button.
-function LibraryEntryMenu({ entry, enabled, children }: LibraryEntryMenuProps) {
-  const addToFolder = useAddToFolder()
-  const entryMenu = enabled
-    ? { label: `Actions for ${entry.name}`, items: [addToFolder(entry)] }
-    : null
-  return <ContextMenu menu={entryMenu}>{children}</ContextMenu>
 }
 
 interface PinButtonProps {

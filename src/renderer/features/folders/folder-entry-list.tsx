@@ -4,7 +4,7 @@ import { ContextMenu } from "../../ui/context-menu"
 import { RovingList } from "../../ui/roving-list"
 import type { RovingRowProps } from "../../ui/use-roving-focus"
 import { describeFolderEntry } from "./folder-entry-description"
-import { useAddToFolder } from "./use-add-to-folder"
+import { addToFolderMenuItem } from "./folder-menu"
 
 // Dense rows without artwork, so a large folder can be scanned at a glance.
 export function FolderEntryList({ entries }: { readonly entries: ReadonlyArray<FolderEntry> }) {
@@ -26,14 +26,13 @@ interface FolderEntryRowProps {
 
 function FolderEntryRow({ entry, rovingProps }: FolderEntryRowProps) {
   const { name, details, artwork, icon: Icon, page } = describeFolderEntry(entry)
-  const addToFolder = useAddToFolder()
   // A folder is not a Spotify item, so Add to folder cannot hold it.
   const entryMenu =
     entry._tag === "Folder"
       ? null
       : {
           label: `Actions for ${name}`,
-          items: [addToFolder({ uri: entry.uri, name, images: artwork })],
+          items: [addToFolderMenuItem({ uri: entry.uri, name, images: artwork })],
         }
 
   return (

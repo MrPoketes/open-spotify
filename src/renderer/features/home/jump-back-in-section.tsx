@@ -3,7 +3,7 @@ import { useLoad, type LoadState } from "../../lib/use-load"
 import { CardGrid } from "../../ui/card-grid"
 import { LoadingSkeleton } from "../../ui/loading-skeleton"
 import { PageSection } from "../../ui/page-section"
-import { useWithFolderMenu } from "../folders/use-with-folder-menu"
+import { withFolderMenu } from "../folders/folder-menu"
 import type { SpotifyApiError } from "../spotify/spotify-api"
 import type { PlayHistory } from "../spotify/spotify-play-history"
 import { loadJumpBackInCards, recentPageContexts, type PageContext } from "./jump-back-in"
@@ -15,7 +15,6 @@ const failureMessage = "Jump back in didn't load."
 
 function JumpBackInCards({ contexts }: { readonly contexts: ReadonlyArray<PageContext> }) {
   const { state, retry } = useLoad(loadJumpBackInCards(contexts), "Jump back in failed to load")
-  const withFolderMenu = useWithFolderMenu()
   if (state.status === "loaded" && state.value.length === 0) {
     return null
   }
