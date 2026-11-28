@@ -23,8 +23,8 @@ export class TokenStorageError extends Schema.TaggedError<TokenStorageError>()(
 // The part of Electron's safeStorage the store uses. Taking it as a parameter
 // keeps Electron out of this module, so tests can run it in plain Node.
 export interface TokenEncryption {
-  readonly encryptString: (plainText: string) => Buffer
-  readonly decryptString: (encrypted: Buffer) => string
+  readonly encryptStringAsync: (plainText: string) => Promise<Buffer>
+  readonly decryptStringAsync: (encrypted: Buffer) => Promise<{ readonly result: string }>
 }
 
 const storedSessionJson = Schema.fromJsonString(StoredSession)
@@ -50,13 +50,15 @@ export class TokenStore extends Context.Service<
             return Option.none()
           }
           const encrypted = yield* fileSystem.readFile(sessionFile)
-          const json = yield* Effect.try(() => encryption.decryptString(Buffer.from(encrypted)))
-          return Option.some(yield* Schema.decodeEffect(storedSessionJson)(json))
+          const decrypted = yield* Effect.tryPromise(() =>
+            encryption.decryptStringAsync(Buffer.from(encrypted)),
+          )
+          return Option.some(yield* Schema.decodeEffect(storedSessionJson)(decrypted.result))
         }).pipe(Effect.mapError(storageError))
 
         const save = Effect.fn("TokenStore.save")(function* (session: StoredSession) {
           const json = yield* Schema.encodeEffect(storedSessionJson)(session)
-          const encrypted = yield* Effect.try(() => encryption.encryptString(json))
+          const encrypted = yield* Effect.tryPromise(() => encryption.encryptStringAsync(json))
           // Readable by the current user only, as a second line of defence.
           yield* fileSystem.writeFile(sessionFile, encrypted, { mode: 0o600 })
         }, Effect.mapError(storageError))

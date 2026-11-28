@@ -3,7 +3,7 @@ import * as NodeFileSystem from "@effect/platform-node/NodeFileSystem"
 import { assert, layer } from "@effect/vitest"
 import { Effect, FileSystem, Option } from "effect"
 import { fakeEncryption } from "./spotify-session-fakes"
-import { TokenStore } from "./token-store"
+import { TokenStore, type TokenEncryption } from "./token-store"
 
 const sessionWithoutScopes = {
   clientId: "my-client-id",
@@ -41,10 +41,10 @@ layer(NodeFileSystem.layer)("TokenStore", (it) => {
     Effect.gen(function* () {
       const fileSystem = yield* FileSystem.FileSystem
       const sessionFile = path.join(yield* fileSystem.makeTempDirectoryScoped(), "session.bin")
-      yield* fileSystem.writeFile(
-        sessionFile,
-        fakeEncryption.encryptString(JSON.stringify(sessionWithoutScopes)),
+      const encryptedSession = yield* Effect.tryPromise(() =>
+        fakeEncryption.encryptStringAsync(JSON.stringify(sessionWithoutScopes)),
       )
+      yield* fileSystem.writeFile(sessionFile, encryptedSession)
 
       const loadedSession = yield* Effect.gen(function* () {
         const tokenStore = yield* TokenStore
@@ -70,6 +70,46 @@ layer(NodeFileSystem.layer)("TokenStore", (it) => {
         const tokenStore = yield* TokenStore
         return yield* Effect.flip(tokenStore.load)
       }).pipe(Effect.provide(TokenStore.layer(fakeEncryption, sessionFile)))
+
+      assert.strictEqual(error._tag, "TokenStorageError")
+    }),
+  )
+
+  // safeStorage.decryptStringAsync rejects when the OS keychain cannot
+  // decrypt ciphertext written under another account or key.
+  it.effect("fails with TokenStorageError when decryption rejects", () =>
+    Effect.gen(function* () {
+      const fileSystem = yield* FileSystem.FileSystem
+      const sessionFile = path.join(yield* fileSystem.makeTempDirectoryScoped(), "session.bin")
+      yield* fileSystem.writeFileString(sessionFile, "opaque-ciphertext")
+      const rejectingDecryption: TokenEncryption = {
+        ...fakeEncryption,
+        decryptStringAsync: () => Promise.reject(new Error("decryption failed")),
+      }
+
+      const error = yield* Effect.gen(function* () {
+        const tokenStore = yield* TokenStore
+        return yield* Effect.flip(tokenStore.load)
+      }).pipe(Effect.provide(TokenStore.layer(rejectingDecryption, sessionFile)))
+
+      assert.strictEqual(error._tag, "TokenStorageError")
+    }),
+  )
+
+  // safeStorage.encryptStringAsync rejects when no OS keyring is available.
+  it.effect("fails with TokenStorageError when encryption rejects", () =>
+    Effect.gen(function* () {
+      const fileSystem = yield* FileSystem.FileSystem
+      const sessionFile = path.join(yield* fileSystem.makeTempDirectoryScoped(), "session.bin")
+      const rejectingEncryption: TokenEncryption = {
+        ...fakeEncryption,
+        encryptStringAsync: () => Promise.reject(new Error("keyring unavailable")),
+      }
+
+      const error = yield* Effect.gen(function* () {
+        const tokenStore = yield* TokenStore
+        return yield* Effect.flip(tokenStore.save(storedSession))
+      }).pipe(Effect.provide(TokenStore.layer(rejectingEncryption, sessionFile)))
 
       assert.strictEqual(error._tag, "TokenStorageError")
     }),
