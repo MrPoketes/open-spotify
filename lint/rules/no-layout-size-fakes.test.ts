@@ -18,9 +18,8 @@ ruleTester.run("no-layout-size-fakes", noLayoutSizeFakes, {
     },
     'Object.defineProperty(mainView, "clientHeight", { value: 600, configurable: true })',
     'vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(box)',
-    'vi.spyOn(HTMLElement.prototype, "focus")',
     'vi.spyOn(Storage.prototype, "clientWidth", "get")',
-    'vi.spyOn(HTMLElement.prototype, sizeName, "get")',
+    "Object.defineProperties(HTMLElement.prototype, { focus: { value: focusSpy } })",
   ],
   invalid: [
     {
@@ -36,8 +35,10 @@ ruleTester.run("no-layout-size-fakes", noLayoutSizeFakes, {
       'vi.spyOn(Element.prototype, "scrollHeight", "get")',
       'vi.spyOn(HTMLDivElement.prototype, "clientWidth", "get")',
       'vi.spyOn(window.HTMLElement.prototype, "clientWidth", "get")',
+      'vi.spyOn(HTMLElement.prototype, `clientHeight`, "get")',
       'Object.defineProperty(HTMLElement.prototype, "clientWidth", { value: 320 })',
       'Object.defineProperty(Element.prototype, "scrollHeight", { get: () => 900 })',
+      "Object.defineProperties(HTMLElement.prototype, { offsetWidth: { value: 320 } })",
     ].map((code) => ({ code, errors: [{ messageId: "noLayoutSizeFakes" }] })),
   ],
 })

@@ -1,10 +1,11 @@
 import { defineRule, type ESTree } from "@oxlint/plugins"
 import { memberPropertyName } from "../member-property-name.ts"
+import { propertyKeyName } from "../property-key-name.ts"
 import { repoRelativePath } from "../repo-relative-path.ts"
 
 // jsdom does no layout, so tests fake element sizes. Each test file once wrote
 // its own one-line spy, too short for the duplicate-code check to catch, so
-// every fake goes through the one helper allowed to touch these getters.
+// every prototype-wide fake goes through the one helper allowed to make it.
 const sharedHelper = "src/renderer/lib/fake-element-width.ts"
 const layoutGetters = new Set([
   "clientWidth",
@@ -14,13 +15,13 @@ const layoutGetters = new Set([
   "scrollWidth",
   "scrollHeight",
 ])
-const fakingFunctions = new Set(["spyOn", "defineProperty"])
+const singleGetterFakers = new Set(["spyOn", "defineProperty"])
 
 export const noLayoutSizeFakes = defineRule({
   meta: {
     type: "problem",
     docs: {
-      description: `Disallow faking element layout getters outside ${sharedHelper}`,
+      description: `Disallow faking element layout getters on a prototype outside ${sharedHelper}`,
     },
     messages: {
       noLayoutSizeFakes: `Fake element sizes with fakeElementWidth from ${sharedHelper} (extend it for another size) instead of faking a layout getter on an element prototype.`,
@@ -32,14 +33,13 @@ export const noLayoutSizeFakes = defineRule({
     }
     return {
       CallExpression(node) {
-        const [target, propertyName] = node.arguments
+        const [target, getters] = node.arguments
         if (
-          isFakingFunction(node.callee) &&
+          node.callee.type === "MemberExpression" &&
           target !== undefined &&
+          getters !== undefined &&
           isElementPrototype(target) &&
-          propertyName?.type === "Literal" &&
-          typeof propertyName.value === "string" &&
-          layoutGetters.has(propertyName.value)
+          fakesLayoutGetter(memberPropertyName(node.callee), getters)
         ) {
           context.report({ node, messageId: "noLayoutSizeFakes" })
         }
@@ -48,11 +48,24 @@ export const noLayoutSizeFakes = defineRule({
   },
 })
 
-function isFakingFunction(callee: ESTree.Expression): boolean {
-  if (callee.type !== "MemberExpression") {
-    return false
+function fakesLayoutGetter(fakerName: string | undefined, getters: ESTree.Argument): boolean {
+  if (fakerName === "defineProperties" && getters.type === "ObjectExpression") {
+    return getters.properties.some(
+      (property) =>
+        property.type === "Property" && layoutGetters.has(propertyKeyName(property) ?? ""),
+    )
   }
-  return fakingFunctions.has(memberPropertyName(callee) ?? "")
+  return singleGetterFakers.has(fakerName ?? "") && layoutGetters.has(staticString(getters) ?? "")
+}
+
+function staticString(argument: ESTree.Argument): string | undefined {
+  if (argument.type === "Literal" && typeof argument.value === "string") {
+    return argument.value
+  }
+  if (argument.type === "TemplateLiteral" && argument.expressions.length === 0) {
+    return argument.quasis[0]?.value.cooked ?? undefined
+  }
+  return undefined
 }
 
 function isElementPrototype(target: ESTree.Argument): boolean {

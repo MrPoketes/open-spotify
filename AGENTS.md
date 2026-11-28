@@ -193,11 +193,12 @@ cannot fail for a meaningful reason should not exist.
   `src/renderer/features/this-computer/play-on-this-computer-setting.test.tsx`). Otherwise a
   test that reads a saved setting sees an earlier test's value and passes only because of the
   order tests run in. `open-spotify/no-shared-fake-main-process` rejects a shared one.
-- **Fake element sizes through `fakeElementWidth`.** jsdom does no layout, so every element
-  measures 0. Fake a size with `fakeElementWidth` (`src/renderer/lib/fake-element-width.ts`),
-  and extend that helper when a test needs another size. `open-spotify/no-layout-size-fakes`
-  rejects faking `clientWidth`, `offsetHeight`, or another layout getter on an element
-  prototype anywhere else.
+- **Fake every element's size through `fakeElementWidth`.** jsdom does no layout, so every
+  element measures 0. To give every element a size, use `fakeElementWidth`
+  (`src/renderer/lib/fake-element-width.ts`), and extend that helper when a test needs another
+  size. `open-spotify/no-layout-size-fakes` rejects faking `clientWidth`, `offsetHeight`, or
+  another layout getter on an element prototype anywhere else. Faking the size of one element
+  is fine (see `src/renderer/features/track-list/fake-main-view-layout.ts`).
 - **Do not write:** tests for constants or trivial getters, tests that repeat what the type
   checker already proves, snapshot tests, tests that only check a function was called, or
   a test whose every failure another test would also catch (such as "returns a value after it
