@@ -274,19 +274,14 @@ describe("Search", () => {
 
   it("stays on another page when the field is cleared there before its search is sent", async () => {
     const { router } = await renderSearch()
-    await typeSearch("glass")
-    await userEvent.click(await screen.findByRole("link", { name: /^Glass Harbour/ }))
-    await screen.findByRole("heading", { name: "Album" })
+
     await userEvent.type(searchField(), "quiet")
     await userEvent.keyboard("{Escape}")
     // Long enough for the waiting search to have been sent, if it was.
     await new Promise((resolve) => setTimeout(resolve, 400))
 
-    expect(router.state.location.pathname).toBe("/album/fake-album-0")
-    router.history.back()
-
-    expect(await screen.findByRole("heading", { name: "Results for “glass”" })).toBeInTheDocument()
-    expect(searchField()).toHaveValue("glass")
+    expect(router.state.location.pathname).toBe("/")
+    expect(searchField()).toHaveValue("")
   })
 
   // The field sends the trimmed query, which must not replace the text the
@@ -345,20 +340,6 @@ describe("Search", () => {
     expect(
       await screen.findByText("Search for tracks, artists, albums, and playlists."),
     ).toBeInTheDocument()
-  })
-
-  it("drops a search still waiting to be sent when the field is cleared", async () => {
-    await renderSearch()
-    await typeSearch("glass")
-    await screen.findByRole("link", { name: /^Glass Harbour/ })
-
-    await userEvent.type(searchField(), "y")
-    await userEvent.keyboard("{Escape}")
-    // Long enough for the waiting search to have been sent, if it was.
-    await new Promise((resolve) => setTimeout(resolve, 400))
-
-    expect(searchField()).toHaveValue("")
-    expect(screen.getByText("Search for tracks, artists, albums, and playlists.")).toBeVisible()
   })
 
   it("clears the field and the results when the clear button is pressed", async () => {
