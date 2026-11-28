@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest"
 import { builtInThemes } from "../../../shared/built-in-themes"
+import { hexColorOf } from "../../../shared/hex-color-channels"
 import type { Theme } from "../../../shared/theme"
 import { contrastRatio } from "../../../shared/theme-contrast"
 import { fullScreenBackground } from "./full-screen-background"
-import { hexColor } from "./hex-color"
 
 const textColorsOf = ({ tokens }: Theme) => ({
   canvas: tokens["color-canvas"],
@@ -15,9 +15,9 @@ const darkTheme = textColorsOf(builtInThemes.dark)
 const lightTheme = textColorsOf(builtInThemes.light)
 
 // Covers' colors, which no theme controls.
-const navy = hexColor([31, 58, 95])
-const blush = hexColor([244, 195, 201])
-const aubergine = hexColor([45, 30, 47])
+const navy = hexColorOf([31, 58, 95])
+const blush = hexColorOf([244, 195, 201])
+const aubergine = hexColorOf([45, 30, 47])
 
 const isReadableOn = (background: string, theme: typeof darkTheme) =>
   contrastRatio(theme.foreground, background) >= 4.5 &&
@@ -46,8 +46,8 @@ describe("fullScreenBackground", () => {
   // An imported theme can fail its own contrast check; its canvas is still
   // the color its author chose for text to sit on.
   it("falls back to the canvas when no mix reads", () => {
-    const grey = hexColor([119, 119, 119])
-    const lighterGrey = hexColor([136, 136, 136])
+    const grey = hexColorOf([119, 119, 119])
+    const lighterGrey = hexColorOf([136, 136, 136])
     const unreadableTheme = { canvas: grey, foreground: lighterGrey, muted: lighterGrey }
 
     expect(fullScreenBackground(blush, unreadableTheme)).toBe(grey)

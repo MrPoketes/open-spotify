@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, useRef } from "react"
 import type { PlayableItem } from "../spotify/spotify-playable-item"
 import { playableItemArtwork, playableItemByline } from "./playable-item-description"
 import type { PlaybackAction, PlaybackActions } from "./use-playback-actions"
-import type { PlayerStateOrLoading } from "./use-player-state"
+import { playingItem, type PlayerStateOrLoading } from "./use-player-state"
 import { useSilentClip } from "./use-silent-clip"
 
 const mediaKeyActions = ["play", "pause", "nexttrack", "previoustrack"] as const
@@ -30,7 +30,7 @@ const playbackState = (isActive: boolean, isPlaying: boolean): MediaSessionPlayb
 // window is in the background, and shows what plays in its media overlay.
 export function useMediaSession(playerState: PlayerStateOrLoading, playback: PlaybackActions) {
   const isActive = playerState.status === "active"
-  const item = isActive ? playerState.playback.item : null
+  const item = playingItem(playerState)
   const shownItemUri = useRef<string | null>(null)
   useSilentClip(isActive, playback.isPlaying)
 

@@ -1,5 +1,5 @@
 import { Context, Effect, Layer, Schema } from "effect"
-import { hexColor } from "./hex-color"
+import { hexColorOf } from "../../../shared/hex-color-channels"
 
 export class ArtworkColorUnreadable extends Schema.TaggedError<ArtworkColorUnreadable>()(
   "ArtworkColorUnreadable",
@@ -20,6 +20,8 @@ const loadArtwork = (url: string) =>
       resume(Effect.fail(new ArtworkColorUnreadable({ url, cause }))),
     )
     image.src = url
+    // A track that changes before its cover loads stops the download.
+    return Effect.sync(() => image.removeAttribute("src"))
   })
 
 const readPixels = Effect.fn("readPixels")(function* (image: HTMLImageElement, url: string) {
@@ -52,7 +54,7 @@ const vividAverage = (pixels: Uint8ClampedArray) => {
     })
     totalWeight += weight
   }
-  return hexColor(totals.map((total) => total / totalWeight))
+  return hexColorOf(totals.map((total) => total / totalWeight))
 }
 
 export class ArtworkColor extends Context.Service<

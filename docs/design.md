@@ -190,7 +190,7 @@ these sizes:
 | `text-base` | 16 px | Body text                                                                  |
 | `text-xl`   | 20 px | Section headings; the full-screen view's artists                           |
 | `text-3xl`  | 30 px | Titles of login, onboarding, and not-found pages                           |
-| `text-5xl`  | 48 px | Home's greeting; the titles of search and Settings; a page header's title  |
+| `text-5xl`  | 48 px | Home's greeting; titles of search, Settings, page headers, full screen     |
 
 Weights: 400 for body, 500 for resting toggle options, 600 for emphasis, buttons, and active
 items, 700 for headings. Headings from `text-xl` up use `font-display` (lint enforces it) and
@@ -717,7 +717,8 @@ inside it.
   between them, square, with `rounded-medium` corners and `shadow-raised`; an episode shows its
   show's artwork. The bottom row is the bar's widest layout without the bar's pill: the playback
   controls and seek bar centered, and the device picker and volume at the right end. A row
-  1280 px wide or more, wider than any bar, widens the seek bar to 576 px. They are the
+  1280 px wide or more, wider than the widest bar at the default spacing, widens the seek bar
+  to 576 px. They are the
   bar's own controls, so they behave, fail, and say why in the same way, and the status message
   floats above them.
 - **Color from the artwork.** Unlike the artwork wash, the view reads the cover's pixels: the

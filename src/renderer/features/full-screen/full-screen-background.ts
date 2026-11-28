@@ -1,5 +1,5 @@
+import { hexColorOf, rgbChannels } from "../../../shared/hex-color-channels"
 import { contrastRatio } from "../../../shared/theme-contrast"
-import { hexColor, rgbChannels } from "./hex-color"
 
 // WCAG 2.2 AA for body text.
 const textContrastTarget = 4.5
@@ -9,7 +9,7 @@ const mixSteps = 20
 
 const mix = (from: string, to: string, amount: number) => {
   const toChannels = rgbChannels(to)
-  return hexColor(
+  return hexColorOf(
     rgbChannels(from).map(
       (channel, index) => channel + ((toChannels[index] ?? 0) - channel) * amount,
     ),

@@ -3,13 +3,13 @@ import { userEvent } from "@testing-library/user-event"
 import { Schema } from "effect"
 import { describe, expect, it, onTestFinished } from "vitest"
 import { builtInThemes } from "../../../shared/built-in-themes"
+import { hexColorOf } from "../../../shared/hex-color-channels"
 import { appShellRuntimeWith, renderAppShell } from "../shell/render-app-shell"
 import { playbackStateChangedBy } from "../spotify/spotify-api-fake"
 import { coverUrl, fakeEpisode, fakePlayingTrack } from "../spotify/spotify-fixtures"
 import { PlayableItem } from "../spotify/spotify-playable-item"
 import { applyTheme } from "../themes/apply-theme"
 import { artworkColorsFrom } from "./artwork-color-fake"
-import { hexColor } from "./hex-color"
 
 const fullScreenView = () => screen.queryByRole("region", { name: "Now playing, full screen" })
 
@@ -29,7 +29,7 @@ const applyDarkTheme = () => {
 
 // A cover's color, which no theme controls. The dark theme's text reads on it
 // as it is.
-const navy = hexColor([31, 58, 95])
+const navy = hexColorOf([31, 58, 95])
 
 describe("FullScreenNowPlaying", () => {
   it("fills the screen with what plays from the now-playing bar's Full screen button", async () => {

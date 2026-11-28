@@ -1,18 +1,15 @@
-import { sixDigitHexColor, type Theme, type ThemeToken } from "./theme"
+import { rgbChannels } from "./hex-color-channels"
+import type { Theme, ThemeToken } from "./theme"
 
-// The linear value of one channel of a #rrggbb color, as WCAG 2.2 defines it.
-const linearChannel = (hexColor: string, offset: number) => {
-  const channel = Number.parseInt(hexColor.slice(offset, offset + 2), 16) / 255
-  return channel <= 0.040_45 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
+// The linear value of a color channel from 0 to 255, as WCAG 2.2 defines it.
+const linearChannel = (channel: number) => {
+  const fraction = channel / 255
+  return fraction <= 0.040_45 ? fraction / 12.92 : ((fraction + 0.055) / 1.055) ** 2.4
 }
 
 const relativeLuminance = (hexColor: string) => {
-  const longHexColor = sixDigitHexColor(hexColor)
-  return (
-    0.2126 * linearChannel(longHexColor, 1) +
-    0.7152 * linearChannel(longHexColor, 3) +
-    0.0722 * linearChannel(longHexColor, 5)
-  )
+  const [red, green, blue] = rgbChannels(hexColor)
+  return 0.2126 * linearChannel(red) + 0.7152 * linearChannel(green) + 0.0722 * linearChannel(blue)
 }
 
 export const contrastRatio = (firstColor: string, secondColor: string) => {
