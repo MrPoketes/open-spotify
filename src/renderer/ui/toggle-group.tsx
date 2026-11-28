@@ -7,12 +7,13 @@ import { useSelectedPill } from "./use-selected-pill"
 // options sit in one pill. A pressed option turns to the foreground color
 // with heavier text, so its state shows as a change of lightness and weight,
 // not of hue alone. The foreground pill behind it slides from option to
-// option rather than jumping.
+// option rather than jumping. One pill can sit under only one option, so a
+// group never lets several be pressed at once.
 export function ToggleGroup<Value extends string>({
   className,
   children,
   ...props
-}: ToggleGroupPrimitive.Props<Value>) {
+}: Omit<ToggleGroupPrimitive.Props<Value>, "multiple">) {
   const pillRef = useSelectedPill()
   return (
     <ToggleGroupPrimitive

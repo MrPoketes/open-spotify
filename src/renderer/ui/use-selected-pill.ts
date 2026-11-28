@@ -1,5 +1,7 @@
 import { useLayoutEffect, useRef } from "react"
 
+type PillMotion = "slide" | "jump"
+
 // Keeps a toggle group's pill under its pressed option. The pill's place is
 // written straight to the DOM, so a CSS transition carries it to the new
 // option and the options never re-render while it moves.
@@ -12,19 +14,14 @@ export function useSelectedPill() {
       return undefined
     }
     const group = pill.parentElement
-    const place = () => placePill(group, pill)
 
-    // Nothing animates on page load: the first place is taken at once.
-    pill.style.transition = "none"
-    place()
-    commitStyles(pill)
-    pill.style.transition = ""
-
-    const pressedChanges = new MutationObserver(place)
+    // Nothing animates on page load.
+    placePill(group, pill, "jump")
+    const pressedChanges = new MutationObserver(() => placePill(group, pill, "slide"))
     pressedChanges.observe(group, { subtree: true, attributeFilter: ["data-pressed"] })
-    // A window resize or a font swap moves the options without changing which
-    // one is pressed.
-    const resizes = new ResizeObserver(place)
+    // A resize (the window, the sidebar's divider or collapse, a font swap)
+    // moves the options, and a sliding pill would trail behind them.
+    const resizes = new ResizeObserver(() => placePill(group, pill, "jump"))
     resizes.observe(group)
     return () => {
       pressedChanges.disconnect()
@@ -35,24 +32,40 @@ export function useSelectedPill() {
   return pillRef
 }
 
-function placePill(group: HTMLElement, pill: HTMLElement) {
+function placePill(group: HTMLElement, pill: HTMLElement, motion: PillMotion) {
   const pressedOption = group.querySelector("[data-pressed]")
-  if (pressedOption === null || group.clientWidth === 0) {
+  const groupBox = group.getBoundingClientRect()
+  // A hidden group has no layout to measure the pill against.
+  if (pressedOption === null || groupBox.width === 0) {
     pill.removeAttribute("data-shown")
     return
   }
-  const groupBox = group.getBoundingClientRect()
   const optionBox = pressedOption.getBoundingClientRect()
-  pill.style.width = `${optionBox.width}px`
-  pill.style.transform = `translateX(${optionBox.left - groupBox.left - group.clientLeft}px)`
-  if (pill.hasAttribute("data-shown")) {
+  const width = `${optionBox.width}px`
+  const transform = `translateX(${optionBox.left - groupBox.left - group.clientLeft}px)`
+  const shown = pill.hasAttribute("data-shown")
+  // Pressing an option in a fitted group also resizes the group, as its label
+  // turns bold. By then the pill has its new place, and jumping there would
+  // cut the slide short.
+  if (shown && pill.style.width === width && pill.style.transform === transform) {
     return
   }
-  // A hidden pill moves without a transition (see its classes), so it fades in
-  // on the pressed option instead of sliding in from where it last stood. The
-  // move has to be committed first, or showing it would start the slide.
-  commitStyles(pill)
-  pill.setAttribute("data-shown", "")
+  if (motion === "jump") {
+    pill.style.transition = "none"
+  }
+  pill.style.width = width
+  pill.style.transform = transform
+  if (!shown) {
+    // A hidden pill moves without a transition (see its classes), so it fades
+    // in on the pressed option instead of sliding in from where it last stood,
+    // as long as the move is committed before it is shown.
+    commitStyles(pill)
+    pill.setAttribute("data-shown", "")
+  }
+  if (motion === "jump") {
+    commitStyles(pill)
+    pill.style.transition = ""
+  }
 }
 
 // Reading layout makes the browser apply the styles set so far, so a

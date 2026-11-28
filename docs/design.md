@@ -302,18 +302,20 @@ Links that look like buttons, such as the top bar's Home and Settings, use `butt
 A choice between two to five options is a toggle group (`src/renderer/ui/toggle-group.tsx`):
 `text-xs` options 28 px tall, set in one `surface-raised` pill. A pressed option
 turns `foreground` with `surface` text and a 600 weight, so its state shows as a change of
-lightness and weight, not of hue. Options set `aria-pressed`.
+lightness and weight, not of hue. Options set `aria-pressed`. The group is one tab stop named
+for screen readers; the arrow keys move between options, and `Enter` or `Space` presses one. A
+group never has more than one option pressed.
 
 The `foreground` behind the pressed option is one pill shared by the group, so a new choice,
 by pointer or keyboard, slides and resizes it from the old option to the new one over 200 ms
 `ease-out` while the labels' colors crossfade: the newly pressed label over the same 200 ms, the
 released one over the 120 ms of hover feedback. When no option is pressed (the library's kinds
 after pressing the pressed one again), the pill fades out in place over 120 ms, and it fades in
-on the next pressed option rather than sliding in. It takes its first place without moving, and
-follows its option when the group resizes. The pill is written to the DOM from
+on the next pressed option rather than sliding in. It takes its first place without moving. When
+the group resizes (the window, the sidebar's divider or collapse), the pill follows its option at
+once instead of sliding, so it never trails behind. The pill is written to the DOM from
 `useSelectedPill` (`src/renderer/ui/use-selected-pill.ts`) and moved by a CSS transition, so the
-options never re-render while it moves. The group is one tab stop named
-for screen readers; the arrow keys move between options, and `Enter` or `Space` presses one.
+options never re-render while it moves.
 
 `SegmentedControl` (`src/renderer/ui/segmented-control.tsx`) is a toggle group with exactly one
 option always chosen: Home's time ranges, the folder page's Grid / List, and Settings' track list
