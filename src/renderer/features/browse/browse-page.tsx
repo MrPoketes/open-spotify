@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router"
 import { cardGridClassNames } from "../../ui/card-grid-class-names"
 import { PageSection } from "../../ui/page-section"
-import { pageTitleClassName } from "../../ui/page-title-class-name"
+import { PageTitle } from "../../ui/page-title"
 import { RovingList } from "../../ui/roving-list"
 import { useCardGridColumnCount } from "../../ui/use-card-grid-column-count"
 import type { RovingRowProps } from "../../ui/use-roving-focus"
@@ -99,10 +99,9 @@ function TileGrid({ label, tiles }: TileGridProps) {
 export function BrowsePage() {
   return (
     <div className="flex flex-col gap-12">
-      <div className="flex flex-col gap-3 pt-6">
-        <h1 className={pageTitleClassName}>Browse all</h1>
+      <PageTitle title="Browse all">
         <p className="text-muted">Each tile searches Spotify for its genre or mood.</p>
-      </div>
+      </PageTitle>
       <TileGrid label="Genres" tiles={genreTiles} />
       <TileGrid label="Moods" tiles={moodTiles} />
     </div>

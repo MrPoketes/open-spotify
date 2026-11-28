@@ -5,7 +5,7 @@ import { useLoad } from "../../lib/use-load"
 import { ArtworkWash } from "../../ui/artwork-wash"
 import { ContentSkeleton, type SkeletonShape } from "../../ui/loading-skeleton"
 import { PageSectionSkeleton } from "../../ui/page-section"
-import { pageTitleClassName } from "../../ui/page-title-class-name"
+import { PageTitle } from "../../ui/page-title"
 import { IsMacContext } from "../shortcuts/is-mac-context"
 import { windowShortcuts } from "../shortcuts/keyboard-shortcuts"
 import { ShortcutKeyCaps } from "../shortcuts/shortcut-key-caps"
@@ -98,14 +98,13 @@ function QueryResults({ query, genre }: SearchPageProps) {
 function SearchPrompt() {
   const isMac = use(IsMacContext)
   return (
-    <div className="flex flex-col gap-3 pt-6">
-      <h1 className={pageTitleClassName}>Search</h1>
+    <PageTitle title="Search">
       <p className="text-muted">Search for tracks, artists, albums, and playlists.</p>
       <p className="text-sm text-muted">
         Press <ShortcutKeyCaps shortcut={windowShortcuts.focusSearch} isMac={isMac} /> to jump to
         the search field from anywhere.
       </p>
-    </div>
+    </PageTitle>
   )
 }
 
@@ -118,20 +117,23 @@ export function SearchPage() {
   }
   return (
     <div className="relative flex flex-col gap-12">
-      <div className="flex flex-col gap-3 pt-6">
-        <h1 className={pageTitleClassName}>
-          <span className="text-muted">Results for</span> “{query}”
-        </h1>
+      <PageTitle
+        title={
+          <>
+            <span className="text-muted">Results for</span> “{query}”
+          </>
+        }
+      >
         {/* The sections answer different queries, so the page says which. */}
         {genre === undefined ? null : (
           <p className="text-muted">
             Artists and tracks in the {genre} genre, and albums and playlists that mention it.
           </p>
         )}
-      </div>
+      </PageTitle>
       {/* Keyed so that a new search starts fresh, and an earlier search, which
           may answer later, can never show its results. */}
-      <QueryResults key={`${query}\n${genre}`} query={query} genre={genre} />
+      <QueryResults key={`${query}\n${genre ?? ""}`} query={query} genre={genre} />
     </div>
   )
 }

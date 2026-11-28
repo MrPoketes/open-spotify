@@ -58,10 +58,31 @@ type Backgrounds = ReadonlyArray<string | undefined>
 const pairedWith = (firsts: Backgrounds, seconds: Backgrounds) =>
   firsts.map((first, index) => [first, seconds[index]] as const)
 
+// The pairs of tiles that sit beside or above one another when a grid of
+// tiles wraps after columnCount.
+const neighbouringPairs = (backgrounds: Backgrounds, columnCount: number) => {
+  const rowCount = Math.ceil(backgrounds.length / columnCount)
+  const rows = Array.from({ length: rowCount }, (_, row) =>
+    backgrounds.slice(row * columnCount, (row + 1) * columnCount),
+  )
+  return [
+    ...rows.flatMap((row) => pairedWith(row.slice(0, -1), row.slice(1))),
+    ...pairedWith(backgrounds.slice(0, -columnCount), backgrounds.slice(columnCount)),
+  ]
+}
+
 const tileBackgrounds = (listName: string) =>
   within(screen.getByRole("list", { name: listName }))
     .getAllByRole("link")
     .map((tile) => tile.className.match(/bg-tile-[1-6]/)?.[0])
+
+// A card grid fits n cards on a row from n * 160 px plus (n - 1) gaps of
+// 24 px. A cycle through the six colors stacks same-colored tiles at six
+// columns, and a fixed color per tile did at eight, a maximized window.
+const gridWidths = [
+  { columnCount: 6, gridWidth: 1104 },
+  { columnCount: 8, gridWidth: 1472 },
+]
 
 describe("Browse", () => {
   it("shows a tile for every genre and every mood, each in its own grid", async () => {
@@ -71,25 +92,19 @@ describe("Browse", () => {
     expect(linkNames("Moods")).toEqual(moodTiles.map(({ name }) => name))
   })
 
-  // A maximized window fits eight tiles on a row, where a fixed color per tile
-  // stacked same-colored tiles.
-  it("gives no tile the color of the tile beside or below it", async () => {
-    // jsdom does no layout. At this width the card grid fits eight tiles on a row.
-    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(1500)
-    await renderBrowse()
+  it.each(gridWidths)(
+    "gives no tile the color of the tile beside or below it at $columnCount columns",
+    async ({ columnCount, gridWidth }) => {
+      // jsdom does no layout, so the grid reads this width.
+      vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(gridWidth)
+      await renderBrowse()
 
-    // Sixteen genres make two full rows of eight.
-    const backgrounds = tileBackgrounds("Genres")
-    const firstRow = backgrounds.slice(0, 8)
-    const secondRow = backgrounds.slice(8)
-    const neighbours = [
-      ...pairedWith(firstRow.slice(0, -1), firstRow.slice(1)),
-      ...pairedWith(secondRow.slice(0, -1), secondRow.slice(1)),
-      ...pairedWith(firstRow, secondRow),
-    ]
-    expect(new Set(backgrounds).size).toBe(6)
-    expect(neighbours.filter(([first, second]) => first === second)).toEqual([])
-  })
+      const backgrounds = tileBackgrounds("Genres")
+      const neighbours = neighbouringPairs(backgrounds, columnCount)
+      expect(new Set(backgrounds).size).toBe(6)
+      expect(neighbours.filter(([first, second]) => first === second)).toEqual([])
+    },
+  )
 
   it("searches artists and tracks in the genre and albums and playlists by name when a genre tile is pressed", async () => {
     const { router, spotify } = await renderBrowse()
