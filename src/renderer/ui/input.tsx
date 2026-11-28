@@ -3,8 +3,8 @@ import type { ComponentProps } from "react"
 import { cn } from "./class-names"
 
 // shadcn/ui's Input, restyled to docs/design.md (Text fields). Chromium's own
-// clear button on search fields is hidden, since Escape clears them and the
-// browser would draw it in its own colors.
+// clear button on search fields is hidden, since the browser would draw it in
+// its own colors; the search field draws a themed one instead.
 export function Input({ className, ...props }: ComponentProps<typeof InputPrimitive>) {
   return (
     <InputPrimitive

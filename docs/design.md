@@ -366,7 +366,9 @@ also describes it (`aria-describedby`). The onboarding Client ID, the theme edit
 Author, and the New folder dialog's Name use it (`src/renderer/ui/text-field.tsx`); the folder
 tree's inline rename and the theme editor's token fields use the bare input. The Client ID turns
 off autocomplete and spell check, since it is not a word. The search field and the library's name
-filter use the same input, the search field as a pill with a search icon.
+filter use the same input, the search field as a pill with a search icon. While the search field
+has text, a ghost icon button named Clear search (×) sits at its right end; the field keeps its
+hover color while the pointer is on the button.
 
 #### Dialogs
 

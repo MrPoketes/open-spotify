@@ -110,7 +110,9 @@ export function SearchField() {
   }
 
   return (
-    <div className="relative w-full max-w-md">
+    // The field keeps its hover color while the pointer is on the clear
+    // button, which sits over it.
+    <div className="group relative w-full max-w-md">
       <Search
         aria-hidden
         size={16}
@@ -125,7 +127,7 @@ export function SearchField() {
         value={text}
         onChange={(event) => changeText(event.target.value)}
         onKeyDown={clearOnEscape}
-        className="rounded-full pr-10 pl-9"
+        className="rounded-full pr-10 pl-9 group-hover:bg-surface-overlay"
       />
       {text === "" ? null : <ClearSearchButton onClear={clear} />}
     </div>
