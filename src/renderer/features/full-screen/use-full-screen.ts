@@ -1,5 +1,6 @@
 import { Effect, Schema } from "effect"
 import { use, useCallback, useEffect, useRef, useState } from "react"
+import { flushSync } from "react-dom"
 import { RendererRuntimeContext } from "../../lib/renderer-runtime"
 import { useKeyboardShortcut } from "../shortcuts/use-keyboard-shortcut"
 
@@ -7,6 +8,11 @@ class WindowFullScreenError extends Schema.TaggedError<WindowFullScreenError>()(
   "WindowFullScreenError",
   { cause: Schema.Defect() },
 ) {}
+
+// A view transition fails only when its update throws.
+class ViewSwitchError extends Schema.TaggedError<ViewSwitchError>()("ViewSwitchError", {
+  cause: Schema.Defect(),
+}) {}
 
 // The view still opens inside the window when the window cannot fill the
 // screen, so a refusal is only logged.
@@ -26,6 +32,17 @@ const leaveFullScreen = Effect.suspend(() =>
       }),
 ).pipe(Effect.catch((error) => Effect.logWarning("The window didn't leave full screen", error)))
 
+// The view grows out of the now-playing bar and shrinks back into it through
+// a view transition, styled in app.css (docs/design.md, Full-screen now
+// playing). React must commit inside the update, or the browser would capture
+// the old state as the new one.
+const switchView = (showView: () => void, type: "enter-full-screen" | "leave-full-screen") =>
+  Effect.tryPromise({
+    try: () =>
+      document.startViewTransition({ update: () => flushSync(showView), types: [type] }).finished,
+    catch: (cause) => new ViewSwitchError({ cause }),
+  }).pipe(Effect.catch((error) => Effect.logWarning("The full-screen view didn't switch", error)))
+
 // Whether the full-screen now-playing view is open. Opening it also makes the
 // window fill the screen, and the view closes whenever the window stops
 // filling it, such as from the operating system's own controls.
@@ -37,15 +54,22 @@ export function useFullScreen() {
   const fullScreenButtonRef = useRef<HTMLButtonElement>(null)
   const shouldRestoreFocus = useRef(false)
 
+  // Chromium skips a view transition when the window changes size during it,
+  // so the window fills the screen before the view grows, and leaves full
+  // screen only once the view has shrunk back into the bar.
   const enter = useCallback(() => {
-    setFullScreen(true)
-    runtime.runFork(fillScreen)
+    runtime.runFork(
+      fillScreen.pipe(Effect.andThen(switchView(() => setFullScreen(true), "enter-full-screen"))),
+    )
   }, [runtime])
 
   const leave = useCallback(() => {
     shouldRestoreFocus.current = true
-    setFullScreen(false)
-    runtime.runFork(leaveFullScreen)
+    runtime.runFork(
+      switchView(() => setFullScreen(false), "leave-full-screen").pipe(
+        Effect.andThen(leaveFullScreen),
+      ),
+    )
   }, [runtime])
 
   useKeyboardShortcut("toggleFullScreen", isFullScreen ? leave : enter)
@@ -56,13 +80,12 @@ export function useFullScreen() {
     }
     const leaveWithWindow = () => {
       if (document.fullscreenElement === null) {
-        shouldRestoreFocus.current = true
-        setFullScreen(false)
+        leave()
       }
     }
     document.addEventListener("fullscreenchange", leaveWithWindow)
     return () => document.removeEventListener("fullscreenchange", leaveWithWindow)
-  }, [isFullScreen])
+  }, [isFullScreen, leave])
 
   useEffect(() => {
     if (!isFullScreen && shouldRestoreFocus.current) {

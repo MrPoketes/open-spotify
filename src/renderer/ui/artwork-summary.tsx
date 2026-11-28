@@ -28,7 +28,10 @@ export function SummaryArtworkTile({ artwork, size = "row" }: SummaryArtworkTile
     <Artwork
       {...artworkProps}
       size={size === "lead" ? 56 : 40}
-      className={cn(round ? "rounded-full" : "rounded-small", size === "lead" && "shadow-raised")}
+      className={cn(
+        round ? "rounded-full" : "rounded-small",
+        size === "lead" && "shadow-raised now-playing-artwork-transition",
+      )}
     />
   )
 }

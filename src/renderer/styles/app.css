@@ -171,6 +171,14 @@
       transition-delay: 0s !important;
       scroll-behavior: auto !important;
     }
+
+    ::view-transition-group(*),
+    ::view-transition-image-pair(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation-duration: 0.01ms !important;
+      animation-delay: 0s !important;
+    }
   }
 }
 
@@ -312,6 +320,69 @@
         opacity: 0;
       }
     }
+  }
+}
+
+/*
+ * Entering and leaving the full-screen view (docs/design.md, Full-screen now
+ * playing). The artwork moves between the now-playing bar and the view while
+ * the page crosses to the view's background; the title and controls fade in
+ * once it lands and fade out before it leaves. The names exist only during
+ * these transitions, because a view-transition-name also makes its element a
+ * stacking context.
+ */
+@utility now-playing-artwork-transition {
+  :root:active-view-transition-type(enter-full-screen, leave-full-screen) & {
+    view-transition-name: now-playing-artwork;
+  }
+}
+
+@utility full-screen-heading-transition {
+  :root:active-view-transition-type(enter-full-screen, leave-full-screen) & {
+    view-transition-name: full-screen-heading;
+  }
+}
+
+@utility full-screen-controls-transition {
+  :root:active-view-transition-type(enter-full-screen, leave-full-screen) & {
+    view-transition-name: full-screen-controls;
+  }
+}
+
+:root:active-view-transition-type(enter-full-screen, leave-full-screen) {
+  &::view-transition-group(root),
+  &::view-transition-group(now-playing-artwork) {
+    animation-duration: 280ms;
+    animation-timing-function: var(--ease-out);
+  }
+
+  &::view-transition-new(full-screen-heading),
+  &::view-transition-new(full-screen-controls) {
+    animation: full-screen-chrome-fade-in 120ms var(--ease-out) 280ms backwards;
+  }
+
+  &::view-transition-old(full-screen-heading),
+  &::view-transition-old(full-screen-controls) {
+    animation: full-screen-chrome-fade-out 120ms var(--ease-out) forwards;
+  }
+}
+
+:root:active-view-transition-type(leave-full-screen) {
+  &::view-transition-group(root),
+  &::view-transition-group(now-playing-artwork) {
+    animation-delay: 120ms;
+  }
+}
+
+@keyframes full-screen-chrome-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes full-screen-chrome-fade-out {
+  to {
+    opacity: 0;
   }
 }
 

@@ -4,6 +4,7 @@ import { Schema } from "effect"
 import { describe, expect, it, onTestFinished } from "vitest"
 import { builtInThemes } from "../../../shared/built-in-themes"
 import { hexColorOf } from "../../../shared/hex-color-channels"
+import { holdViewTransitions } from "../../lib/fake-view-transitions"
 import { appShellRuntimeWith, renderAppShell } from "../shell/render-app-shell"
 import { playbackStateChangedBy } from "../spotify/spotify-api-fake"
 import { coverUrl, fakeEpisode, fakePlayingTrack, fakeTrack } from "../spotify/spotify-fixtures"
@@ -52,6 +53,22 @@ describe("FullScreenNowPlaying", () => {
     expect(document.fullscreenElement).toBeNull()
     expect(screen.getByRole("heading", { name: "Album" })).toBeInTheDocument()
     await waitFor(() => expect(screen.getByRole("button", { name: "Full screen" })).toHaveFocus())
+  })
+
+  // Chromium skips a view transition when the window changes size during it,
+  // so a window that left full screen at once would cut the view's shrink
+  // back into the bar.
+  it("keeps the window full screen until the view has finished leaving", async () => {
+    await renderAppShell()
+    const view = await enterFullScreen()
+    const endTransitions = holdViewTransitions()
+
+    await userEvent.click(within(view).getByRole("button", { name: "Exit full screen" }))
+    await waitFor(() => expect(fullScreenView()).not.toBeInTheDocument())
+    expect(document.fullscreenElement).toBe(document.documentElement)
+
+    endTransitions()
+    await waitFor(() => expect(document.fullscreenElement).toBeNull())
   })
 
   it("leaves full screen on Escape", async () => {

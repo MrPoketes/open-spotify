@@ -88,7 +88,7 @@ export function FullScreenNowPlaying({
       style={background === null ? undefined : { backgroundColor: background }}
       className="fixed inset-0 z-20 flex flex-col gap-8 bg-surface p-8 transition-colors duration-1000 ease-out hide-controls-when-idle"
     >
-      <header className="flex items-start justify-between gap-8">
+      <header className="flex items-start justify-between gap-8 full-screen-heading-transition">
         <div className="@container min-w-0 flex-1">
           {item === null ? (
             <NowPlayingSummary
@@ -109,7 +109,7 @@ export function FullScreenNowPlaying({
             <Artwork
               sources={artwork}
               size="fill"
-              className="rounded-medium shadow-raised"
+              className="rounded-medium shadow-raised now-playing-artwork-transition"
               placeholderIcon={playableItemSummaryArtwork(item).placeholderIcon}
             />
           )}
@@ -118,7 +118,7 @@ export function FullScreenNowPlaying({
       {/* Laid out like the widest now-playing bar, with nothing on the left. */}
       <div
         data-hides-when-idle
-        className="@container relative grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4 now-playing-bar-anchor"
+        className="@container relative grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4 now-playing-bar-anchor full-screen-controls-transition"
       >
         <div />
         <PlaybackControls playerState={playerState} />
