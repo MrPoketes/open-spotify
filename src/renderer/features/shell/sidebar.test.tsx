@@ -1,8 +1,8 @@
 import { screen, waitFor, within } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
-import { Stream } from "effect"
+import { Deferred, Effect, Stream } from "effect"
 import type { ReactNode } from "react"
-import { describe, expect, it } from "vitest"
+import { assert, describe, expect, it } from "vitest"
 import type { DesktopApi } from "../../../preload/desktop-api"
 import type { FolderTree } from "../../../shared/folders"
 import { ipcChannels } from "../../../shared/ipc-channels"
@@ -329,5 +329,40 @@ describe("Sidebar icon rail", () => {
 
     expect(screen.getByRole("button", { name: /^Focus/ })).toHaveFocus()
     expect(screen.queryByRole("menu")).not.toBeInTheDocument()
+  })
+
+  // The rail's width is sized for the fixed 40 px artwork, so a skeleton tile
+  // scaled by the theme's spacing token would jump on load and overflow the rail.
+  it("matches each loading skeleton tile to the row artwork's fixed pixel size", async () => {
+    const libraryLoaded = Deferred.makeUnsafe<void>()
+    await renderRail(fakeMainProcess(), () => ({
+      currentUserPlaylists: Stream.unwrap(
+        Deferred.await(libraryLoaded).pipe(Effect.as(Stream.empty)),
+      ),
+    }))
+
+    expect(await screen.findByRole("status")).toHaveTextContent("Loading your library")
+    const sidebar = screen.getByRole("navigation", { name: "Library" })
+    // oxlint-disable-next-line open-spotify/no-dom-node-access -- loading skeletons are decorative and aria-hidden, so no role or label query reaches them
+    const skeletonTiles = [...sidebar.querySelectorAll<HTMLElement>('[data-slot="skeleton"]')]
+    const skeletonSizes = skeletonTiles.map(({ style }) => ({
+      width: style.width,
+      height: style.height,
+    }))
+
+    Effect.runSync(Deferred.succeed(libraryLoaded, undefined))
+    const likedSongs = await screen.findByRole("link", { name: /^Liked Songs/ })
+    // oxlint-disable-next-line open-spotify/no-dom-node-access -- row artwork is decorative and aria-hidden, so no role or label query reaches it
+    const artwork = likedSongs.querySelector<HTMLElement>("[aria-hidden]")
+    assert(artwork !== null, "Liked Songs row has no artwork tile")
+
+    expect(artwork).toHaveStyle({ width: "40px", height: "40px" })
+    expect(skeletonSizes).not.toHaveLength(0)
+    expect(skeletonSizes).toEqual(
+      skeletonSizes.map(() => ({
+        width: artwork.style.width,
+        height: artwork.style.height,
+      })),
+    )
   })
 })

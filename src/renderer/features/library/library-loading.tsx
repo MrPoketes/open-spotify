@@ -1,4 +1,5 @@
 import { use } from "react"
+import { SummaryArtworkSkeleton } from "../../ui/artwork-summary"
 import { Skeleton } from "../../ui/skeleton"
 import { SidebarRailContext } from "../shell/sidebar-rail-context"
 
@@ -14,7 +15,7 @@ export function LibraryLoading() {
       <output className="sr-only">Loading your library…</output>
       {skeletonRowKeys.map((key) => (
         <div key={key} className="flex items-center gap-3 px-2 py-1">
-          <Skeleton className="size-10 shrink-0 rounded-small" />
+          <SummaryArtworkSkeleton />
           {isRail ? null : (
             <div className="flex flex-1 flex-col gap-2">
               <Skeleton className="h-3 w-3/5 rounded-small" />
