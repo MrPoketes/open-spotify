@@ -77,8 +77,10 @@ export function ThemeEditor({ savedTheme, onSave, onCancel }: ThemeEditorProps) 
       {/* The theme has dozens of fields, so its buttons stay in reach at the
           bottom of the view while the form scrolls. Sticking stops at the main
           view's content box, so the offset reaches down through its bottom
-          padding to the sheet's edge, where nothing scrolls past underneath. */}
-      <div className="sticky -bottom-(--main-view-content-bottom) flex flex-col gap-3 border-t border-border bg-surface py-4">
+          padding to the sheet's edge, where nothing scrolls past underneath,
+          and the same padding inside keeps the buttons above the now-playing
+          bar. */}
+      <div className="sticky -bottom-(--main-view-content-bottom) flex flex-col gap-3 border-t border-border bg-surface pt-4 pb-(--main-view-content-bottom)">
         {editor.saveProblem !== null && (
           <p role="alert" className="text-sm text-danger">
             {editor.saveProblem}

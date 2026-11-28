@@ -55,33 +55,38 @@ export function NowPlayingBar({
   const thisComputerDeviceId = use(ThisComputerDeviceIdContext)
 
   return (
+    // The pill is the container its layout responds to (docs/design.md,
+    // Now-playing bar): until it is wide enough to center the playback
+    // controls, they sit beside what plays instead.
     <section
       aria-label="Now playing"
-      className="relative isolate grid h-20 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-4 px-3"
+      className="@container h-(--now-playing-bar-height) rounded-pill border border-border bg-surface shadow-overlay over-main-view-bottom"
     >
       <ArtworkWash placement="nowPlaying" sources={playingArtwork(playerState)} />
-      <div className="min-w-0">
-        <NowPlayingSummary
-          playerState={playerState}
-          onChooseDevice={() => onDevicePickerOpenChange(true)}
-        />
-      </div>
-      <PlaybackControls playerState={playerState} />
-      <div className="flex items-center justify-end gap-2">
-        <PlayerControlButton
-          ref={queueButtonRef}
-          label="Queue"
-          icon={ListMusic}
-          isOn={isQueueOpen}
-          unavailableReason={null}
-          onPress={onQueueToggle}
-        />
-        <DevicePicker
-          deviceLabel={deviceLabel(playerState, thisComputerDeviceId)}
-          isOpen={isDevicePickerOpen}
-          onOpenChange={onDevicePickerOpenChange}
-        />
-        <VolumeControl playerState={playerState} />
+      <div className="grid h-full grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-4 pr-6 pl-4 @6xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+        <div className="min-w-0">
+          <NowPlayingSummary
+            playerState={playerState}
+            onChooseDevice={() => onDevicePickerOpenChange(true)}
+          />
+        </div>
+        <PlaybackControls playerState={playerState} />
+        <div className="flex min-w-0 items-center justify-end gap-2">
+          <PlayerControlButton
+            ref={queueButtonRef}
+            label="Queue"
+            icon={ListMusic}
+            isOn={isQueueOpen}
+            unavailableReason={null}
+            onPress={onQueueToggle}
+          />
+          <DevicePicker
+            deviceLabel={deviceLabel(playerState, thisComputerDeviceId)}
+            isOpen={isDevicePickerOpen}
+            onOpenChange={onDevicePickerOpenChange}
+          />
+          <VolumeControl playerState={playerState} />
+        </div>
       </div>
     </section>
   )
@@ -141,9 +146,12 @@ function NowPlayingSummary({ playerState, onChooseDevice }: NowPlayingSummaryPro
   if (playerState.status === "noActiveDevice") {
     return (
       <div className="flex min-w-0 items-center gap-4">
-        <div className="flex min-w-0 flex-col">
-          <p className="text-sm font-semibold">No device is playing</p>
-          <p className="text-xs text-muted">Audio plays in the Spotify app or on another device.</p>
+        {/* A narrow bar keeps only the button; the device picker says the same. */}
+        <div className="hidden min-w-0 flex-col @3xl:flex">
+          <p className="truncate text-sm font-semibold">No device is playing</p>
+          <p className="truncate text-xs text-muted">
+            Audio plays in the Spotify app or on another device.
+          </p>
         </div>
         <div className="shrink-0">
           <Button onClick={onChooseDevice}>Choose a device</Button>

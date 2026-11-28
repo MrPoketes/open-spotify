@@ -134,7 +134,7 @@ export function SeekBar({ unavailableReason, onSeek, onSeekBy }: SeekBarProps) {
   }
 
   return (
-    <div className="flex w-[40vw] max-w-xl items-center gap-2 text-xs text-muted tabular-nums">
+    <div className="flex w-full items-center gap-2 text-xs text-muted tabular-nums">
       <span aria-hidden className="min-w-10 text-right">
         {progress === null ? "-:--" : formatTrackDuration(shownPositionMs)}
       </span>

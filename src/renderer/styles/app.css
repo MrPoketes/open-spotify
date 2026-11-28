@@ -45,6 +45,7 @@
   --radius-small: var(--theme-radius-small);
   --radius-medium: var(--theme-radius-medium);
   --radius-large: var(--theme-radius-large);
+  --radius-pill: var(--theme-radius-pill);
 
   --spacing: var(--theme-spacing);
 
@@ -88,15 +89,20 @@
 
 @layer base {
   /*
-   * The top bar floats over the top of the main view (docs/design.md, Layout
-   * grid). These lengths follow the theme's spacing step, like the controls in
-   * the bar. The theme editor's sticky save bar reaches down through the
-   * bottom padding to the sheet's edge.
+   * The top bar floats over the top of the main view and the now-playing bar
+   * over its bottom (docs/design.md, Layout grid). These lengths follow the
+   * theme's spacing step, like the controls in the bars. The bottom padding
+   * lets the last row scroll clear of the now-playing bar, and the theme
+   * editor's sticky save bar reaches down through it to the sheet's edge.
    */
   :root {
     --top-bar-height: calc(var(--theme-spacing) * 14);
     --main-view-content-top: calc(var(--top-bar-height) + var(--theme-spacing) * 4);
-    --main-view-content-bottom: calc(var(--theme-spacing) * 12);
+    --now-playing-bar-height: calc(var(--theme-spacing) * 18);
+    --now-playing-bar-inset: calc(var(--theme-spacing) * 4);
+    --main-view-content-bottom: calc(
+      var(--now-playing-bar-height) + var(--now-playing-bar-inset) * 2
+    );
   }
 
   body {
@@ -178,4 +184,29 @@
     background-color: var(--theme-color-surface);
     box-shadow: 0 1px 0 var(--theme-color-border);
   }
+}
+
+/*
+ * The now-playing bar floats over the bottom of the main view, centered on it
+ * and inset from its edges, so it stays clear of the sidebar and the queue
+ * pane at any pane width. It is placed against the main view as an anchor
+ * rather than inside it: the main view clips to its rounded corners, which
+ * would cut off the device picker, and the bar keeps its place after the queue
+ * pane in the tab order. Below its narrowest layout, it overlaps the panes
+ * rather than squeeze its controls.
+ */
+@utility main-view-anchor {
+  anchor-name: --main-view;
+}
+
+@utility over-main-view-bottom {
+  position: fixed;
+  position-anchor: --main-view;
+  bottom: calc(anchor(bottom) + var(--now-playing-bar-inset));
+  justify-self: anchor-center;
+  width: clamp(
+    calc(var(--theme-spacing) * 150),
+    calc(anchor-size(width) - var(--now-playing-bar-inset) * 2),
+    calc(var(--theme-spacing) * 300)
+  );
 }

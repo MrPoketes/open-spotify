@@ -84,11 +84,12 @@ A color token works with every Tailwind color utility: `bg-<suffix>`, `text-<suf
 
 ### Radii
 
-| Token           | Class            | Purpose                            |
-| --------------- | ---------------- | ---------------------------------- |
-| `radius-small`  | `rounded-small`  | Rows, small buttons, small artwork |
-| `radius-medium` | `rounded-medium` | Buttons, inputs, tiles, artwork    |
-| `radius-large`  | `rounded-large`  | Sheets, cards, dialogs, menus      |
+| Token           | Class            | Purpose                                                        |
+| --------------- | ---------------- | -------------------------------------------------------------- |
+| `radius-small`  | `rounded-small`  | Rows, small buttons, small artwork                             |
+| `radius-medium` | `rounded-medium` | Buttons, inputs, tiles, artwork                                |
+| `radius-large`  | `rounded-large`  | Sheets, cards, dialogs, menus                                  |
+| `radius-pill`   | `rounded-pill`   | The ends of the floating now-playing bar; `9999px` rounds them |
 
 ### Spacing
 
