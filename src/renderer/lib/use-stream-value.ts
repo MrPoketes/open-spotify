@@ -1,6 +1,20 @@
 import { Effect, Fiber, Stream } from "effect"
-import { use, useEffect, useState } from "react"
+import { use, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { RendererRuntimeContext, type RendererServices } from "./renderer-runtime"
+
+interface StreamSnapshot<A> {
+  readonly stream: Stream.Stream<A, never, RendererServices>
+  readonly value: A
+}
+
+// Emitting the value already shown (including initialValue on the first emit)
+// keeps the previous snapshot so React skips a redundant re-render.
+const updateSnapshot =
+  <A>(stream: Stream.Stream<A, never, RendererServices>, value: A, initialValue: unknown) =>
+  (current: StreamSnapshot<A> | undefined): StreamSnapshot<A> | undefined => {
+    const shown = current?.stream === stream ? current.value : initialValue
+    return Object.is(shown, value) ? current : { stream, value }
+  }
 
 // Runs the stream while the component is mounted and returns its latest value.
 // Passing a different stream starts over from initialValue, so a component can
@@ -10,12 +24,16 @@ export function useStreamValue<A, Initial>(
   initialValue: Initial,
 ): A | Initial {
   const runtime = use(RendererRuntimeContext)
-  const [latest, setLatest] = useState<{ readonly stream: typeof stream; readonly value: A }>()
+  const [latest, setLatest] = useState<StreamSnapshot<A>>()
+  const latestInitial = useRef(initialValue)
+  useLayoutEffect(() => {
+    latestInitial.current = initialValue
+  })
 
   useEffect(() => {
-    const subscription = runtime.runFork(
-      Stream.runForEach(stream, (value) => Effect.sync(() => setLatest({ stream, value }))),
-    )
+    const recordValue = (value: A) =>
+      Effect.sync(() => setLatest(updateSnapshot(stream, value, latestInitial.current)))
+    const subscription = runtime.runFork(Stream.runForEach(stream, recordValue))
     return () => {
       runtime.runFork(Fiber.interrupt(subscription))
     }

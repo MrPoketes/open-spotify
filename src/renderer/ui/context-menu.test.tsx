@@ -2,7 +2,7 @@ import { render, screen, waitFor } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
 import { ContextMenu } from "./context-menu"
-import type { MenuItem } from "./menu-items"
+import { MenuItems, type MenuItem } from "./menu-items"
 import { RovingList } from "./roving-list"
 
 function MenuTarget({ items }: { readonly items: ReadonlyArray<MenuItem> }) {
@@ -164,5 +164,56 @@ describe("ContextMenu", () => {
     await userEvent.keyboard("j{End}")
 
     expect(menuItem("Second")).toHaveFocus()
+  })
+
+  // Track rows pass lazy menu items so closed rows do not subscribe to
+  // playlists, folders, and navigation on every render.
+  it("defers building lazy menu items until the menu opens", async () => {
+    let builds = 0
+    const selected: Array<string> = []
+    render(
+      <ContextMenu
+        menu={{
+          label: "Target actions",
+          renderItems: (onChoose) => {
+            builds += 1
+            return <MenuItems items={[action("First", selected)]} onChoose={onChoose} />
+          },
+        }}
+      >
+        <button type="button">Target</button>
+      </ContextMenu>,
+    )
+    const target = screen.getByRole("button", { name: "Target" })
+    expect(builds).toBe(0)
+
+    await userEvent.pointer({ keys: "[MouseRight]", target })
+    expect(builds).toBeGreaterThan(0)
+    await userEvent.click(menuItem("First"))
+
+    expect(selected).toEqual(["First"])
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument()
+  })
+
+  // A placeholder track row starts without a menu and gets one once its page
+  // loads; the row must not remount and drop keyboard focus when it arrives.
+  it("keeps focus on its target when a menu arrives after mount", async () => {
+    const { rerender } = render(
+      <ContextMenu menu={null}>
+        <button type="button">Target</button>
+      </ContextMenu>,
+    )
+    const target = screen.getByRole("button", { name: "Target" })
+    target.focus()
+
+    rerender(
+      <ContextMenu menu={{ label: "Target actions", items: [action("First")] }}>
+        <button type="button">Target</button>
+      </ContextMenu>,
+    )
+
+    expect(target).toHaveFocus()
+    await openWithKeys("{ContextMenu}")
+    expect(screen.getByRole("menu", { name: "Target actions" })).toBeInTheDocument()
   })
 })

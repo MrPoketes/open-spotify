@@ -9,6 +9,7 @@ import {
   type Ref,
   type RefObject,
 } from "react"
+import type { TrackListDensity } from "../../../shared/track-list-density"
 import type { RowFocusHandle } from "../../ui/use-roving-focus"
 import type { PlaybackStart } from "../spotify/spotify-player-requests"
 import { TrackListDensityContext } from "./track-list-density-context"
@@ -63,6 +64,41 @@ function useRowsOffset(rowsRef: RefObject<HTMLElement | null>) {
   return rowsOffset
 }
 
+// The virtualiser keeps the row sizes it worked out and does not notice a
+// new estimate, so a change of density must make it start over. Skip the
+// initial mount, where the virtualiser already measured at this density.
+function useTrackVirtualizer(
+  rowsRef: RefObject<HTMLElement | null>,
+  {
+    trackCount,
+    density,
+    rowsOffset,
+  }: {
+    readonly trackCount: number
+    readonly density: TrackListDensity
+    readonly rowsOffset: number
+  },
+) {
+  // oxlint-disable-next-line react/incompatible-library -- The warning is about the React Compiler, which this project does not use.
+  const virtualizer = useVirtualizer({
+    count: trackCount,
+    getScrollElement: () => scrollingMainView(rowsRef),
+    estimateSize: () => trackRowHeight[density],
+    overscan: 10,
+    scrollMargin: rowsOffset,
+    scrollPaddingStart: scrollPaddingTopOf(scrollingMainView(rowsRef)),
+  })
+  const measuredDensity = useRef(density)
+  useLayoutEffect(() => {
+    if (measuredDensity.current === density) {
+      return
+    }
+    measuredDensity.current = density
+    virtualizer.measure()
+  }, [virtualizer, density])
+  return virtualizer
+}
+
 interface TrackListProps {
   readonly label: string
   readonly layout: TrackListLayout
@@ -93,18 +129,7 @@ export function TrackList({
   const playback = useTrackPlayback(playbackStartAt)
   const rowsRef = useRef<HTMLTableSectionElement>(null)
   const rowsOffset = useRowsOffset(rowsRef)
-  // oxlint-disable-next-line react/incompatible-library -- The warning is about the React Compiler, which this project does not use.
-  const virtualizer = useVirtualizer({
-    count: trackCount,
-    getScrollElement: () => scrollingMainView(rowsRef),
-    estimateSize: () => trackRowHeight[density],
-    overscan: 10,
-    scrollMargin: rowsOffset,
-    scrollPaddingStart: scrollPaddingTopOf(scrollingMainView(rowsRef)),
-  })
-  // The virtualiser keeps the row sizes it worked out and does not notice a
-  // new estimate, so a change of density must make it start over.
-  useLayoutEffect(() => virtualizer.measure(), [virtualizer, density])
+  const virtualizer = useTrackVirtualizer(rowsRef, { trackCount, density, rowsOffset })
   const rows = virtualizer.getVirtualItems()
   const firstIndex = rows.at(0)?.index
   const lastIndex = rows.at(-1)?.index
@@ -151,18 +176,21 @@ export function TrackList({
         >
           {rows.map(({ index, start }) => {
             const entry = trackAt(index)
-            const slot = {
-              index,
-              tabIndex: index === tabStopIndex ? 0 : -1,
-              isHighlighted: index === highlightedIndex,
-              isCurrentItem: playback.isCurrentItem(entry),
-              offset: start - rowsOffset,
-              onFocus: () => rowFocus.setFocusedIndex(index),
-              onKeyDown: rowFocus.onKeyDown,
-              onPlay: () => playback.play(index),
-            } as const
             return (
-              <TrackRow key={index} entry={entry} layout={layout} density={density} slot={slot} />
+              <TrackRow
+                key={index}
+                entry={entry}
+                layout={layout}
+                density={density}
+                index={index}
+                tabIndex={index === tabStopIndex ? 0 : -1}
+                isHighlighted={index === highlightedIndex}
+                isCurrentItem={playback.isCurrentItem(entry)}
+                offset={start - rowsOffset}
+                onFocusRow={rowFocus.setFocusedIndex}
+                onKeyDown={rowFocus.onKeyDown}
+                onPlayRow={playback.play}
+              />
             )
           })}
         </tbody>

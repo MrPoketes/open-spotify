@@ -39,8 +39,10 @@ const contextItems = (contextUri: string) => {
   return contextItemsByKind[kind]?.(id)
 }
 
+const fakeTracksByUri = new Map(fakeTracks.map((track) => [track.uri, track]))
+
 const listedTracks = (uris: ReadonlyArray<string>) => {
-  const tracks = uris.map((uri) => fakeTracks.find((track) => track.uri === uri))
+  const tracks = uris.map((uri) => fakeTracksByUri.get(uri))
   return tracks.every((track) => track !== undefined) ? tracks : undefined
 }
 

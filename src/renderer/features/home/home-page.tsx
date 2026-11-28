@@ -43,10 +43,25 @@ const lastPlayedArtwork = (
   recentlyPlayed: LoadState<ReadonlyArray<PlayHistory>, SpotifyApiError>,
 ) => (recentlyPlayed.status === "loaded" ? (recentlyPlayed.value[0]?.track.album.images ?? []) : [])
 
+// The greeting loads on its own so arriving after the sections does not
+// re-render them.
+function HomeGreeting({ isNewAccount }: { readonly isNewAccount: boolean }) {
+  const user = useLoad(loadCurrentUser, "The user's profile failed to load")
+  return (
+    <PageTitle title={greeting(user.state)}>
+      {isNewAccount ? (
+        <p className="max-w-prose text-muted">
+          Welcome to Open Spotify. Play some music in Spotify, and what you listen to will show up
+          here.
+        </p>
+      ) : null}
+    </PageTitle>
+  )
+}
+
 // Each section loads, fails, and retries on its own, and hides itself when it
 // has nothing to show.
 export function HomePage() {
-  const user = useLoad(loadCurrentUser, "The user's profile failed to load")
   const recentlyPlayed = useLoad(loadRecentlyPlayed, "Recently played tracks failed to load")
   const topArtists = useTopItems(loadTopArtists, "Top artists failed to load")
   const topTracks = useTopItems(loadTopTracks, "Top tracks failed to load")
@@ -59,14 +74,7 @@ export function HomePage() {
   return (
     <div className="@container relative flex flex-col gap-12">
       <ArtworkWash placement="page" sources={lastPlayedArtwork(recentlyPlayed.state)} />
-      <PageTitle title={greeting(user.state)}>
-        {isNewAccount ? (
-          <p className="max-w-prose text-muted">
-            Welcome to Open Spotify. Play some music in Spotify, and what you listen to will show up
-            here.
-          </p>
-        ) : null}
-      </PageTitle>
+      <HomeGreeting isNewAccount={isNewAccount} />
       <JumpBackInSection recentlyPlayed={recentlyPlayed.state} />
       <div className="grid gap-12 @5xl:grid-cols-2">
         <RecentlyPlayedSection
