@@ -83,6 +83,7 @@ export default defineConfig({
     "vitest/valid-title": "error",
 
     "open-spotify/descriptive-test-names": "error",
+    "open-spotify/no-abbreviated-names": "error",
     "open-spotify/no-constructed-context-values": "error",
     "open-spotify/no-effect-promise": "error",
     "open-spotify/no-effect-with-span": "error",
