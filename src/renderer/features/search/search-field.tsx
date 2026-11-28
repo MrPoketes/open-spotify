@@ -1,9 +1,10 @@
 import { useRouter, type ParsedLocation } from "@tanstack/react-router"
 import { Option, Schema } from "effect"
-import { Search } from "lucide-react"
+import { Search, X } from "lucide-react"
 import { use, useEffect, useRef, useState, type KeyboardEvent } from "react"
 import { attemptNavigation } from "../../lib/attempt-navigation"
 import { RendererRuntimeContext } from "../../lib/renderer-runtime"
+import { IconButton } from "../../ui/icon-button"
 import { Input } from "../../ui/input"
 import { IsMacContext } from "../shortcuts/is-mac-context"
 import { ariaKeyShortcut } from "../shortcuts/key-combo"
@@ -28,6 +29,14 @@ const queryShownAt = ({ pathname, search }: ParsedLocation) => {
   )
 }
 
+function ClearSearchButton({ onClear }: { readonly onClear: () => void }) {
+  return (
+    <span className="absolute top-1/2 right-0.5 -translate-y-1/2">
+      <IconButton label="Clear search" icon={X} onClick={onClear} />
+    </span>
+  )
+}
+
 export function SearchField() {
   const runtime = use(RendererRuntimeContext)
   const isMac = use(IsMacContext)
@@ -40,10 +49,8 @@ export function SearchField() {
 
   // The search the field sent may arrive while the user types on, so it
   // changes nothing. Any other page means the user went elsewhere: a search
-  // still waiting to be sent no longer applies, and a search page reached with
-  // Back or Forward shows its query in the field. Away from search the field
-  // can be cleared without sending anything, so what it sent last is
-  // forgotten there.
+  // still waiting to be sent no longer applies, and the field shows that
+  // page's query, or nothing away from search.
   useEffect(
     () =>
       router.subscribe("onBeforeNavigate", ({ toLocation, hrefChanged }) => {
@@ -53,9 +60,7 @@ export function SearchField() {
         }
         clearTimeout(pendingSearch.current)
         sentQuery.current = shownQuery
-        if (shownQuery !== null) {
-          setText(shownQuery)
-        }
+        setText(shownQuery ?? "")
       }),
     [router],
   )
@@ -88,15 +93,26 @@ export function SearchField() {
     pendingSearch.current = setTimeout(() => search(nextText.trim()), typingPauseMs)
   }
 
+  // The clear button disappears once pressed, so focus goes back to the
+  // field instead of being lost.
+  const clear = () => {
+    setText("")
+    clearTimeout(pendingSearch.current)
+    search("")
+    input.current?.focus()
+  }
+
   const clearOnEscape = (event: KeyboardEvent) => {
     if (event.key === "Escape") {
       event.preventDefault()
-      changeText("")
+      clear()
     }
   }
 
   return (
-    <div className="relative w-full max-w-md">
+    // The field keeps its hover color while the pointer is on the clear
+    // button, which sits over it.
+    <div className="group relative w-full max-w-md">
       <Search
         aria-hidden
         size={16}
@@ -111,8 +127,9 @@ export function SearchField() {
         value={text}
         onChange={(event) => changeText(event.target.value)}
         onKeyDown={clearOnEscape}
-        className="rounded-full pl-9"
+        className="rounded-full pr-10 pl-9 group-hover:bg-surface-overlay"
       />
+      {text === "" ? null : <ClearSearchButton onClear={clear} />}
     </div>
   )
 }

@@ -262,20 +262,38 @@ describe("Search", () => {
     expect(spotify.searches.at(-1)).toEqual({ query: "glass", types: allTypes, offset: 0 })
   })
 
-  it("shows the query of the search returned to with Back after the field was cleared elsewhere", async () => {
+  it("empties the field when the user leaves search for another page", async () => {
+    await renderSearch()
+    await typeSearch("glass")
+
+    await userEvent.click(await screen.findByRole("link", { name: /^Glass Harbour/ }))
+
+    await screen.findByRole("heading", { name: "Album" })
+    expect(searchField()).toHaveValue("")
+  })
+
+  it("shows the query again when the user goes back to search from another page", async () => {
     const { router } = await renderSearch()
     await typeSearch("glass")
     await userEvent.click(await screen.findByRole("link", { name: /^Glass Harbour/ }))
     await screen.findByRole("heading", { name: "Album" })
-    await userEvent.click(searchField())
-    await userEvent.keyboard("{Escape}")
-    // Long enough for the cleared field to have sent a search, if it did.
-    await new Promise((resolve) => setTimeout(resolve, 400))
 
     router.history.back()
 
     expect(await screen.findByRole("heading", { name: "Results for “glass”" })).toBeInTheDocument()
     expect(searchField()).toHaveValue("glass")
+  })
+
+  it("stays on another page when the field is cleared there before its search is sent", async () => {
+    const { router } = await renderSearch()
+
+    await userEvent.type(searchField(), "quiet")
+    await userEvent.keyboard("{Escape}")
+    // Long enough for the waiting search to have been sent, if it was.
+    await new Promise((resolve) => setTimeout(resolve, 400))
+
+    expect(router.state.location.pathname).toBe("/")
+    expect(searchField()).toHaveValue("")
   })
 
   // The field sends the trimmed query, which must not replace the text the
@@ -331,6 +349,21 @@ describe("Search", () => {
     await userEvent.keyboard("{Escape}")
 
     expect(searchField()).toHaveValue("")
+    expect(
+      await screen.findByText("Search for tracks, artists, albums, and playlists."),
+    ).toBeInTheDocument()
+  })
+
+  it("clears the field and the results when the clear button is pressed", async () => {
+    await renderSearch()
+    expect(screen.queryByRole("button", { name: "Clear search" })).toBeNull()
+    await typeSearch("glass")
+    await screen.findByRole("link", { name: /^Glass Harbour/ })
+
+    await userEvent.click(screen.getByRole("button", { name: "Clear search" }))
+
+    expect(searchField()).toHaveValue("")
+    expect(searchField()).toHaveFocus()
     expect(
       await screen.findByText("Search for tracks, artists, albums, and playlists."),
     ).toBeInTheDocument()
