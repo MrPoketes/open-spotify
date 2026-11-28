@@ -37,7 +37,9 @@ test("takes a screenshot of Home in every built-in theme", async () => {
     // A pointer left resting on Home would show its hover state.
     await appWindow.mouse.move(0, 0)
     await appWindow.getByRole("table", { name: "Your top tracks" }).waitFor()
-    await appWindow.getByText("Playing on Mira's Laptop").waitFor()
+    await appWindow
+      .getByRole("button", { name: "Choose a device. Playing on Mira's Laptop" })
+      .waitFor()
     // Covers below the fold load lazily, so only the ones on screen are awaited.
     await appWindow.waitForFunction(() =>
       [...document.images]

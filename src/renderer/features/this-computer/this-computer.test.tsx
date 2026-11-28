@@ -94,6 +94,15 @@ describe("This computer", () => {
     expect(await pickerButton("Playing on This computer")).toBeInTheDocument()
   })
 
+  it("keeps the device picker icon in its normal color while this computer plays", async () => {
+    const sdk = readyWebPlaybackSdk()
+    await renderAppShell({
+      runtime: appShellRuntimeWith({ spotify: playingOnThisComputer, webPlaybackSdk: sdk.layer }),
+    })
+
+    expect(await pickerButton("Playing on This computer")).not.toHaveClass("text-accent")
+  })
+
   // Spotify does not guarantee a device id, and this computer has none while
   // the SDK is not ready.
   it("keeps the name of a device without an id while the Web Playback SDK is not ready", async () => {

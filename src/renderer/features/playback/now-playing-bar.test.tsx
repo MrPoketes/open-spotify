@@ -53,8 +53,19 @@ describe("NowPlayingBar", () => {
     expect(await pickerButton("Playing on Mira's Laptop")).toBeInTheDocument()
   })
 
-  // A narrow bar shows the device picker as an icon alone, so the tooltip is
-  // where a pointer user reads which device plays.
+  // The button is only an icon, so its color is what shows at a glance that
+  // sound comes from somewhere other than this computer.
+  it("shows the device picker as an accent icon alone while another device plays", async () => {
+    await renderNowPlayingBar()
+
+    const button = await pickerButton("Playing on Mira's Laptop")
+
+    expect(button).toHaveClass("text-accent")
+    expect(button).not.toHaveTextContent("Playing on")
+  })
+
+  // The device picker is an icon alone, so the tooltip is where a pointer
+  // user reads which device plays.
   it("names the playing device in the picker button's tooltip", async () => {
     await renderNowPlayingBar()
 

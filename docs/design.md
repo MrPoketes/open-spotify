@@ -39,8 +39,9 @@ The look is our own. Open Spotify does not use Spotify's logo, wordmark, green, 
    "everything for running" or "one artist's side projects".
 7. **Full theming.** Every color, font, radius, and shadow comes from a theme that users pick,
    import, or edit. A theme that can only change the accent color is not a theme.
-8. **Always-visible playback device.** The now-playing bar always shows which Spotify Connect
-   device is playing, and says plainly when none is active. Playback is remote control
+8. **Always-visible playback device.** The now-playing bar always shows whether audio plays on
+   this computer or on another Spotify Connect device, names it on the device picker button, and
+   says plainly when none is active. Playback is remote control
    (decision 0002), so a user must never wonder why pressing play does nothing.
 
 ## Direction: liner notes
@@ -594,8 +595,7 @@ read a custom property.
   sharing the room either side, and the seek bar widens from 224 to 288 px.
 - Below 1152 px, the playback controls sit beside what plays, and what plays gives up its room
   first: its title and artists truncate while the controls on the right keep their size.
-- Below 896 px, the device picker shows its icon alone (its tooltip still names the device), and
-  the volume slider shortens from 96 to 64 px.
+- Below 896 px, the volume slider shortens from 96 to 64 px.
 - Below 768 px, the "No device is playing" message gives way to its "Choose a device" button.
 - Below 672 px, what plays is shown by its cover alone.
 - Below 512 px, what plays (or the "Choose a device" button) leaves the bar, the playback controls
@@ -650,10 +650,14 @@ a device that other apps cannot control, or an action Spotify disallows right no
 say why (see Tooltips).
 
 The bar's right end holds the queue button (`ListMusic`, a toggle drawn like shuffle) and always
-the device picker button, labelled with the playing device ("Playing on Kitchen Speaker") or
-"No active device": a small ghost Button shaped as a pill, with a 16 px `MonitorSpeaker` icon,
-that stays `surface-raised` while the picker is open. Its tooltip names the device, since the
-name truncates and a narrow bar shows the icon alone; it stays closed while the picker is open.
+the device picker button: a 32 px round ghost Button with a `muted` 20 px `MonitorSpeaker` icon
+and no text, drawn like the controls, that stays `surface-raised` while the picker is open. Its
+tooltip and accessible name say where audio plays ("Playing on Kitchen Speaker", "Playing on This
+computer") or "No active device"; the tooltip stays closed while the picker is open. While audio
+plays on a device other than this computer, the icon turns `accent` with a 4 px dot under it,
+like shuffle when it is on, so a glance at the bar shows that sound comes from somewhere else
+without relying on color alone. On this computer, or with no active device, the icon keeps its
+normal color.
 With no active device, the bar's left side
 says that audio plays in the Spotify app or on another device, next to a "Choose a device" button
 that opens the picker.

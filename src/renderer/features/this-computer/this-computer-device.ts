@@ -4,7 +4,7 @@ import { describeThisComputerFailure, type ThisComputerFailure } from "./this-co
 const thisComputerName = "This computer"
 
 // A device without an id never matches, even while this computer has none.
-const isThisComputer = (device: Device, thisComputerDeviceId: string | null) =>
+export const isThisComputer = (device: Device, thisComputerDeviceId: string | null) =>
   thisComputerDeviceId !== null && device.id === thisComputerDeviceId
 
 export const shownDeviceName = (device: Device, thisComputerDeviceId: string | null) =>

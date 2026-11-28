@@ -5,7 +5,7 @@ import { cn } from "../../ui/class-names"
 import { creditsLabelClassName } from "../../ui/credits-label-class-name"
 import { overlayPanelClassName } from "../../ui/overlay-panel-class-name"
 import { Tooltip } from "../../ui/tooltip"
-import { shownDeviceName } from "../this-computer/this-computer-device"
+import { isThisComputer, shownDeviceName } from "../this-computer/this-computer-device"
 import { ThisComputerDeviceIdContext } from "../this-computer/this-computer-device-id-context"
 import { DeviceList } from "./device-list"
 import type { PlayerStateOrLoading } from "./use-player-state"
@@ -27,7 +27,11 @@ interface DevicePickerProps {
 }
 
 export function DevicePicker({ playerState, isOpen, onOpenChange }: DevicePickerProps) {
-  const deviceLabel = deviceLabelFor(playerState, use(ThisComputerDeviceIdContext))
+  const thisComputerDeviceId = use(ThisComputerDeviceIdContext)
+  const deviceLabel = deviceLabelFor(playerState, thisComputerDeviceId)
+  const isPlayingElsewhere =
+    playerState.status === "active" &&
+    !isThisComputer(playerState.playback.device, thisComputerDeviceId)
   const pickerRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
 
@@ -44,9 +48,7 @@ export function DevicePicker({ playerState, isOpen, onOpenChange }: DevicePicker
   const close = useCallback(() => onOpenChange(false), [onOpenChange])
 
   return (
-    // The label truncates as the bar narrows, and a narrow bar shows the icon
-    // alone, so the tooltip names the device until the picker opens over it.
-    <div ref={pickerRef} className="relative max-w-60 min-w-0">
+    <div ref={pickerRef} className="relative">
       <Tooltip label={deviceLabel} disabled={isOpen}>
         <button
           ref={buttonRef}
@@ -56,12 +58,17 @@ export function DevicePicker({ playerState, isOpen, onOpenChange }: DevicePicker
           aria-label={`Choose a device. ${deviceLabel}`}
           onClick={() => onOpenChange(!isOpen)}
           className={cn(
-            buttonVariants({ variant: "ghost", size: "sm" }),
-            "max-w-full rounded-full @max-4xl:px-2",
+            buttonVariants({ variant: "ghost", size: "icon" }),
+            "relative",
+            isPlayingElsewhere &&
+              "text-accent not-disabled:not-aria-disabled:hover:text-accent aria-expanded:text-accent",
           )}
         >
-          <MonitorSpeaker aria-hidden size={16} />
-          <span className="hidden truncate @4xl:block">{deviceLabel}</span>
+          <MonitorSpeaker aria-hidden size={20} />
+          {/* Like shuffle's dot, it keeps the state from relying on color. */}
+          {isPlayingElsewhere && (
+            <span aria-hidden className="absolute bottom-0.5 size-1 rounded-full bg-accent" />
+          )}
         </button>
       </Tooltip>
       {isOpen && (
