@@ -89,8 +89,8 @@ in its name. If that issue is `Done` or `Canceled`, run `git push origin --delet
 
 Count the issues in `In Progress` or `In Review` whose worker is active (see the worker states
 in step 2). A worker you resume or launch in this run counts as active from that moment. While
-there are fewer than 2, first resume paused workers: `In Review` issues before `In Progress`, oldest thread first. For
-each one:
+there are fewer than 2, first resume paused workers: `In Review` issues before `In Progress`,
+oldest thread first. For each one:
 
 1. `t3_thread_read` the thread to see where it stopped.
 2. Comment on the issue: `Resumed by the orchestrator: <thread link>`.
@@ -100,11 +100,13 @@ each one:
    and tell the worker to watch its open PR again (worker.md step 5), because the stop removed
    the watch.
 
-When no paused worker is left and a slot is still free:
+Once no paused worker is left, keep launching `Todo` issues while fewer than 2 workers are active
+and a ready issue remains. For each one:
 
 1. Pick the next `Todo` issue: highest priority first (Urgent, High, Medium, Low, None), then
    oldest. Skip issues with an unfinished `blocked by` issue. Skip issues whose files are likely
-   to collide with an active or paused worker's issue (same feature folder) unless nothing else is ready.
+   to collide with an active or paused worker's issue (same feature folder) unless nothing else
+   is ready.
 2. Count its earlier workers (see 3.2). If it has had 3 or more since it was last parked, park it
    (see 3.3) and go back to item 1.
 3. Choose its `workspaceStrategy` and `message` (see 3.1). If 3.1 parks the issue, go back to
