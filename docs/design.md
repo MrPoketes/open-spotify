@@ -718,9 +718,8 @@ inside it.
   show's artwork. The bottom row is the bar's widest layout without the bar's pill: the playback
   controls and seek bar centered, and the device picker and volume at the right end. A row
   1280 px wide or more, wider than the widest bar at the default spacing, widens the seek bar
-  to 576 px. They are the
-  bar's own controls, so they behave, fail, and say why in the same way, and the status message
-  floats above them.
+  to 576 px. They are the bar's own controls, so they behave, fail, and say why in the same way,
+  and the status message floats above them.
 - **Color from the artwork.** Unlike the artwork wash, the view reads the cover's pixels: the
   smallest image Spotify lists is drawn into a 16 px canvas, and the average of its pixels, each
   weighted by how colorful it is, is its color. That color moves toward the theme's `canvas` only
