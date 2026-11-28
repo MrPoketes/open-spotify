@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
 import { useState } from "react"
-import { describe, expect, it, vi } from "vitest"
+import { assert, describe, expect, it, vi } from "vitest"
 import { resizeObservedElements } from "../lib/fake-resize-observer"
 import { ToggleGroup, ToggleGroupItem } from "./toggle-group"
 
@@ -26,8 +26,10 @@ function KindFilter() {
 
 // jsdom does no layout, so a test lays the options out side by side, each
 // `optionWidth` wide, inside the group's 2 px padding. The pill takes no space.
+// Real options are rarely a whole number of pixels wide, and reading such a
+// width back from a style returns it rounded.
 const layOutOptions = () => {
-  const layout = { optionWidth: 100 }
+  const layout = { optionWidth: 77.296875 }
   const boxOf = (element: HTMLElement) => {
     const optionIndex = screen.queryAllByRole("button").indexOf(element)
     if (optionIndex !== -1) {
@@ -46,9 +48,12 @@ const layOutOptions = () => {
   return layout
 }
 
-const pill = () =>
+const pill = () => {
   // oxlint-disable-next-line open-spotify/no-dom-node-access -- the pill is decorative and aria-hidden, so no role or label query reaches it
-  screen.getByRole("group").querySelector<HTMLElement>("[aria-hidden]")
+  const pillElement = screen.getByRole("group").querySelector<HTMLElement>("[aria-hidden]")
+  assert(pillElement !== null, "The group has no pill")
+  return pillElement
+}
 
 // Every style the pill passes through while `change` runs, in order, so a
 // test can tell whether its transition was on when it moved. Only the pill
@@ -66,20 +71,20 @@ const pillStylesDuring = async (change: () => Promise<void> | void) => {
   await change()
   keepOldStyles(styleObserver.takeRecords())
   styleObserver.disconnect()
-  return [...oldStyles.slice(1), pill()?.getAttribute("style") ?? ""]
+  return [...oldStyles.slice(1), pill().getAttribute("style") ?? ""]
 }
 
 describe("ToggleGroup", () => {
   it("slides the pill to a newly pressed option", async () => {
     layOutOptions()
     render(<KindFilter />)
-    expect(pill()).toHaveStyle({ width: "100px", transform: "translateX(2px)" })
+    expect(pill()).toHaveStyle({ width: "77.296875px", transform: "translateX(2px)" })
 
     const styles = await pillStylesDuring(() =>
       userEvent.click(screen.getByRole("button", { name: "Artists" })),
     )
 
-    expect(pill()).toHaveStyle({ width: "100px", transform: "translateX(202px)" })
+    expect(pill()).toHaveStyle({ width: "77.296875px", transform: "translateX(156.59375px)" })
     expect(styles).not.toContainEqual(expect.stringContaining("transition: none"))
   })
 
@@ -90,14 +95,14 @@ describe("ToggleGroup", () => {
     render(<KindFilter />)
     await userEvent.click(screen.getByRole("button", { name: "Albums" }))
 
-    layout.optionWidth = 150
+    layout.optionWidth = 98.046875
     const styles = await pillStylesDuring(resizeObservedElements)
 
-    expect(pill()).toHaveStyle({ width: "150px", transform: "translateX(152px)" })
+    expect(pill()).toHaveStyle({ width: "98.046875px", transform: "translateX(100.046875px)" })
     expect(styles).toContainEqual(
-      expect.stringMatching(/^(?=.*transition: none)(?=.*translateX\(152px\))/),
+      expect.stringMatching(/^(?=.*transition: none)(?=.*translateX\(100\.047px\))/),
     )
-    expect(pill()?.style.transition).toBe("")
+    expect(pill().style.transition).toBe("")
   })
 
   // Pressing an option in a group as wide as its labels resizes the group,
