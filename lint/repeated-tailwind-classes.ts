@@ -1,5 +1,6 @@
 import {
   flattenClassLists,
+  sharedClasses,
   type FileAnalysis,
   type IndexedClassList,
 } from "./duplicate-code-tokens.ts"
@@ -16,23 +17,34 @@ interface RepeatedClassRun {
   readonly files: ReadonlySet<string>
 }
 
-export const sharedClasses = (left: ReadonlySet<string>, right: ReadonlySet<string>) =>
-  new Set([...left].filter((className) => right.has(className)))
-
 const runKey = (classes: ReadonlySet<string>) => [...classes].toSorted().join(" ")
 
 // Short groups of plain layout utilities (`flex items-center gap-2 px-3`) are
 // how Tailwind is meant to be written; a run worth extracting carries a state
-// variant or an arbitrary value that someone chose deliberately.
+// variant or an arbitrary value (`[…]`, or `(…)` for a CSS variable) that
+// someone chose deliberately.
 const isDeliberateClass = (className: string) =>
   tailwindClasses(className).some(
-    (parsed) => parsed.variants.length > 0 || parsed.utility.includes("["),
+    (parsed) => parsed.variants.length > 0 || /[[(]/.test(parsed.utility),
   )
 
 function addCandidate(candidates: Map<string, ReadonlySet<string>>, classes: ReadonlySet<string>) {
   if (classes.size >= minRepeatedTailwindClasses) {
     candidates.set(runKey(classes), classes)
   }
+}
+
+function sharedWithAnotherList(
+  runs: ReadonlyArray<ReadonlySet<string>>,
+  classLists: ReadonlyArray<IndexedClassList>,
+): Map<string, ReadonlySet<string>> {
+  const shared = new Map<string, ReadonlySet<string>>()
+  for (const run of runs) {
+    for (const { classList } of classLists) {
+      addCandidate(shared, sharedClasses(run, classList.classes))
+    }
+  }
+  return shared
 }
 
 function sharedBetweenFiles(
@@ -49,19 +61,22 @@ function sharedBetweenFiles(
   return [...shared.values()]
 }
 
-// A run in three files lies inside the intersection of one class list from
-// each of them, so intersecting every pairwise run once more with every class
-// list finds all such runs, including ones no two lists share exactly.
-function sharedBetweenThreeLists(
+// A run in any number of files lies inside the intersection of one class list
+// from each of them, so intersecting runs with class lists until no new run
+// appears finds every run, including ones no two or three lists share exactly.
+function everySharedRun(
   classLists: ReadonlyArray<IndexedClassList>,
 ): ReadonlyArray<ReadonlySet<string>> {
-  const shared = new Map<string, ReadonlySet<string>>()
-  for (const pairRun of sharedBetweenFiles(classLists)) {
-    for (const { classList } of classLists) {
-      addCandidate(shared, sharedClasses(pairRun, classList.classes))
+  const found = new Map<string, ReadonlySet<string>>()
+  let newRuns = sharedBetweenFiles(classLists)
+  while (newRuns.length > 0) {
+    for (const run of newRuns) {
+      found.set(runKey(run), run)
     }
+    const narrower = sharedWithAnotherList(newRuns, classLists)
+    newRuns = [...narrower].filter(([key]) => !found.has(key)).map(([, run]) => run)
   }
-  return [...shared.values()]
+  return [...found.values()]
 }
 
 function locateRun(
@@ -97,7 +112,7 @@ export function findRepeatedClassRuns(
   analyses: ReadonlyMap<string, FileAnalysis>,
 ): ReadonlyArray<string> {
   const classLists = flattenClassLists(analyses)
-  const runs = sharedBetweenThreeLists(classLists)
+  const runs = everySharedRun(classLists)
     .filter((classes) => [...classes].some(isDeliberateClass))
     .map((classes) => locateRun(classes, classLists))
     .filter((run) => run.files.size >= minFilesWithRepeatedClasses)

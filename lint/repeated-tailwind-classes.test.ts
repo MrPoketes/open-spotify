@@ -47,6 +47,21 @@ describe("findDuplicateCode on short runs of Tailwind classes", () => {
     ])
   })
 
+  // Here every three of the four files also share one padding class, so
+  // intersecting only three lists at a time never yields the run itself.
+  it("reports a run in four files that every three of them extend differently", () => {
+    const sources = new Map([
+      ["src/modal.tsx", component([`${risingPanel} p-2 p-3 p-4`])],
+      ["src/status.tsx", component([`${risingPanel} p-1 p-3 p-4`])],
+      ["src/picker.tsx", component([`${risingPanel} p-1 p-2 p-4`])],
+      ["src/alert.tsx", component([`${risingPanel} p-1 p-2 p-3`])],
+    ])
+
+    expect(findDuplicateCode(sources)).toContain(
+      "Tailwind classes repeated in 4 files (duration-200 ease-out starting:opacity-0 starting:translate-y-2 transition-[opacity,translate]): src/modal.tsx:3, src/status.tsx:3, src/picker.tsx:3, src/alert.tsx:3",
+    )
+  })
+
   it("reports a run once when one of its files also holds a shorter part of it", () => {
     const sources = new Map([
       ["src/modal.tsx", component([`${risingPanel} shadow-overlay`, risingPanel])],

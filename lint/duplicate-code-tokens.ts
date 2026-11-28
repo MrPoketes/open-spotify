@@ -23,6 +23,9 @@ export interface IndexedClassList {
   readonly classList: ClassListOccurrence
 }
 
+export const sharedClasses = (left: ReadonlySet<string>, right: ReadonlySet<string>) =>
+  new Set([...left].filter((className) => right.has(className)))
+
 export const flattenClassLists = (analyses: ReadonlyMap<string, FileAnalysis>) =>
   [...analyses].flatMap(([file, { classLists }]) =>
     classLists.map((classList): IndexedClassList => ({ file, classList })),

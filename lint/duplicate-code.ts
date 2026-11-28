@@ -1,15 +1,12 @@
 import {
   analyzeSourceFile,
   flattenClassLists,
+  sharedClasses,
   type CodeToken,
   type FileAnalysis,
   type IndexedClassList,
 } from "./duplicate-code-tokens.ts"
-import {
-  findRepeatedClassRuns,
-  minRepeatedTailwindClasses,
-  sharedClasses,
-} from "./repeated-tailwind-classes.ts"
+import { findRepeatedClassRuns, minRepeatedTailwindClasses } from "./repeated-tailwind-classes.ts"
 
 // Thresholds tuned so real copies from PR #25 (spotifyApiWith at 44 exact
 // tokens, useLibraryEntries at 100 renamed tokens, AccentButton at 13 classes)
