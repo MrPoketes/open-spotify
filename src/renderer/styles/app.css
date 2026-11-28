@@ -148,15 +148,18 @@
 
   /*
    * Near-zero rather than `none`, so code waiting for transitionend or
-   * animationend still runs.
+   * animationend still runs. Delays go too, or a delayed step would still
+   * wait.
    */
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
+      animation-delay: 0s !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
+      transition-delay: 0s !important;
       scroll-behavior: auto !important;
     }
   }
@@ -224,4 +227,55 @@
   position-anchor: --now-playing-bar;
   bottom: calc(anchor(top) + var(--theme-spacing) * 4);
   justify-self: anchor-center;
+}
+
+/*
+ * The sidebar collapses to its icon rail in two steps, so its text never wraps
+ * or overflows while its width changes (src/renderer/features/shell/sidebar.tsx).
+ * Collapsing fades the labels out, then narrows the sidebar as the rail's
+ * artwork fades in. Expanding widens it, then fades the labels in. The main
+ * view takes the rest of the row, so it resizes with every frame. Pane timing
+ * from docs/design.md (Motion): 200 ms for the width, 120 ms for the labels.
+ */
+@utility sidebar-resizing {
+  transition-property: width, translate;
+  transition-duration: 200ms;
+  transition-timing-function: var(--ease-out);
+}
+
+/*
+ * Each fade has its own keyframes. The rail and the full contents share one
+ * scroll container, and a browser keeps a running animation whose keyframes
+ * keep their name, so a quick reversal would reuse the other fade's timing
+ * instead of starting its own. The hook in use-sidebar-collapse.ts waits for
+ * these names.
+ */
+@utility sidebar-labels-out {
+  animation: sidebar-labels-fade-out 120ms var(--ease-out) forwards;
+}
+
+@utility sidebar-labels-in {
+  animation: sidebar-labels-fade-in 120ms var(--ease-out) 200ms backwards;
+}
+
+@utility sidebar-rail-in {
+  animation: sidebar-rail-fade-in 200ms var(--ease-out);
+}
+
+@keyframes sidebar-labels-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes sidebar-labels-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes sidebar-rail-fade-in {
+  from {
+    opacity: 0;
+  }
 }

@@ -28,7 +28,9 @@ export default defineConfig({
           name: "renderer",
           environment: "jsdom",
           include: ["src/renderer/**/*.test.{ts,tsx}"],
-          setupFiles: ["src/renderer/test-setup.ts"],
+          // The fake AnimationEvent goes in before anything loads React,
+          // which picks the animationend event name to listen to on load.
+          setupFiles: ["src/renderer/fake-animation-event.ts", "src/renderer/test-setup.ts"],
           // Renderer tests spy on DOM prototypes for layout; without this, a
           // spy leaks into later tests in the same file.
           restoreMocks: true,

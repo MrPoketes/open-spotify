@@ -1,14 +1,5 @@
 import { FolderCog } from "lucide-react"
-import {
-  memo,
-  use,
-  useCallback,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type RefObject,
-} from "react"
+import { memo, use, useRef, useState, type RefObject } from "react"
 import {
   collapsedSidebarWidth,
   defaultSidebarWidth,
@@ -24,57 +15,25 @@ import { FoldersFileOutcomeMessage } from "../folders/folders-file-outcome-messa
 import { SidebarFolderTree } from "../folders/sidebar-folder-tree"
 import { useFoldersFileActions } from "../folders/use-folders-file-actions"
 import { Library } from "../library/library"
-import { useKeyboardShortcut } from "../shortcuts/use-keyboard-shortcut"
 import { SidebarRailContext } from "./sidebar-rail-context"
 import { SidebarToggleButton } from "./sidebar-toggle-button"
+import { useSidebarCollapse, type SidebarCollapse } from "./use-sidebar-collapse"
 
 interface SidebarProps {
   readonly savedWidth: number
   readonly savedCollapsed: boolean
 }
 
-// The other width may not show the focused control, such as a section
-// heading or a row, which would drop focus to the page. So focus that was in
-// the sidebar moves to the toggle, which both widths show.
-function useFocusToggleAfterChange(
-  sidebarRef: RefObject<HTMLElement | null>,
-  toggleRef: RefObject<HTMLButtonElement | null>,
-) {
-  const isFocusInSidebar = useRef(false)
-  // Runs after every render, but acts only after a change noted focus.
-  useLayoutEffect(() => {
-    if (!isFocusInSidebar.current) return
-    isFocusInSidebar.current = false
-    toggleRef.current?.focus()
-  })
-  return useCallback(() => {
-    isFocusInSidebar.current = sidebarRef.current?.contains(document.activeElement) === true
-  }, [sidebarRef])
-}
+// The steps and their timing are the sidebar utilities in app.css. Changes
+// the divider makes do not animate, so dragging it still follows the pointer
+// directly.
+const resizeClassName = ({ isAnimating }: SidebarCollapse) =>
+  isAnimating ? "sidebar-resizing" : ""
 
-function useSidebarCollapse(
-  savedCollapsed: boolean,
-  sidebarRef: RefObject<HTMLElement | null>,
-  toggleRef: RefObject<HTMLButtonElement | null>,
-) {
-  const runtime = use(RendererRuntimeContext)
-  const [isCollapsed, setCollapsedState] = useState(savedCollapsed)
-  const noteFocus = useFocusToggleAfterChange(sidebarRef, toggleRef)
-  const setCollapsed = useCallback(
-    (shouldCollapse: boolean) => {
-      noteFocus()
-      setCollapsedState(shouldCollapse)
-      runtime.runFork(saveSetting("sidebarCollapsed", shouldCollapse))
-    },
-    [runtime, noteFocus],
-  )
-  const toggleCollapsed = useCallback(() => setCollapsed(!isCollapsed), [isCollapsed, setCollapsed])
-  useKeyboardShortcut("toggleSidebar", toggleCollapsed)
-  const rail = useMemo(
-    () => (isCollapsed ? { expand: () => setCollapsed(false) } : null),
-    [isCollapsed, setCollapsed],
-  )
-  return { isCollapsed, setCollapsed, toggleCollapsed, rail }
+const fadeClassName = ({ isCollapsed, isRailShown, isAnimating }: SidebarCollapse) => {
+  if (isRailShown) return isAnimating ? "sidebar-rail-in" : ""
+  if (isCollapsed) return "sidebar-labels-out"
+  return isAnimating ? "sidebar-labels-in" : ""
 }
 
 // The width lives here, not in the shell, so that resizing re-renders only
@@ -84,7 +43,7 @@ export function Sidebar({ savedWidth, savedCollapsed }: SidebarProps) {
   const [width, setWidth] = useState(savedWidth)
   const sidebarRef = useRef<HTMLElement>(null)
   const toggleRef = useRef<HTMLButtonElement>(null)
-  const { isCollapsed, setCollapsed, toggleCollapsed, rail } = useSidebarCollapse(
+  const { collapse, toggleCollapsed, followDivider, finishFade, rail } = useSidebarCollapse(
     savedCollapsed,
     sidebarRef,
     toggleRef,
@@ -95,13 +54,16 @@ export function Sidebar({ savedWidth, savedCollapsed }: SidebarProps) {
       <nav
         ref={sidebarRef}
         aria-label="Library"
+        // The sidebar narrows only once the rail has replaced its contents, so
+        // that render lands before the motion starts instead of on its first frame.
         // oxlint-disable-next-line open-spotify/no-fixed-style-lengths -- Pane widths are pixels: PaneDivider measures the pointer and reports aria-valuenow in pixels, and the collapsed width is the lowest of them.
-        style={{ width: isCollapsed ? collapsedSidebarWidth : width }}
-        className="flex shrink-0 flex-col gap-3 pt-3"
+        style={{ width: collapse.isRailShown ? collapsedSidebarWidth : width }}
+        className={`flex shrink-0 flex-col gap-3 pt-3 ${resizeClassName(collapse)}`}
+        onAnimationEnd={finishFade}
       >
         <SidebarRailContext value={rail}>
           <SidebarContents
-            isCollapsed={isCollapsed}
+            collapse={collapse}
             onToggleCollapsed={toggleCollapsed}
             toggleRef={toggleRef}
           />
@@ -117,9 +79,9 @@ export function Sidebar({ savedWidth, savedCollapsed }: SidebarProps) {
         onResize={setWidth}
         onResizeEnd={(newWidth) => runtime.runFork(saveSetting("sidebarWidth", newWidth))}
         collapse={{
-          isCollapsed,
+          isCollapsed: collapse.isCollapsed,
           collapsedWidth: collapsedSidebarWidth,
-          onCollapsedChange: setCollapsed,
+          onCollapsedChange: followDivider,
         }}
       />
     </>
@@ -127,7 +89,7 @@ export function Sidebar({ savedWidth, savedCollapsed }: SidebarProps) {
 }
 
 interface SidebarContentsProps {
-  readonly isCollapsed: boolean
+  readonly collapse: SidebarCollapse
   readonly onToggleCollapsed: () => void
   readonly toggleRef: RefObject<HTMLButtonElement | null>
 }
@@ -136,17 +98,15 @@ interface SidebarContentsProps {
 // re-rendering the whole library each time made dragging slow. The rail
 // hides the scrollbar, which would take the width of its artwork; the wheel
 // and keyboard focus still scroll it.
-const SidebarContents = memo(function SidebarContents({
-  isCollapsed,
-  ...headerProps
-}: SidebarContentsProps) {
+const SidebarContents = memo(function SidebarContents(props: SidebarContentsProps) {
+  const { collapse } = props
   return (
     <>
-      <SidebarHeader isCollapsed={isCollapsed} {...headerProps} />
+      <SidebarHeader {...props} />
       {/* One drag area holds both, so library rows can be dropped on folders. */}
       <RowDragArea>
         <div
-          className={`min-h-0 flex-1 overflow-y-auto px-2 pb-2 ${isCollapsed ? "[scrollbar-width:none]" : ""}`}
+          className={`min-h-0 flex-1 overflow-y-auto px-2 pb-2 ${collapse.isRailShown ? "[scrollbar-width:none]" : ""} ${fadeClassName(collapse)}`}
         >
           <SidebarFolderTree />
           <Library />
@@ -158,30 +118,42 @@ const SidebarContents = memo(function SidebarContents({
 
 // The outcome of a folders file action lives here, apart from the library, so
 // that showing it does not re-render every library row. The toggle comes
-// first in both widths, so it stays mounted and keeps focus when pressed.
-function SidebarHeader({ isCollapsed, onToggleCollapsed, toggleRef }: SidebarContentsProps) {
+// first in both widths, so it stays mounted and keeps focus when pressed. It
+// does not fade with the labels: in the rail it slides over to center on the
+// artwork column as the sidebar narrows.
+function SidebarHeader({ collapse, onToggleCollapsed, toggleRef }: SidebarContentsProps) {
   const foldersFileActions = useFoldersFileActions()
 
   return (
     <div className="flex flex-col px-2">
-      <div className={`flex h-10 items-center gap-1 ${isCollapsed ? "justify-center" : ""}`}>
-        <SidebarToggleButton
-          ref={toggleRef}
-          isCollapsed={isCollapsed}
-          onToggle={onToggleCollapsed}
-        />
-        <h2
-          className={
-            isCollapsed ? "sr-only" : "flex-1 font-display text-xl font-bold tracking-tight"
-          }
+      <div className="flex h-10 items-center gap-1">
+        <div
+          className={`${collapse.isRailShown ? "translate-x-3" : ""} ${resizeClassName(collapse)}`}
         >
-          Your library
-        </h2>
-        {isCollapsed ? null : (
-          <MenuButton label="Folder options" icon={FolderCog} items={foldersFileActions.actions} />
+          <SidebarToggleButton
+            ref={toggleRef}
+            isCollapsed={collapse.isCollapsed}
+            onToggle={onToggleCollapsed}
+          />
+        </div>
+        {collapse.isRailShown ? (
+          <h2 className="sr-only">Your library</h2>
+        ) : (
+          <div className={`flex flex-1 items-center gap-1 ${fadeClassName(collapse)}`}>
+            <h2 className="flex-1 font-display text-xl font-bold tracking-tight">Your library</h2>
+            <MenuButton
+              label="Folder options"
+              icon={FolderCog}
+              items={foldersFileActions.actions}
+            />
+          </div>
         )}
       </div>
-      {isCollapsed ? null : <FoldersFileOutcomeMessage outcome={foldersFileActions.outcome} />}
+      {collapse.isRailShown ? null : (
+        <div className={fadeClassName(collapse)}>
+          <FoldersFileOutcomeMessage outcome={foldersFileActions.outcome} />
+        </div>
+      )}
     </div>
   )
 }

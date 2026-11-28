@@ -441,6 +441,19 @@ rail, so it keeps focus when pressed. `Ctrl+B` (`Cmd+B` on macOS) does the same 
 when focus was in the sidebar, it moves to the toggle, since the other width may not show the
 focused control.
 
+The toggle, `Ctrl+B`, and the rail's expand buttons animate the change in two steps, so text never
+wraps or overflows while the width changes. Collapsing fades the labels out (120 ms), then narrows
+the sidebar to the rail (200 ms) as the rail's artwork fades in and the toggle slides over to center
+on the artwork column. Expanding widens the sidebar (200 ms), then fades the labels in (120 ms). The
+toggle stays mounted and never fades, so it keeps focus throughout. Pressing it again mid-way skips
+the fade the reversal would wait for: an expand still widening goes straight back to the rail, and a
+collapse undone before the rail showed brings the labels straight back. Both steps run in CSS, all
+`ease-out` (the `sidebar-*` utilities in `app.css`). React renders as each step starts and ends,
+never per frame, and the rail replaces the full contents before the sidebar starts to narrow. The
+main view takes the rest of the row, so it resizes smoothly with the sidebar. Changes made with the
+divider, by dragging or with its keys, are instant, so the divider still follows the pointer
+directly.
+
 Dragging the divider more than halfway from the narrowest width (200 px) towards the rail snaps
 the sidebar to the rail, and dragging it back out opens it at the dragged width. On the keyboard,
 the divider's widening arrow opens it at its earlier width and `End` at the widest; the narrowing
@@ -1191,11 +1204,13 @@ Motion confirms an action; it never decorates.
 - Hover and press feedback: 120 ms, `ease-out`.
 - Opening and closing menus, dialogs, and panes: 200 ms, `ease-out`. Elements fade and move at
   most 8 px.
+- Collapsing and expanding the sidebar: its width changes over 200 ms, with its labels fading
+  out first or in after over 120 ms (see Sidebar rail).
 - Nothing animates on page load, and nothing loops except loading skeletons, which pulse.
 - The top bar gains its background as the main view scrolls its first 48 px, driven by the
   scroll position rather than by time.
 - With the operating system's reduce-motion setting on, all transitions and animations are cut
-  to near zero (enforced globally in `app.css`).
+  to near zero, with no delays (enforced globally in `app.css`).
 
 ### Long text
 

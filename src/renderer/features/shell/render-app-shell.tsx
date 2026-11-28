@@ -110,3 +110,5 @@ export const renderAppShell = async ({
 export const openQueue = async () => {
   await userEvent.click(await screen.findByRole("button", { name: "Queue" }))
 }
+
+export const sidebarDivider = () => screen.getByRole("separator", { name: "Resize sidebar" })
