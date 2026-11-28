@@ -240,18 +240,19 @@ text and the icon's coral as the accent; the light theme is the same sleeve prin
 
 ### Artwork wash
 
-The page's artwork, blurred far past recognition (`blur-3xl`, `saturate-150`), fills the top
-384 px of the page and fades out into `surface` (`src/renderer/ui/artwork-wash.tsx`). It bleeds
-through the main view's padding to the sheet's edges and up behind the floating top bar, and
-scrolls away with the page, while the top bar takes on its background. Its
-opacity is the `artwork-wash` token (0.45 in the dark theme, 0.3 in the light one), and a theme
-that sets it to 0 turns the wash off. It is decorative and hidden from screen readers. The
-smallest image Spotify lists is enough, since it is blurred. Home takes it from the cover of the
-track played last, search from the cover of its top track (see Search), and every page with a page
-header from its cover (see Page header); a page without artwork, such as Liked Songs or a folder, shows none. The artist page has no wash: the artist's picture itself fills the top of the page (see Artist page). The now-playing bar has a smaller one:
-the playing cover's wash fills the left third of the bar inside its rounded end, behind what plays,
-and fades out into the bar's `surface` to the right and above, so the bar takes on the music's
-color.
+The page's artwork, blurred far past recognition (`blur-3xl`, `saturate-150`), fills the top 384 px
+of the page and fades out into `surface` (`src/renderer/ui/artwork-wash.tsx`). It bleeds through
+the main view's padding to the sheet's edges and up behind the floating top bar, and scrolls away
+with the page, while the top bar takes on its background. Its opacity is the `artwork-wash` token
+(0.45 in the dark theme, 0.3 in the light one), and a theme that sets it to 0 turns the wash off.
+It is decorative and hidden from screen readers. The smallest image Spotify lists is enough, since
+it is blurred. Home takes it from the cover of the track played last, search from the cover of its
+top track (see Search), and every page with a page header from its cover (see Page header); a page
+without artwork, such as Liked Songs or a folder, shows none. The artist page has no wash: the
+artist's picture itself fills the top of the page (see Artist page). The now-playing bar has a
+smaller one: the playing cover's wash fills the left third of the bar inside its rounded end,
+behind what plays, and fades out into the bar's `surface` to the right and above, so the bar takes
+on the music's color.
 
 ### Icons
 

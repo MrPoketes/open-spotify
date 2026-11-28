@@ -1,8 +1,7 @@
 import type { HttpClientRequest } from "effect/http"
 import { spotifyErrorBody } from "./spotify-fake-error-body"
+import type { FakeResponse } from "./spotify-fake-response"
 import { fakeFollowedArtists } from "./spotify-fixtures"
-
-type FakeResponse = readonly [number, unknown]
 
 // The page size Spotify uses for followed artists when a request has no limit
 // parameter.

@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react"
+import { screen, waitFor, within } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
 import { Effect, type Layer } from "effect"
 import { beforeEach, describe, expect, it } from "vitest"
@@ -84,6 +84,36 @@ describe("ArtistPage", () => {
     expect(
       await screen.findByRole("button", { name: "Play Northbound Static" }),
     ).toBeInTheDocument()
+  })
+
+  // Shuffle has to be on before playback starts, or the first track is the
+  // artist's first rather than a shuffled pick.
+  it("turns shuffle on and then plays the artist from Shuffle play", async () => {
+    const playerCommands: Array<unknown> = []
+    await renderArtistPage(
+      "fake-artist-0",
+      spotifyApiFakeWith((spotify) => ({
+        setShuffle: (isOn) =>
+          Effect.sync(() => playerCommands.push({ setShuffle: isOn })).pipe(
+            Effect.andThen(spotify.setShuffle(isOn)),
+          ),
+        startPlayback: (start) =>
+          Effect.sync(() => playerCommands.push({ startPlayback: start })).pipe(
+            Effect.andThen(spotify.startPlayback(start)),
+          ),
+      })),
+    )
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Shuffle play Northbound Static" }),
+    )
+
+    await waitFor(() =>
+      expect(playerCommands).toEqual([
+        { setShuffle: true },
+        { startPlayback: { contextUri: "spotify:artist:fake-artist-0" } },
+      ]),
+    )
   })
 
   it("shows a row of albums, singles and EPs, and appearances, each linking to its album", async () => {

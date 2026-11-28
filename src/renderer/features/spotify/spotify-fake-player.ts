@@ -2,6 +2,7 @@ import { Option, Schema } from "effect"
 import type { HttpClientRequest } from "effect/http"
 import { spotifyErrorBody } from "./spotify-fake-error-body"
 import { fakePlaybackStart } from "./spotify-fake-playback-start"
+import type { FakeResponse } from "./spotify-fake-response"
 import { fakeDevices, fakeEpisode, fakePlaybackState, fakeTrack } from "./spotify-fixtures"
 import { RepeatMode } from "./spotify-playback-state"
 
@@ -24,8 +25,6 @@ interface FakePlayerState {
   playPosition: number
   progressMs: number
 }
-
-type FakeResponse = readonly [number, unknown]
 
 const TransferPlaybackBody = Schema.fromJsonString(
   Schema.Struct({ device_ids: Schema.Tuple([Schema.String]) }),
