@@ -33,9 +33,9 @@ interface QueuePaneProps {
 // The pane slides in from the right edge of its slot as the slot widens,
 // and the main view narrows with it (the utilities in app.css). Once the
 // pane is open its slot is as wide as the pane, so dragging the divider is
-// not animated. A closing pane is inert, so Tab never moves into it. The slot
-// is a flex item, which is never narrower than its contents unless it has
-// `min-w-0`, so without it the slot would hold the pane's full width.
+// not animated. The slot is a flex item, which is never narrower than its
+// contents unless it has `min-w-0`, so without it the slot would hold the
+// pane's full width.
 const slotClassName = (slide: QueuePaneSlide) => {
   if (slide === "open") return ""
   if (slide === "closing") return "pane-resizing queue-pane-sliding w-0 opacity-0"
@@ -54,6 +54,8 @@ export function QueuePane({ ref, isOpen, savedWidth, onClose }: QueuePaneProps) 
   if (slide === "closed") {
     return null
   }
+  // Tab never moves into a pane that is going away.
+  const isClosing = slide === "closing"
   return (
     <div
       className={`flex min-w-0 shrink-0 justify-end ${slotClassName(slide)}`}
@@ -68,10 +70,11 @@ export function QueuePane({ ref, isOpen, savedWidth, onClose }: QueuePaneProps) 
         defaultWidth={defaultRightPaneWidth}
         onResize={setWidth}
         onResizeEnd={(newWidth) => runtime.runFork(saveSetting("rightPaneWidth", newWidth))}
+        inert={isClosing}
       />
       <aside
         ref={ref}
-        inert={slide === "closing"}
+        inert={isClosing}
         aria-labelledby={headingId}
         tabIndex={-1}
         style={{ width }}

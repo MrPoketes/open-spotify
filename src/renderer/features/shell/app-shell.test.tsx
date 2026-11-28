@@ -226,6 +226,7 @@ describe("AppShell", () => {
     queueDivider().focus()
     await userEvent.keyboard("{End}")
     await userEvent.click(screen.getByRole("button", { name: "Close queue" }))
+    finishQueueSlide()
     await openQueue()
 
     expect(queueDivider()).toHaveAttribute("aria-valuenow", "400")

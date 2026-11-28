@@ -22,6 +22,7 @@ interface PaneDividerProps {
   readonly onResize: (width: number) => void
   readonly onResizeEnd: (width: number) => void
   readonly collapse?: PaneCollapse
+  readonly inert?: boolean
 }
 
 // A drag that ends nearer the collapsed width than the minimum width
@@ -42,6 +43,7 @@ export function PaneDivider({
   onResize,
   onResizeEnd,
   collapse,
+  inert,
 }: PaneDividerProps) {
   const growDirection = paneSide === "left" ? 1 : -1
   const isCollapsed = collapse?.isCollapsed === true
@@ -118,6 +120,7 @@ export function PaneDivider({
       aria-valuemin={collapse === undefined ? minimumWidth : collapse.collapsedWidth}
       aria-valuemax={maximumWidth}
       tabIndex={0}
+      inert={inert}
       onPointerDown={startDrag}
       onKeyDown={resizeWithKeyboard}
       onDoubleClick={() => resizeTo(defaultWidth)}

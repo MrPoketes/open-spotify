@@ -15,6 +15,7 @@ describe("the queue pane's slide", () => {
 
     await closeQueue()
     expect(queuePane()).toHaveAttribute("inert")
+    expect(screen.getByRole("separator", { name: "Resize queue" })).toHaveAttribute("inert")
 
     finishQueueSlide()
     expect(screen.queryByRole("complementary", { name: "Queue" })).not.toBeInTheDocument()
