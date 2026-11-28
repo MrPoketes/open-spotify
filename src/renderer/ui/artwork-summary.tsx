@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react"
 import type { ReactNode } from "react"
-import { Artwork, type ArtworkSource } from "./artwork"
+import { Artwork } from "./artwork"
+import type { ArtworkSource } from "./artwork-source-set"
 import { cn } from "./class-names"
 
 export interface SummaryArtwork {

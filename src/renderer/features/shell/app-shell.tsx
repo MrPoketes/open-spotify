@@ -2,6 +2,7 @@ import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip"
 import { useCallback, useState, type ReactNode } from "react"
 import type { TrackListDensity } from "../../../shared/track-list-density"
 import { StatusMessageProvider } from "../../ui/status-message-provider"
+import { TileArtworkSearchProvider } from "../browse/tile-artwork-search-provider"
 import { FoldersProvider } from "../folders/folders-provider"
 import { FullScreenNowPlaying } from "../full-screen/full-screen-now-playing"
 import { useFullScreen } from "../full-screen/use-full-screen"
@@ -77,9 +78,11 @@ function AppShellLayout({
                   <main className="min-h-0 flex-1 scroll-pt-(--top-bar-height) overflow-y-auto px-8 pt-(--main-view-content-top) pb-(--main-view-content-bottom) main-view-scroll-timeline">
                     <TrackListDensityProvider savedDensity={savedTrackListDensity}>
                       <EditablePlaylistsProvider>
-                        <OpenDevicePickerContext value={openDevicePicker}>
-                          {children}
-                        </OpenDevicePickerContext>
+                        <TileArtworkSearchProvider>
+                          <OpenDevicePickerContext value={openDevicePicker}>
+                            {children}
+                          </OpenDevicePickerContext>
+                        </TileArtworkSearchProvider>
                       </EditablePlaylistsProvider>
                     </TrackListDensityProvider>
                   </main>

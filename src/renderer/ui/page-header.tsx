@@ -1,6 +1,7 @@
 import { Ellipsis, type LucideIcon } from "lucide-react"
 import { useId, type ReactNode } from "react"
-import { Artwork, type ArtworkSource } from "./artwork"
+import { Artwork } from "./artwork"
+import type { ArtworkSource } from "./artwork-source-set"
 import { ArtworkWash } from "./artwork-wash"
 import { cn } from "./class-names"
 import { ContextMenu } from "./context-menu"
