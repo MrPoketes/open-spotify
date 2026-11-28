@@ -752,6 +752,17 @@ inside it.
   is `surface`. The color is the one value outside the theme, worked out at run time; every other
   color, font, radius, and length comes from the tokens. When the track changes, the old color
   stays until the new one is read, then fades to it over 1 s.
+- **Entering and leaving.** Entering, the window fills the screen first, then the cover grows out
+  of the bar's artwork to its place in the view over 280 ms while the view's background fades in,
+  and the title and the controls fade in over 120 ms once it lands. Leaving plays it backwards:
+  the title and the controls fade out, the cover shrinks back into the bar's artwork as the
+  background fades out, and only then does the window leave full screen. Chromium skips a view
+  transition when the window changes size during it, which is why the window changes size before
+  entering and after leaving. A bar too narrow to show its artwork has none to grow from, so the
+  cover fades in and out with the background. If the operating system takes the window out of
+  full screen, the view leaves the same way at the window's new size. The browser's View
+  Transitions API draws it (`use-full-screen.ts` and `app.css`); with reduced motion on, the
+  view switches at once.
 - **Resting.** After 3 s without pointer movement, a click, or a key press, the exit button and
   the bottom row fade out over 200 ms and the pointer hides, leaving the title and the artwork.
   Moving the pointer brings them back. They stay while keyboard focus is inside the view's
@@ -1377,6 +1388,9 @@ Motion confirms an action; it never decorates.
 - Collapsing and expanding the sidebar: its width changes over 200 ms, with its labels fading
   out first or in after over 120 ms (see Sidebar rail).
 - Nothing animates on page load, and nothing loops except loading skeletons, which pulse.
+- Entering and leaving the full-screen view: the cover moves between the now-playing bar and the
+  view over 280 ms, `ease-out`, with the title and the controls fading over 120 ms after it lands
+  or before it leaves, 400 ms in all (see Full-screen now playing).
 - The full-screen view's background fades to the next track's color over 1 s, slow enough to
   follow the music rather than flash with it.
 - An artist's picture scrolls away at 60% of the page's speed (see Artist page), driven by the
