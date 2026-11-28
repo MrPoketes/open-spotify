@@ -19,7 +19,10 @@ export const Route = createRootRoute({
 
 function RootDocument({ children }: { readonly children: ReactNode }) {
   return (
-    <html lang="en">
+    // src/renderer/client.tsx applies the saved theme's inline style to <html>
+    // before React hydrates so the first frame already has the user's colors,
+    // while the server-rendered SPA shell cannot read the saved theme.
+    <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
